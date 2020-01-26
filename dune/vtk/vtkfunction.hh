@@ -37,7 +37,7 @@ namespace Dune
 
     template <class T, int N, int M>
     static auto sizeOfImpl (FieldMatrix<T,N,M> const&)
-      -> std::integral_constant<int, N*M> { return {}; };
+      -> std::integral_constant<int, N*M> { return {}; }
 
     static auto sizeOfImpl (...)
       -> std::integral_constant<int, 1> { return {}; }
