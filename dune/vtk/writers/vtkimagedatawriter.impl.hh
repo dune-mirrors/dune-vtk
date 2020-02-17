@@ -23,16 +23,16 @@ void VtkImageDataWriter<GV,DC>
   std::vector<pos_type> offsets; // pos => offset
   this->writeHeader(out, "ImageData");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
-  auto const& origin = dataCollector_.origin();
-  auto const& spacing = dataCollector_.spacing();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
+  auto const& origin = dataCollector_->origin();
+  auto const& spacing = dataCollector_->spacing();
   out << "<ImageData"
       << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << " Origin=\"" << join(origin.begin(), origin.end()) << "\""
       << " Spacing=\"" << join(spacing.begin(), spacing.end()) << "\""
       << ">\n";
 
-  dataCollector_.writeLocalPiece([&out](auto const& extent) {
+  dataCollector_->writeLocalPiece([&out](auto const& extent) {
     out << "<Piece Extent=\"" << join(extent.begin(), extent.end()) << "\">\n";
   });
 
@@ -62,11 +62,11 @@ void VtkImageDataWriter<GV,DC>
 {
   this->writeHeader(out, "PImageData");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
-  auto const& origin = dataCollector_.origin();
-  auto const& spacing = dataCollector_.spacing();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
+  auto const& origin = dataCollector_->origin();
+  auto const& spacing = dataCollector_->spacing();
   out << "<PImageData"
-      << " GhostLevel=\"" << dataCollector_.ghostLevel() << "\""
+      << " GhostLevel=\"" << dataCollector_->ghostLevel() << "\""
       << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << " Origin=\"" << join(origin.begin(), origin.end()) << "\""
       << " Spacing=\"" << join(spacing.begin(), spacing.end()) << "\""
@@ -95,7 +95,7 @@ void VtkImageDataWriter<GV,DC>
   out << "</PCellData>\n";
 
   // Write piece file references
-  dataCollector_.writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
+  dataCollector_->writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
   {
     std::string piece_source = pfilename + "_p" + std::to_string(p) + "." + ext;
     out << "<Piece Source=\"" << piece_source << "\"";

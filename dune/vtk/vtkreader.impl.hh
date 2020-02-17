@@ -1,6 +1,6 @@
-#include <sstream>
 #include <fstream>
 #include <iterator>
+#include <sstream>
 #include <string>
 
 #if HAVE_VTK_ZLIB
@@ -518,11 +518,11 @@ void VtkReader<Grid,Creator>::createGrid (bool insertPieces)
   assert(vec_offsets.size() == numberOfCells_);
 
   if (!vec_points.empty())
-    creator_.insertVertices(vec_points, vec_point_ids);
+    creator_->insertVertices(vec_points, vec_point_ids);
   if (!vec_types.empty())
-    creator_.insertElements(vec_types, vec_offsets, vec_connectivity);
+    creator_->insertElements(vec_types, vec_offsets, vec_connectivity);
   if (insertPieces)
-    creator_.insertPieces(pieces_);
+    creator_->insertPieces(pieces_);
 }
 
 // Assume input already read the line <AppendedData ...>

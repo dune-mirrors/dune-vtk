@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <dune/common/version.hh>
+#include <dune/common/parallel/mpihelper.hh>
 #include <dune/grid/common/gridfactory.hh>
 
 #include <dune/vtk/forward.hh>
@@ -34,15 +35,15 @@ namespace Dune
 
     /// Insert all points as vertices into the factory
     void insertVertices (std::vector<GlobalCoordinate> const& points,
-                        std::vector<std::uint64_t> const& point_ids)
+                         std::vector<std::uint64_t> const& point_ids)
     {
       asDerived().insertVerticesImpl(points, point_ids);
     }
 
     /// Create elements based on type and connectivity description
     void insertElements (std::vector<std::uint8_t> const& types,
-                        std::vector<std::int64_t> const& offsets,
-                        std::vector<std::int64_t> const& connectivity)
+                         std::vector<std::int64_t> const& offsets,
+                         std::vector<std::int64_t> const& connectivity)
     {
       asDerived().insertElementsImpl(types, offsets, connectivity);
     }
@@ -80,14 +81,14 @@ namespace Dune
   public: // default implementations
 
     void insertVerticesImpl (std::vector<GlobalCoordinate> const&,
-                            std::vector<std::uint64_t> const&)
+                             std::vector<std::uint64_t> const&)
     {
       /* do nothing */
     }
 
     void insertElementsImpl (std::vector<std::uint8_t> const&,
-                            std::vector<std::int64_t> const&,
-                            std::vector<std::int64_t> const&)
+                             std::vector<std::int64_t> const&,
+                             std::vector<std::int64_t> const&)
     {
       /* do nothing */
     }

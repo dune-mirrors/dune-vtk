@@ -2,6 +2,8 @@
 
 #include <iostream>
 
+#include <dune/common/exceptions.hh>
+
 namespace Dune {
 namespace Vtk {
 

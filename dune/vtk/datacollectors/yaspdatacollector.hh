@@ -1,6 +1,17 @@
 #pragma once
 
+#include <array>
+#include <type_traits>
+#include <vector>
+
+#include <dune/common/filledarray.hh>
+#include <dune/common/fvector.hh>
+#include <dune/common/std/type_traits.hh>
+
+#include <dune/grid/common/gridenums.hh>
 #include <dune/grid/yaspgrid.hh>
+
+#include <dune/vtk/forward.hh>
 
 #include "structureddatacollector.hh"
 

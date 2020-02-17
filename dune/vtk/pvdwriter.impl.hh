@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iomanip>
+#include <limits>
 
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
@@ -39,8 +40,8 @@ void PvdWriter<W>
 
     out.imbue(std::locale::classic());
     out << std::setprecision(datatype_ == Vtk::FLOAT32
-      ? std::numeric_limits<float>::digits10+2
-      : std::numeric_limits<double>::digits10+2);
+      ? std::numeric_limits<float>::max_digits10
+      : std::numeric_limits<double>::max_digits10);
 
     writeFile(out);
   }
@@ -63,8 +64,8 @@ void PvdWriter<W>
 
     out.imbue(std::locale::classic());
     out << std::setprecision(datatype_ == Vtk::FLOAT32
-      ? std::numeric_limits<float>::digits10+2
-      : std::numeric_limits<double>::digits10+2);
+      ? std::numeric_limits<float>::max_digits10
+      : std::numeric_limits<double>::max_digits10);
 
     writeFile(out);
   }

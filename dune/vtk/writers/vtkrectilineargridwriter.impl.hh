@@ -23,12 +23,12 @@ void VtkRectilinearGridWriter<GV,DC>
   std::vector<pos_type> offsets; // pos => offset
   this->writeHeader(out, "RectilinearGrid");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<RectilinearGrid"
       << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
-  dataCollector_.writeLocalPiece([&out](auto const& extent) {
+  dataCollector_->writeLocalPiece([&out](auto const& extent) {
     out << "<Piece Extent=\"" << join(extent.begin(), extent.end()) << "\">\n";
   });
 
@@ -63,9 +63,9 @@ void VtkRectilinearGridWriter<GV,DC>
 {
   this->writeHeader(out, "PRectilinearGrid");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<PRectilinearGrid"
-      << " GhostLevel=\"" << dataCollector_.ghostLevel() << "\""
+      << " GhostLevel=\"" << dataCollector_->ghostLevel() << "\""
       << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
@@ -99,7 +99,7 @@ void VtkRectilinearGridWriter<GV,DC>
   out << "</PCellData>\n";
 
   // Write piece file references
-  dataCollector_.writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
+  dataCollector_->writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
   {
     std::string piece_source = pfilename + "_p" + std::to_string(p) + "." + ext;
     out << "<Piece Source=\"" << piece_source << "\"";
@@ -120,7 +120,7 @@ void VtkRectilinearGridWriter<GV,DC>
 {
   std::string names = "xyz";
   if (format_ == Vtk::ASCII) {
-    auto coordinates = dataCollector_.template coordinates<double>();
+    auto coordinates = dataCollector_->template coordinates<double>();
     for (std::size_t d = 0; d < 3; ++d) {
       out << "<DataArray type=\"" << to_string(datatype_) << "\" Name=\"" << names[d] << "\" format=\"ascii\"";
       if (timestep)
@@ -152,12 +152,12 @@ void VtkRectilinearGridWriter<GV,DC>
 
   // write coordinates along axis
   if (datatype_ == Vtk::FLOAT32) {
-    auto coordinates = dataCollector_.template coordinates<float>();
+    auto coordinates = dataCollector_->template coordinates<float>();
     blocks.push_back(this->writeValuesAppended(out, coordinates[0]));
     blocks.push_back(this->writeValuesAppended(out, coordinates[1]));
     blocks.push_back(this->writeValuesAppended(out, coordinates[2]));
   } else {
-    auto coordinates = dataCollector_.template coordinates<double>();
+    auto coordinates = dataCollector_->template coordinates<double>();
     blocks.push_back(this->writeValuesAppended(out, coordinates[0]));
     blocks.push_back(this->writeValuesAppended(out, coordinates[1]));
     blocks.push_back(this->writeValuesAppended(out, coordinates[2]));

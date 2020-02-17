@@ -31,12 +31,8 @@ namespace Dune
     using pos_type = typename Super::pos_type;
 
   public:
-    /// Constructor, stores the gridView
-    VtkUnstructuredGridWriter (GridView const& gridView,
-                               Vtk::FormatTypes format = Vtk::BINARY,
-                               Vtk::DataTypes datatype = Vtk::FLOAT32)
-      : Super(gridView, format, datatype)
-    {}
+    /// forwarding constructor to \ref VtkWriterInterface
+    using Super::Super;
 
   private:
     /// Write a serial VTK file in Unstructured format

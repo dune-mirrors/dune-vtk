@@ -1,10 +1,13 @@
 #pragma once
 
 #include <array>
-#include <dune/common/filledarray.hh>
+#include <vector>
+
 #include <dune/common/fvector.hh>
 
+#include <dune/vtk/forward.hh>
 #include <dune/vtk/datacollectorinterface.hh>
+
 #include "continuousdatacollector.hh"
 
 namespace Dune

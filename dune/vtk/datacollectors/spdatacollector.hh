@@ -1,8 +1,16 @@
 #pragma once
 
+#include <array>
+#include <vector>
+
+#include <dune/common/filledarray.hh>
+#include <dune/common/fvector.hh>
+
 #if HAVE_DUNE_SPGRID
 #include <dune/grid/spgrid.hh>
 #endif
+
+#include <dune/vtk/forward.hh>
 
 #include "structureddatacollector.hh"
 

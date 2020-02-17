@@ -23,10 +23,10 @@ void VtkStructuredGridWriter<GV,DC>
   std::vector<pos_type> offsets; // pos => offset
   this->writeHeader(out, "StructuredGrid");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<StructuredGrid WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\">\n";
 
-  dataCollector_.writeLocalPiece([&out](auto const& extent) {
+  dataCollector_->writeLocalPiece([&out](auto const& extent) {
     out << "<Piece Extent=\"" << join(extent.begin(), extent.end()) << "\">\n";
   });
 
@@ -61,9 +61,9 @@ void VtkStructuredGridWriter<GV,DC>
 {
   this->writeHeader(out, "PStructuredGrid");
 
-  auto const& wholeExtent = dataCollector_.wholeExtent();
+  auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<PStructuredGrid"
-      << " GhostLevel=\"" << dataCollector_.ghostLevel() << "\""
+      << " GhostLevel=\"" << dataCollector_->ghostLevel() << "\""
       << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
@@ -98,7 +98,7 @@ void VtkStructuredGridWriter<GV,DC>
   out << "</PCellData>\n";
 
   // Write piece file references
-  dataCollector_.writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
+  dataCollector_->writePieces([&out,pfilename,ext=this->fileExtension()](int p, auto const& extent, bool write_extent)
   {
     std::string piece_source = pfilename + "_p" + std::to_string(p) + "." + ext;
     out << "<Piece Source=\"" << piece_source << "\"";
@@ -120,8 +120,8 @@ void VtkStructuredGridWriter<GV,DC>
 
   // write points
   blocks.push_back( datatype_ == Vtk::FLOAT32
-    ? this->writeValuesAppended(out, dataCollector_.template points<float>())
-    : this->writeValuesAppended(out, dataCollector_.template points<double>()) );
+    ? this->writeValuesAppended(out, dataCollector_->template points<float>())
+    : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
 }
 
 } // end namespace Dune

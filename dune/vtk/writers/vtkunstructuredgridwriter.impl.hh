@@ -25,8 +25,8 @@ void VtkUnstructuredGridWriter<GV,DC>
   out << "<UnstructuredGrid>\n";
 
   out << "<Piece"
-      << " NumberOfPoints=\"" << dataCollector_.numPoints() << "\""
-      << " NumberOfCells=\"" << dataCollector_.numCells() << "\""
+      << " NumberOfPoints=\"" << dataCollector_->numPoints() << "\""
+      << " NumberOfCells=\"" << dataCollector_->numCells() << "\""
       << ">\n";
 
   // Write point coordinates
@@ -129,8 +129,8 @@ void VtkUnstructuredGridWriter<GV,DC>
   out << "\">\n";
 
   out << "<Piece"
-      << " NumberOfPoints=\"" << dataCollector_.numPoints() << "\""
-      << " NumberOfCells=\"" << dataCollector_.numCells() << "\""
+      << " NumberOfPoints=\"" << dataCollector_->numPoints() << "\""
+      << " NumberOfCells=\"" << dataCollector_->numCells() << "\""
       << ">\n";
 
   // Write point coordinates
@@ -284,7 +284,7 @@ void VtkUnstructuredGridWriter<GV,DC>
                 Std::optional<std::size_t> timestep) const
 {
   if (format_ == Vtk::ASCII) {
-    auto cells = dataCollector_.cells();
+    auto cells = dataCollector_->cells();
     out << "<DataArray type=\"Int64\" Name=\"connectivity\" format=\"ascii\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -339,7 +339,7 @@ void VtkUnstructuredGridWriter<GV,DC>
                    std::vector<pos_type>& offsets,
                    Std::optional<std::size_t> timestep) const
 {
-  auto ids = dataCollector_.pointIds();
+  auto ids = dataCollector_->pointIds();
   if (ids.empty())
     return;
 
@@ -370,16 +370,16 @@ void VtkUnstructuredGridWriter<GV,DC>
 
   // write points
   blocks.push_back( datatype_ == Vtk::FLOAT32
-    ? this->writeValuesAppended(out, dataCollector_.template points<float>())
-    : this->writeValuesAppended(out, dataCollector_.template points<double>()) );
+    ? this->writeValuesAppended(out, dataCollector_->template points<float>())
+    : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
 
   // write conncetivity, offsets, and types
-  auto cells = dataCollector_.cells();
+  auto cells = dataCollector_->cells();
   blocks.push_back(this->writeValuesAppended(out, cells.connectivity));
   blocks.push_back(this->writeValuesAppended(out, cells.offsets));
   blocks.push_back(this->writeValuesAppended(out, cells.types));
 
-  auto ids = dataCollector_.pointIds();
+  auto ids = dataCollector_->pointIds();
   if (!ids.empty())
     blocks.push_back(this->writeValuesAppended(out, ids));
 }
