@@ -1,16 +1,14 @@
 #pragma once
 
+#include <type_traits>
+
+#include <dune/common/fmatrix.hh>
+#include <dune/common/fvector.hh>
+
 #include "vtklocalfunctioninterface.hh"
 
 namespace Dune
 {
-  template <class T, int N>
-  class FieldVector;
-
-  template <class T, int N, int M>
-  class FieldMatrix;
-
-
   /// Type erasure for dune-functions LocalFunction interface
   template <class GridView, class LocalFunction>
   class LocalFunctionWrapper final

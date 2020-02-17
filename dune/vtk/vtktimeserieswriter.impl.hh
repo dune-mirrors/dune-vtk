@@ -42,10 +42,11 @@ void VtkTimeseriesWriter<W>
   ::writeTimestep (double time, std::string const& fn, Std::optional<std::string> tmpDir, bool writeCollection) const
 {
   auto name = filesystem::path(fn).stem();
-  auto tmp = tmpDir ? filesystem::path(*tmpDir) : tmpDir_;
+  auto tmpBase = tmpDir ? filesystem::path(*tmpDir) : tmpDir_;
+  auto tmp = tmpBase;
   tmp /= name.string();
 
-  vtkWriter_.dataCollector_.update();
+  vtkWriter_.dataCollector_->update();
 
   std::string filenameBase = tmp.string();
 
@@ -53,6 +54,8 @@ void VtkTimeseriesWriter<W>
     filenameBase = tmp.string() + "_p" + std::to_string(vtkWriter_.comm().rank());
 
   if (!initialized_) {
+    filesystem::create_directories(tmpBase);
+
     // write points and cells only once
     filenameMesh_ = filenameBase + ".mesh.vtkdata";
     std::ofstream out(filenameMesh_, std::ios_base::ate | std::ios::binary);

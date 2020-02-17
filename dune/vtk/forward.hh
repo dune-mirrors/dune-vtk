@@ -1,5 +1,7 @@
 #pragma once
 
+#include <dune/grid/common/partitionset.hh>
+
 namespace Dune
 {
   // forward declaration of all classes in dune-vtk

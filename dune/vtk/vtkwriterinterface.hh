@@ -2,9 +2,11 @@
 
 #include <iosfwd>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include <dune/common/parallel/mpihelper.hh>
 #include <dune/common/std/optional.hh>
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
@@ -51,7 +53,14 @@ namespace Dune
     VtkWriterInterface (GridView const& gridView,
                         Vtk::FormatTypes format = Vtk::BINARY,
                         Vtk::DataTypes datatype = Vtk::FLOAT32)
-      : dataCollector_(gridView)
+      : VtkWriterInterface(std::make_shared<DataCollector>(gridView), format, datatype)
+    {}
+
+    /// \brief Constructor, stores the passed DataCollector
+    VtkWriterInterface (std::shared_ptr<DataCollector> dataCollector,
+                        Vtk::FormatTypes format = Vtk::BINARY,
+                        Vtk::DataTypes datatype = Vtk::FLOAT32)
+      : dataCollector_(std::move(dataCollector))
       , format_(format)
       , datatype_(datatype)
     {
@@ -62,6 +71,7 @@ namespace Dune
       }
 #endif
     }
+
 
     /// \brief Write the attached data to the file
     /**
@@ -75,7 +85,7 @@ namespace Dune
      * Attach a global function to the writer that will be evaluated at grid points
      * (vertices and higher order points). The global function must be
      * assignable to the function wrapper \ref VtkFunction. Additional argument
-     * for output datatype and number of components can be bassed. See \ref VtkFunction
+     * for output datatype and number of components can be passed. See \ref VtkFunction
      * Constructor for possible arguments.
      **/
     template <class Function, class... Args>
@@ -89,7 +99,7 @@ namespace Dune
     /**
      * Attach a global function to the writer that will be evaluated at cell centers.
      * The global function must be assignable to the function wrapper \ref VtkFunction.
-     * Additional argument for output datatype and number of components can be bassed.
+     * Additional argument for output datatype and number of components can be passed.
      * See \ref VtkFunction Constructor for possible arguments.
      **/
     template <class Function, class... Args>
@@ -185,7 +195,7 @@ namespace Dune
     }
 
   protected:
-    mutable DataCollector dataCollector_;
+    std::shared_ptr<DataCollector> dataCollector_;
 
     Vtk::FormatTypes format_;
     Vtk::DataTypes datatype_;

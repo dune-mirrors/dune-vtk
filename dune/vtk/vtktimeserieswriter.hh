@@ -1,8 +1,11 @@
 #pragma once
 
+#include <cassert>
 #include <string>
 #include <tuple>
 #include <vector>
+
+#include <dune/common/std/optional.hh>
 
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
@@ -42,10 +45,9 @@ namespace Dune
     {
       assert(vtkWriter_.format_ != Vtk::ASCII && "Timeseries writer requires APPENDED mode");
       std::srand(std::time(nullptr));
+
       // put temporary file to /tmp directory
       tmpDir_ = filesystem::path("/tmp/vtktimeserieswriter_" + uid(10) + "/");
-      assert( filesystem::exists("/tmp") );
-      filesystem::create_directories(tmpDir_);
     }
 
     /// Remove all written intermediate files and remove temporary directory

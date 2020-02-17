@@ -5,6 +5,7 @@
 #include <iostream>
 #include <iterator>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <string>
 
@@ -25,7 +26,7 @@ template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::write (std::string const& fn, Std::optional<std::string> dir) const
 {
-  dataCollector_.update();
+  dataCollector_->update();
 
   auto p = filesystem::path(fn);
   auto name = p.stem();
@@ -48,8 +49,8 @@ void VtkWriterInterface<GV,DC>
 
     serial_out.imbue(std::locale::classic());
     serial_out << std::setprecision(datatype_ == Vtk::FLOAT32
-      ? std::numeric_limits<float>::digits10+2
-      : std::numeric_limits<double>::digits10+2);
+      ? std::numeric_limits<float>::max_digits10
+      : std::numeric_limits<double>::max_digits10);
 
     writeSerialFile(serial_out);
   }
@@ -61,8 +62,8 @@ void VtkWriterInterface<GV,DC>
 
     parallel_out.imbue(std::locale::classic());
     parallel_out << std::setprecision(datatype_ == Vtk::FLOAT32
-      ? std::numeric_limits<float>::digits10+2
-      : std::numeric_limits<double>::digits10+2);
+      ? std::numeric_limits<float>::max_digits10
+      : std::numeric_limits<double>::max_digits10);
 
     writeParallelFile(parallel_out, rel_fn, comm().size());
   }
@@ -83,9 +84,9 @@ void VtkWriterInterface<GV,DC>
   if (format_ == Vtk::ASCII) {
     out << ">\n";
     if (type == POINT_DATA)
-      writeValuesAscii(out, dataCollector_.template pointData<double>(fct));
+      writeValuesAscii(out, dataCollector_->template pointData<double>(fct));
     else
-      writeValuesAscii(out, dataCollector_.template cellData<double>(fct));
+      writeValuesAscii(out, dataCollector_->template cellData<double>(fct));
     out << "</DataArray>\n";
   } else {
     out << " offset=";
@@ -108,7 +109,7 @@ void VtkWriterInterface<GV,DC>
 
   if (format_ == Vtk::ASCII) {
     out << ">\n";
-    writeValuesAscii(out, dataCollector_.template points<double>());
+    writeValuesAscii(out, dataCollector_->template points<double>());
     out << "</DataArray>\n";
   } else {
     out << " offset=";
@@ -124,13 +125,13 @@ void VtkWriterInterface<GV,DC>
 {
   for (auto const& v : pointData_) {
     blocks.push_back( v.type() == Vtk::FLOAT32
-      ? this->writeValuesAppended(out, dataCollector_.template pointData<float>(v))
-      : this->writeValuesAppended(out, dataCollector_.template pointData<double>(v)));
+      ? this->writeValuesAppended(out, dataCollector_->template pointData<float>(v))
+      : this->writeValuesAppended(out, dataCollector_->template pointData<double>(v)));
   }
   for (auto const& v : cellData_) {
     blocks.push_back( v.type() == Vtk::FLOAT32
-      ? this->writeValuesAppended(out, dataCollector_.template cellData<float>(v))
-      : this->writeValuesAppended(out, dataCollector_.template cellData<double>(v)));
+      ? this->writeValuesAppended(out, dataCollector_->template cellData<float>(v))
+      : this->writeValuesAppended(out, dataCollector_->template cellData<double>(v)));
   }
 }
 

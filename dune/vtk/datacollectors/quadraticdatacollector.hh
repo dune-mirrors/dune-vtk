@@ -1,5 +1,13 @@
 #pragma once
 
+#include <vector>
+
+#include <dune/geometry/referenceelements.hh>
+#include <dune/grid/common/partitionset.hh>
+
+#include <dune/vtk/forward.hh>
+#include <dune/vtk/vtktypes.hh>
+
 #include "unstructureddatacollector.hh"
 
 namespace Dune

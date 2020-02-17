@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 
+#include <dune/vtk/forward.hh>
 #include <dune/vtk/datacollectorinterface.hh>
 
 namespace Dune {

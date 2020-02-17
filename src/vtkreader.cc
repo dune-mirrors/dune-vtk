@@ -50,6 +50,7 @@ int main(int argc, char** argv)
   }
 
   {
+    std::cout << "read 'test_ascii_float32.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType>::read("test_ascii_float32.vtu");
     auto& grid = *gridPtr;
 
@@ -58,6 +59,7 @@ int main(int argc, char** argv)
   }
 
   {
+    std::cout << "read 'test_binary_float32.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType>::read("test_binary_float32.vtu");
     auto& grid = *gridPtr;
 
@@ -66,6 +68,7 @@ int main(int argc, char** argv)
   }
 
   {
+    std::cout << "read 'test_compressed_float64.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType>::read("test_compressed_float64.vtu");
     auto& grid = *gridPtr;
 
@@ -74,6 +77,7 @@ int main(int argc, char** argv)
   }
 
   {
+    std::cout << "read 'test_ascii_float32.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType,DiscontinuousGridCreator<GridType>>::read("test_ascii_float32.vtu");
     auto& grid = *gridPtr;
 
@@ -84,6 +88,8 @@ int main(int argc, char** argv)
   if (filesystem::exists("paraview_3d.vtu")) {
     using GridType3d = UGGrid<3>;
     using GridView3d = typename GridType3d::LeafGridView;
+
+    std::cout << "read 'paraview_3d.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType3d>::read("paraview_3d.vtu");
     auto& grid = *gridPtr;
 
@@ -95,6 +101,7 @@ int main(int argc, char** argv)
     std::cout << "paraview_2d_ascii...\n";
     using GridType2d = UGGrid<2>;
     using GridView2d = typename GridType2d::LeafGridView;
+    std::cout << "read 'paraview_2d.vtu'..." << std::endl;
     auto gridPtr = VtkReader<GridType2d>::read("paraview_2d.vtu");
     auto& grid = *gridPtr;
 

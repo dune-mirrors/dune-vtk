@@ -5,6 +5,8 @@
 #include <vector>
 #include <tuple>
 
+#include <dune/common/std/optional.hh>
+
 #include <dune/vtk/vtktypes.hh>
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
@@ -20,7 +22,8 @@ namespace Dune
 
   public:
     /// Constructor, creates a VtkWriter with constructor arguments forwarded
-    template <class... Args, disableCopyMove<Self,Args...> = 0>
+    template <class... Args,
+      disableCopyMove<Self,Args...> = 0>
     explicit PvdWriter (Args&&... args)
       : vtkWriter_{std::forward<Args>(args)...}
     {

@@ -1,9 +1,15 @@
 #pragma once
 
 #include <numeric>
-#include "unstructureddatacollector.hh"
+#include <vector>
 
+#include <dune/geometry/referenceelements.hh>
 #include <dune/grid/utility/globalindexset.hh>
+
+#include <dune/vtk/forward.hh>
+#include <dune/vtk/vtktypes.hh>
+
+#include "unstructureddatacollector.hh"
 
 namespace Dune
 {

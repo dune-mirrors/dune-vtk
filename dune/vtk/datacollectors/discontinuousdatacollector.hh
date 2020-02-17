@@ -1,5 +1,10 @@
 #pragma once
 
+#include <vector>
+
+#include <dune/vtk/forward.hh>
+#include <dune/vtk/vtktypes.hh>
+
 #include "unstructureddatacollector.hh"
 
 namespace Dune
@@ -22,7 +27,7 @@ public:
     : Super(gridView)
   {}
 
-  /// Create an index map the uniquely assignes an index to each pair (element,corner)
+  /// Create an index map the uniquely assigns an index to each pair (element,corner)
   void updateImpl ()
   {
     numPoints_ = 0;
@@ -38,7 +43,7 @@ public:
     }
   }
 
-  /// The number of pointsi approx. #cell * #corners-per-cell
+  /// The number of points approx. #cell * #corners-per-cell
   std::uint64_t numPointsImpl () const
   {
     return numPoints_;

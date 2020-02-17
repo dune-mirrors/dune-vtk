@@ -2,6 +2,10 @@
 
 #include <iosfwd>
 #include <map>
+#include <memory>
+#include <vector>
+
+#include <dune/common/typeutilities.hh>
 
 #include <dune/vtk/filereader.hh>
 #include <dune/vtk/forward.hh>
@@ -41,22 +45,21 @@ namespace Dune
 
   public:
     /// Constructor. Creates a new GridCreator with the passed factory
-    template <class... Args>
+    template <class... Args,
+      disableCopyMove<VtkReader, Args...> = 0>
     explicit VtkReader (Args&&... args)
-      : creatorStorage_(std::make_unique<GridCreator>(std::forward<Args>(args)...))
-      , creator_(*creatorStorage_)
+      : VtkReader(std::make_shared<GridCreator>(std::forward<Args>(args)...))
     {}
 
-    /// Constructor. Stores a references to the passed creator
-    VtkReader (GridCreator& creator)
-      : creator_(creator)
+    /// Constructor. Stores the references in a non-destroying shared_ptr
+    explicit VtkReader (GridCreator& creator)
+      : VtkReader(stackobject_to_shared_ptr(creator))
     {}
 
-    // disable copy and move operations
-    VtkReader(VtkReader const&) = delete;
-    VtkReader(VtkReader&&) = delete;
-    VtkReader& operator=(VtkReader const&) = delete;
-    VtkReader& operator=(VtkReader&&) = delete;
+    /// Constructor. Stores the shared_ptr
+    explicit VtkReader (std::shared_ptr<GridCreator> creator)
+      : creator_(std::move(creator))
+    {}
 
     /// Read the grid from file with `filename` into the GridFactory \ref factory_
     /**
@@ -159,8 +162,7 @@ namespace Dune
     }
 
   private:
-    std::unique_ptr<GridCreator> creatorStorage_ = nullptr;
-    GridCreator& creator_;
+    std::shared_ptr<GridCreator> creator_;
 
     /// Data format, i.e. ASCII, BINARY or COMPRESSED. Read from xml attributes.
     Vtk::FormatTypes format_;
