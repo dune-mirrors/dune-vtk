@@ -15,4 +15,4 @@ before_script:
   - duneci-install-module https://gitlab.dune-project.org/staging/dune-typetree.git
   - duneci-install-module https://gitlab.dune-project.org/staging/dune-functions.git
   - duneci-install-module https://gitlab.dune-project.org/martin.nolte/dune-polygongrid
-  - duneci-install-module https://gitlab.dune-project.org/extesnions/dune-alugrid.git
+  - duneci-install-module https://gitlab.dune-project.org/extensions/dune-alugrid.git
