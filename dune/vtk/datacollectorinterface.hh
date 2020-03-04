@@ -85,7 +85,7 @@ namespace Dune
     /// \brief Return a flat vector of function values evaluated at the cells in the order of traversal.
     /**
     * \see pointData.
-    * Note: Cells might be descibred explicitly by connectivity, offsets, and types, e.g. in
+    * Note: Cells might be described explicitly by connectivity, offsets, and types, e.g. in
     * an UnstructuredGrid, or might be described implicitly by the grid type, e.g. in
     * StructuredGrid.
     */

@@ -24,7 +24,8 @@ namespace Dune
 
   public:
     /// Constructor. Stores a copy of the passed `localFct` in a local variable.
-    template <class LocalFct, disableCopyMove<Self, LocalFct> = 0>
+    template <class LocalFct,
+      disableCopyMove<Self, LocalFct> = 0>
     LocalFunctionWrapper (LocalFct&& localFct)
       : localFct_(std::forward<LocalFct>(localFct))
     {}

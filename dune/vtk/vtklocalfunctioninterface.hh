@@ -2,7 +2,8 @@
 
 namespace Dune
 {
-  /// An abstract base class for LocalFunctions
+  /// \brief An abstract base class for LocalFunctions that can be bound to an element and
+  /// evaluated in local coordinates w.r.t. to a component of its value.
   template <class GridView>
   class VtkLocalFunctionInterface
   {

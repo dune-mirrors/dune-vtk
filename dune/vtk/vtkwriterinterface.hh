@@ -46,6 +46,9 @@ namespace Dune
      * DataCollector that is used to collect point coordinates, cell connectivity and
      * data values.
      *
+     * This constructor assumes, that the DataCollector can be constructed from a single argument,
+     * the passed gridView.
+     *
      * \param gridView  Implementation of Dune::GridView
      * \param format    Format of the VTK file, either Vtk::BINARY, Vtk::ASCII, or Vtk::COMPRESSED
      * \param datatype  Output datatype used for coordinates and other global floating point values

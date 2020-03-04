@@ -39,7 +39,8 @@ namespace Dune
 
   public:
     /// Constructor, stores the gridView
-    template <class... Args, disableCopyMove<Self, Args...> = 0>
+    template <class... Args,
+      disableCopyMove<Self, Args...> = 0>
     VtkTimeseriesWriter (Args&&... args)
       : vtkWriter_{std::forward<Args>(args)...}
     {

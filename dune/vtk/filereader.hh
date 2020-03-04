@@ -4,6 +4,8 @@
 #include <string>
 #include <utility>
 
+#include <dune/common/exceptions.hh>
+#include <dune/grid/common/gridfactory.hh>
 #include <dune/vtk/forward.hh>
 
 namespace Dune

@@ -5,6 +5,7 @@
 #include <memory>
 #include <vector>
 
+#include <dune/common/shared_ptr.hh>
 #include <dune/common/typeutilities.hh>
 
 #include <dune/vtk/filereader.hh>
@@ -94,7 +95,7 @@ namespace Dune
 
     /// Construct a grid using the GridCreator
     // NOTE: requires the internal data structures to be filled by an aforgoing call to readFromFile
-    void createGrid(bool insertPieces = true);
+    void createGrid (bool insertPieces = true);
 
     /// @}
 
@@ -151,7 +152,7 @@ namespace Dune
     std::uint64_t findAppendedDataPosition (std::ifstream& input) const;
 
     // Read attributes from current xml tag
-    std::map<std::string, std::string> parseXml(std::string const& line, bool& closed);
+    std::map<std::string, std::string> parseXml (std::string const& line, bool& closed);
 
     // clear all vectors
     void clear ();

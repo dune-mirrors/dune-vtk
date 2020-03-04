@@ -5,5 +5,4 @@ dune_add_test(SOURCES parallel_reader_writer_test.cc
               LINK_LIBRARIES dunevtk)
 
 dune_add_test(SOURCES mixed_element_test.cc
-              LINK_LIBRARIES dunevtk
-              CMAKE_GUARD HAVE_UG)
+              LINK_LIBRARIES dunevtk)
