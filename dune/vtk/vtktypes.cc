@@ -153,6 +153,32 @@ CellType::CellType (GeometryType const& t, CellParametrization parametrization)
       std::cerr << "Geometry Type not supported by VTK!\n";
       std::abort();
     }
+  } else if (parametrization == LAGRANGE) {
+    if (t.isLine()) {
+      type_ = LAGRANGE_CURVE;
+    }
+    else if (t.isTriangle()) {
+      type_ = LAGRANGE_TRIANGLE;
+    }
+    else if (t.isQuadrilateral()) {
+      type_ = LAGRANGE_QUADRILATERAL;
+    }
+    else if (t.isTetrahedron()) {
+      type_ = LAGRANGE_TETRAHEDRON;
+    }
+    else if (t.isHexahedron()) {
+      type_ = LAGRANGE_HEXAHEDRON;
+    }
+    else if (t.isPrism()) {
+      type_ = LAGRANGE_WEDGE;
+    }
+    else if (t.isPyramid()) {
+      type_ = LAGRANGE_PYRAMID;
+    }
+    else {
+      std::cerr << "Geometry Type not supported by VTK!\n";
+      std::abort();
+    }
   }
 }
 

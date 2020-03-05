@@ -33,7 +33,8 @@ namespace Dune
 
     enum CellParametrization {
       LINEAR,
-      QUADRATIC
+      QUADRATIC,
+      LAGRANGE
     };
 
     enum CellTypes : std::uint8_t {
@@ -57,7 +58,15 @@ namespace Dune
       QUADRATIC_TRIANGLE   = 22,
       QUADRATIC_QUAD       = 23,
       QUADRATIC_TETRA      = 24,
-      QUADRATIC_HEXAHEDRON = 25
+      QUADRATIC_HEXAHEDRON = 25,
+      // Arbitrary order Lagrange elements
+      LAGRANGE_CURVE = 68,
+      LAGRANGE_TRIANGLE = 69,
+      LAGRANGE_QUADRILATERAL = 70,
+      LAGRANGE_TETRAHEDRON = 71,
+      LAGRANGE_HEXAHEDRON = 72,
+      LAGRANGE_WEDGE = 73,
+      LAGRANGE_PYRAMID = 74,
     };
     GeometryType to_geometry (std::uint8_t);
 
@@ -110,7 +119,7 @@ namespace Dune
     private:
       std::uint8_t type_;
       std::vector<int> permutation_;
-      bool noPermutation_;
+      bool noPermutation_ = true;
     };
 
 
