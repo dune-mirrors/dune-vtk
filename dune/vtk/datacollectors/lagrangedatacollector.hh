@@ -93,7 +93,7 @@ public:
       pointSets_.emplace(gt, order);
 
     for (auto& pointSet : pointSets_)
-      pointSet->second.build(pointSet.first);
+      pointSet.second.build(pointSet.first);
   }
 
   /// Return number of lagrange nodes
@@ -102,7 +102,7 @@ public:
     auto const& indexSet = gridView_.indexSet();
 
     std::size_t num = indexSet.size(dim);
-    for (auto const& pointSet : pointSets_.begin()) {
+    for (auto const& pointSet : pointSets_) {
       auto gt = pointSet.first;
       num += (pointSet.second.size() - referenceElement<double,dim>(gt).size(dim)) * indexSet.size(gt);
     }
@@ -127,8 +127,7 @@ public:
       auto geometry = element.geometry();
       auto refElem = referenceElement<T,dim>(element.type());
 
-      auto const& pointSet = pointSets_[element.type()];
-
+      auto const& pointSet = pointSets_.at(element.type());
       unsigned int vertexDOFs = refElem.size(dim);
       unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
@@ -168,14 +167,18 @@ public:
     cells.offsets.reserve(this->numCells());
     cells.types.reserve(this->numCells());
 
+    auto const& indexSet = gridView_.indexSet();
     std::size_t shift = indexSet.size(dim);
 
     std::int64_t old_o = 0;
-    auto const& indexSet = gridView_.indexSet();
     for (auto const& element : elements(gridView_, partition)) {
+      auto refElem = referenceElement<double,dim>(element.type());
       Vtk::CellType cellType(element.type(), Vtk::LAGRANGE);
 
-      auto const& pointSet = pointSets_[element.type()];
+      auto const& pointSet = pointSets_.at(element.type());
+      unsigned int vertexDOFs = refElem.size(dim);
+      unsigned int innerDOFs = pointSet.size() - vertexDOFs;
+
       for (std::size_t i = 0; i < pointSet.size(); ++i) {
         auto const& p = pointSet[i];
         auto const& localKey = p.localKey();
@@ -202,10 +205,10 @@ public:
 
     auto localFct = localFunction(fct);
     for (auto const& element : elements(gridView_, partition)) {
-      localFct.bind(e);
+      localFct.bind(element);
       auto refElem = referenceElement<T,dim>(element.type());
 
-      auto const& pointSet = pointSets_[element.type()];
+      auto const& pointSet = pointSets_.at(element.type());
       unsigned int vertexDOFs = refElem.size(dim);
       unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
