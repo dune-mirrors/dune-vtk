@@ -70,7 +70,8 @@ void write (std::string prefix, GridView const& gridView)
   write_dc<ContinuousDataCollector<GridView>>(prefix + "_continuous", gridView, p1Interpol, p1Analytic);
   write_dc<DiscontinuousDataCollector<GridView>>(prefix + "_discontinuous", gridView, p1Interpol, p1Analytic);
   write_dc<QuadraticDataCollector<GridView>>(prefix + "_quadratic", gridView, p1Interpol, p1Analytic);
-  write_dc<LagrangeDataCollector<GridView>>(prefix + "_lagrange", gridView, p1Interpol, p1Analytic);
+  if (GridView::dimension <= 2)
+    write_dc<LagrangeDataCollector<GridView,4>>(prefix + "_lagrange", gridView, p1Interpol, p1Analytic);
 }
 
 template <int I>
@@ -84,7 +85,7 @@ int main(int argc, char** argv)
   {
     using GridType = YaspGrid<dim.value>;
     FieldVector<double,dim.value> upperRight; upperRight = 1.0;
-    auto numElements = filledArray<dim.value,int>(8);
+    auto numElements = filledArray<dim.value,int>(4);
     GridType grid(upperRight, numElements, 0, 0);
     write("datacollector_yasp", grid.leafGridView());
   });

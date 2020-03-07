@@ -4,90 +4,35 @@
 
 #include <dune/geometry/referenceelements.hh>
 #include <dune/grid/common/partitionset.hh>
-#include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
 #include <dune/vtk/forward.hh>
 #include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/utility/lagrangepoints.hh>
 
 #include "unstructureddatacollector.hh"
 
 namespace Dune {
 
-/// \brief A set of lagrange points compatible with the number of VTK
-/**
- * \tparam K    Field-type for the coordinates
- * \tparam dim  Dimension of the coordinates
- **/
-template <class K, unsigned int dim>
-class VtkLagrangePointSet
-    : public EmptyPointSet<K, dim>
-{
-  using Super = EmptyPointSet<K, dim>;
-
-public:
-  static const unsigned int dimension = dim;
-
-  VtkLagrangePointSet (std::size_t order)
-    : Super(order)
-  {
-    assert(order <= 2 && "Not yet implemented for order >= 2");
-  }
-
-  /// Fill the lagrange points for the given geometry type
-  void build (GeometryType gt)
-  {
-    assert(gt.dim() == dimension);
-    points_.resize(numLagrangePoints(gt.id(), dimension, order()));
-
-    typename Super::LagrangePoint *p = points_.data();
-    std::vector< unsigned int > count;
-    for( unsigned int mydim = 0; mydim <= dimension; ++mydim )
-    {
-      count.resize( Geo::Impl::size( gt.id(), dimension, dimension-mydim ) );
-      std::fill( count.begin(), count.end(), 0u );
-      p += equidistantLagrangePoints( gt.id(), dimension, dimension-mydim, order(), count.data(), p );
-    }
-  }
-
-  /// Fill the lagrange points for the given topology type `Topology`
-  template <class Topology>
-  bool build ()
-  {
-    build(GeometryType(Topology{}));
-    return true;
-  }
-
-  /// Returns whether the point set support the given topology type `Topology` and can
-  /// generate point for the given order.
-  template <class Topology>
-  static bool supports (std::size_t order)
-  {
-    return true;
-  }
-
-  using Super::order;
-
-private:
-  using Super::points_;
-};
-
-
 /// Implementation of \ref DataCollector for lagrange cells, with continuous data.
-template <class GridView>
+template <class GridView, int ORDER = -1>
 class LagrangeDataCollector
-    : public UnstructuredDataCollectorInterface<GridView, LagrangeDataCollector<GridView>, Partitions::All>
+    : public UnstructuredDataCollectorInterface<GridView, LagrangeDataCollector<GridView,ORDER>, Partitions::All>
 {
   using Self = LagrangeDataCollector;
   using Super = UnstructuredDataCollectorInterface<GridView, Self, Partitions::All>;
 
 public:
+  static_assert(ORDER != 0, "Order 0 not supported");
   using Super::dim;
-  using Super::partition; // NOTE: quadratic data-collector currently implemented for the All partition only
+  using Super::partition; // NOTE: lagrange data-collector currently implemented for the All partition only
 
 public:
-  LagrangeDataCollector (GridView const& gridView, std::size_t order = 2)
+  LagrangeDataCollector (GridView const& gridView, int order = (ORDER < 0 ? 2 : ORDER))
     : Super(gridView)
   {
+    assert(order > 0 && "Order 0 not supported");
+    assert(ORDER < 0 || order == ORDER);
+
     auto const& indexSet = gridView_.indexSet();
     for (auto gt : indexSet.types(0))
       pointSets_.emplace(gt, order);
@@ -132,8 +77,10 @@ public:
       unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
       for (std::size_t i = 0; i < pointSet.size(); ++i) {
-        assert(i < vertexDOFs && p.localkey().comdim() == dim);
         auto const& p = pointSet[i];
+        if (i < vertexDOFs)
+          assert(p.localKey().codim() == dim);
+
         auto const& localKey = p.localKey();
         std::size_t idx = 3 * (localKey.codim() == dim
             ? indexSet.subIndex(element, localKey.subEntity(), localKey.codim())
@@ -198,7 +145,8 @@ public:
   template <class T, class GlobalFunction>
   std::vector<T> pointDataImpl (GlobalFunction const& fct) const
   {
-    std::vector<T> data(this->numPoints() * fct.ncomps());
+    int nComps = fct.ncomps();
+    std::vector<T> data(this->numPoints() * nComps);
     auto const& indexSet = gridView_.indexSet();
 
     std::size_t shift = indexSet.size(dim);
@@ -215,11 +163,11 @@ public:
       for (std::size_t i = 0; i < pointSet.size(); ++i) {
         auto const& p = pointSet[i];
         auto const& localKey = p.localKey();
-        std::size_t idx = fct.ncomps() * (localKey.codim() == dim
+        std::size_t idx = nComps * (localKey.codim() == dim
             ? indexSet.subIndex(element, localKey.subEntity(), localKey.codim())
             : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
 
-        for (int comp = 0; comp < fct.ncomps(); ++comp)
+        for (int comp = 0; comp < nComps; ++comp)
           data[idx + comp] = T(localFct.evaluate(comp, p.point()));
       }
       localFct.unbind();
