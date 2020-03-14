@@ -164,7 +164,7 @@ private:
         return Key{0, 0, index};
       }
       else { // vertex/edge nodes
-        unsigned int entityIndex = (3 - d)%3;
+        unsigned int entityIndex = (3 - d) % 3;
         return Key{entityIndex, codim, i};
       }
     };
@@ -172,7 +172,7 @@ private:
 
     double max = double(order);
     double min = 0.0;
-    Vec p;
+    std::array<K,3> p;
 
     int ord = order;
     for (; ord > 0; ord -= 3)
@@ -190,13 +190,16 @@ private:
       {
         for (int d = 0; d < 3; d++)
         {
-          p[d] = p[(d + 1) % 3] = min_over_order;
+          p[d] = min_over_order;
+          p[(d + 1) % 3] = min_over_order;
           p[(d + 2) % 3] = max_over_order;
           for (int i = 0; i < ord - 1; i++)
           {
             p[d] += 1.0 / order;
             p[(d + 2) % 3] -= 1.0 / order;
-            points.push_back(LP{p, calcKey(dim-1, ord < order, d, i)});
+
+            Key key = calcKey(dim-1, ord < order, d, i);
+            points.push_back(LP{Vec{p[0],p[1]}, key});
           }
         }
       }

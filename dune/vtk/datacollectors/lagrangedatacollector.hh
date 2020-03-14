@@ -29,30 +29,34 @@ public:
 public:
   LagrangeDataCollector (GridView const& gridView, int order = (ORDER < 0 ? 2 : ORDER))
     : Super(gridView)
+    , order_(order)
   {
     assert(order > 0 && "Order 0 not supported");
     assert(ORDER < 0 || order == ORDER);
+  }
 
+  /// Construct the point sets
+  void updateImpl ()
+  {
     auto const& indexSet = gridView_.indexSet();
+
     for (auto gt : indexSet.types(0))
-      pointSets_.emplace(gt, order);
+      pointSets_.emplace(gt, order_);
 
     for (auto& pointSet : pointSets_)
       pointSet.second.build(pointSet.first);
+
+    numPoints_ = indexSet.size(dim);
+    for (auto const& pointSet : pointSets_) {
+      auto gt = pointSet.first;
+      numPoints_ += (pointSet.second.size() - referenceElement<double,dim>(gt).size(dim)) * indexSet.size(gt);
+    }
   }
 
   /// Return number of lagrange nodes
   std::uint64_t numPointsImpl () const
   {
-    auto const& indexSet = gridView_.indexSet();
-
-    std::size_t num = indexSet.size(dim);
-    for (auto const& pointSet : pointSets_) {
-      auto gt = pointSet.first;
-      num += (pointSet.second.size() - referenceElement<double,dim>(gt).size(dim)) * indexSet.size(gt);
-    }
-
-    return num;
+    return numPoints_;
   }
 
   /// Return a vector of point coordinates.
@@ -177,6 +181,9 @@ public:
 
 protected:
   using Super::gridView_;
+
+  unsigned int order_;
+  std::uint64_t numPoints_ = 0;
 
   using PointSet = VtkLagrangePointSet<typename GridView::ctype, GridView::dimension>;
   std::map<GeometryType, PointSet> pointSets_;
