@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cassert>
+#include <map>
 #include <vector>
 
 #include <dune/geometry/referenceelements.hh>
@@ -13,7 +15,7 @@
 
 namespace Dune {
 
-/// Implementation of \ref DataCollector for lagrange cells, with continuous data.
+/// Implementation of \ref DataCollector for lagrange cells
 template <class GridView, int ORDER = -1>
 class LagrangeDataCollector
     : public UnstructuredDataCollectorInterface<GridView, LagrangeDataCollector<GridView,ORDER>, Partitions::All>

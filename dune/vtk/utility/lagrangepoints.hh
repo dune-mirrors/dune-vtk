@@ -1,22 +1,27 @@
 #pragma once
 
+#include <cassert>
 #include <array>
 
+#include <dune/common/exceptions.hh>
+#include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
 namespace Dune {
+
 namespace Impl {
+  // forward declaration
   template <class K, unsigned int dim>
   class VtkLagrangePointSetBuilder;
 }
 
 
-/// \brief A set of lagrange points compatible with the number of VTK
+/// \brief A set of lagrange points compatible with the numbering of VTK
 /**
  * \tparam K    Field-type for the coordinates
  * \tparam dim  Dimension of the coordinates
  **/
-template <class K, unsigned int dim>
+template <class Field, unsigned int dim>
 class VtkLagrangePointSet
     : public EmptyPointSet<K, dim>
 {
@@ -61,6 +66,7 @@ private:
   Impl::VtkLagrangePointSetBuilder<K,dim> builder_;
 };
 
+
 namespace Impl {
 
 template <class K, unsigned int dim>
@@ -76,6 +82,7 @@ public:
 };
 
 
+// Lagrange points on point geometries
 template <class K>
 class VtkLagrangePointSetBuilder<K,0>
 {
@@ -94,6 +101,7 @@ public:
 };
 
 
+// Lagrange points on line geometries
 template <class K>
 class VtkLagrangePointSetBuilder<K,1>
 {
@@ -125,6 +133,7 @@ public:
 };
 
 
+// Lagrange points on 2d geometries
 template <class K>
 class VtkLagrangePointSetBuilder<K,2>
 {
@@ -240,7 +249,6 @@ private:
   }
 
 private:
-
   int pointIndexFromIJ(int i, int j, const int order[2]) const
   {
     const bool jbdy = (i == 0 || i == order[0]);
