@@ -17,7 +17,7 @@ dune_add_test(SOURCES datacollector.cc
   LINK_LIBRARIES dunevtk
   CMAKE_GUARD dune-functions_FOUND)
 
-  dune_add_test(SOURCES lagrangepoints.cc
+dune_add_test(SOURCES lagrangepoints.cc
   LINK_LIBRARIES dunevtk)
 
 dune_add_test(SOURCES structuredgridwriter.cc

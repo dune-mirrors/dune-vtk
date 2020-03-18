@@ -48,10 +48,10 @@ public:
     for (auto& pointSet : pointSets_)
       pointSet.second.build(pointSet.first);
 
-    auto refElem = referenceElement<double,dim>(gt);
     numPoints_ = indexSet.size(dim);
     for (auto const& pointSet : pointSets_) {
       auto gt = pointSet.first;
+      auto refElem = referenceElement<double,dim>(gt);
       numPoints_ += (pointSet.second.size() - refElem.size(dim)) * indexSet.size(gt);
     }
   }

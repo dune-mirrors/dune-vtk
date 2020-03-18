@@ -21,7 +21,7 @@ namespace Impl {
  * \tparam K    Field-type for the coordinates
  * \tparam dim  Dimension of the coordinates
  **/
-template <class Field, unsigned int dim>
+template <class K, unsigned int dim>
 class VtkLagrangePointSet
     : public EmptyPointSet<K, dim>
 {
