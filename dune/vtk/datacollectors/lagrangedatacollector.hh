@@ -42,6 +42,7 @@ public:
   {
     auto const& indexSet = gridView_.indexSet();
 
+    pointSets_.clear();
     for (auto gt : indexSet.types(0))
       pointSets_.emplace(gt, order_);
 
