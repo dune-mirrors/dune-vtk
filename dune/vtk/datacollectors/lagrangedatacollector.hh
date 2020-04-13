@@ -91,7 +91,7 @@ public:
 
         auto const& localKey = p.localKey();
         std::size_t idx = 3 * (localKey.codim() == dim
-            ? indexSet.subIndex(element, localKey.subEntity(), localKey.codim())
+            ? indexSet.subIndex(element, localKey.subEntity(), dim)
             : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
 
         auto v = geometry.global(p.point());
@@ -138,7 +138,7 @@ public:
         auto const& p = pointSet[i];
         auto const& localKey = p.localKey();
         std::size_t idx = (localKey.codim() == dim
-            ? indexSet.subIndex(element, localKey.subEntity(), localKey.codim())
+            ? indexSet.subIndex(element, localKey.subEntity(), dim)
             : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
         cells.connectivity.push_back(idx);
       }
@@ -172,7 +172,7 @@ public:
         auto const& p = pointSet[i];
         auto const& localKey = p.localKey();
         std::size_t idx = nComps * (localKey.codim() == dim
-            ? indexSet.subIndex(element, localKey.subEntity(), localKey.codim())
+            ? indexSet.subIndex(element, localKey.subEntity(), dim)
             : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
 
         for (int comp = 0; comp < nComps; ++comp)
