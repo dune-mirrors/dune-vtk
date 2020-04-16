@@ -17,15 +17,17 @@ namespace Dune
   /**
    * Construct a grid from data read from VTK files.
    *
-   * \tparam GridView   Model of Dune::GridView
-   * \tparam Derived    Implementation of a concrete GridCreator.
+   * \tparam GridType         Model of Dune::Grid
+   * \tparam GlobalCoordType  Type of the global coordinates. 
+   * \tparam DerivedType      Implementation of a concrete GridCreator.
    **/
-  template <class G, class Derived>
+  template <class GridType, class DerivedType>
   class GridCreatorInterface
   {
   public:
-    using Grid = G;
+    using Grid = GridType;
     using GlobalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::GlobalCoordinate;
+    using Derived = DerivedType;
 
   public:
     /// Constructor. Stores a reference to the passed GridFactory
@@ -56,6 +58,12 @@ namespace Dune
 
     /// Return the associated GridFactory
     GridFactory<Grid>& factory ()
+    {
+      return *factory_;
+    }
+
+    /// Return the associated (const) GridFactory
+    GridFactory<Grid> const& factory () const
     {
       return *factory_;
     }

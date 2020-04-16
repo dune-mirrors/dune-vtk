@@ -41,13 +41,12 @@ namespace Dune
       std::uint64_t offset = 0;
     };
 
-    using Entity = typename Grid::template Codim<0>::Entity;
-    using GlobalCoordinate = typename Entity::Geometry::GlobalCoordinate;
+    using GlobalCoordinate = typename GridCreator::GlobalCoordinate;
 
   public:
     /// Constructor. Creates a new GridCreator with the passed factory
     template <class... Args,
-      disableCopyMove<VtkReader, Args...> = 0>
+      std::enable_if_t<std::is_constructible<GridCreator, Args...>::value,int> = 0>
     explicit VtkReader (Args&&... args)
       : VtkReader(std::make_shared<GridCreator>(std::forward<Args>(args)...))
     {}
@@ -74,6 +73,12 @@ namespace Dune
     {
       VtkReader reader{factory};
       reader.readFromFile(filename);
+    }
+
+    /// Obtains the creator of the grid
+    GridCreator& gridCreator ()
+    {
+      return *creator_;
     }
 
     /// Advanced read methods

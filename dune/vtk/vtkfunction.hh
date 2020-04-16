@@ -22,12 +22,12 @@ namespace Dune
   class VtkFunction
   {
     template <class F>
-    using HasLocalFunction = decltype(localFunction(std::declval<F>()));
+    using LocalFunction = decltype(localFunction(std::declval<F>()));
 
     using Domain = typename GridView::template Codim<0>::Entity::Geometry::LocalCoordinate;
 
     template <class F>
-    using Range = std::decay_t<decltype(std::declval<F>()(std::declval<Domain>()))>;
+    using Range = std::decay_t<std::result_of_t<F(Domain)>>;
 
   private:
 
@@ -71,14 +71,14 @@ namespace Dune
      *                GridFunction if not given.
      **/
     template <class F,
-      class = void_t<HasLocalFunction<F>> >
+      class = void_t<LocalFunction<F>> >
     VtkFunction (F&& fct, std::string name,
                  Std::optional<int> ncomps = {},
                  Std::optional<Vtk::DataTypes> type = {})
       : localFct_(localFunction(std::forward<F>(fct)))
       , name_(std::move(name))
     {
-      using R = Range<decltype(localFunction(std::forward<F>(fct)))>;
+      using R = Range<LocalFunction<F>>;
 
       ncomps_ = ncomps ? *ncomps : sizeOf<R>();
       type_ = type ? *type : Vtk::Map::type<R>();
@@ -86,7 +86,7 @@ namespace Dune
 
     /// Constructor that forward the number of components and data type to the other constructor
     template <class F,
-      class = void_t<HasLocalFunction<F>> >
+      class = void_t<LocalFunction<F>> >
     VtkFunction (F&& fct, Vtk::FieldInfo fieldInfo,
                  Std::optional<Vtk::DataTypes> type = {})
       : VtkFunction(std::forward<F>(fct), fieldInfo.name(), fieldInfo.ncomps(), type)

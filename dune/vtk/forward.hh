@@ -65,6 +65,9 @@ namespace Dune
 
   template <class Grid>
   struct SerialGridCreator;
+
+  template <class Grid>
+  class LagrangeGridCreator;
   // @} gridcreators
 
 

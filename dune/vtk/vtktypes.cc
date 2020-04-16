@@ -50,6 +50,21 @@ GeometryType to_geometry (std::uint8_t cell)
     case HEXAHEDRON: return GeometryTypes::hexahedron;
     case WEDGE:      return GeometryTypes::prism;
     case PYRAMID:    return GeometryTypes::pyramid;
+
+    // Quadratic VTK cell types
+    case QUADRATIC_EDGE:        return GeometryTypes::line;
+    case QUADRATIC_TRIANGLE:    return GeometryTypes::triangle;
+    case QUADRATIC_QUAD:        return GeometryTypes::quadrilateral;
+    case QUADRATIC_TETRA:       return GeometryTypes::tetrahedron;
+    case QUADRATIC_HEXAHEDRON:  return GeometryTypes::hexahedron;
+    
+    // Arbitrary order Lagrange elements
+    case LAGRANGE_CURVE:        return GeometryTypes::line;
+    case LAGRANGE_TRIANGLE:     return GeometryTypes::triangle;
+    case LAGRANGE_QUADRILATERAL:return GeometryTypes::quadrilateral;
+    case LAGRANGE_TETRAHEDRON:  return GeometryTypes::tetrahedron;
+    case LAGRANGE_HEXAHEDRON:   return GeometryTypes::hexahedron;
+    case LAGRANGE_WEDGE:        return GeometryTypes::prism;
     default:
       DUNE_THROW(RangeError, "CellType does not map to GeometryType.");
       std::abort();
@@ -148,6 +163,32 @@ CellType::CellType (GeometryType const& t, CellParametrization parametrization)
       type_ = QUADRATIC_HEXAHEDRON;
       permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2};
       noPermutation_ = false;
+    }
+    else {
+      std::cerr << "Geometry Type not supported by VTK!\n";
+      std::abort();
+    }
+  } else if (parametrization == LAGRANGE) {
+    if (t.isLine()) {
+      type_ = LAGRANGE_CURVE;
+    }
+    else if (t.isTriangle()) {
+      type_ = LAGRANGE_TRIANGLE;
+    }
+    else if (t.isQuadrilateral()) {
+      type_ = LAGRANGE_QUADRILATERAL;
+    }
+    else if (t.isTetrahedron()) {
+      type_ = LAGRANGE_TETRAHEDRON;
+    }
+    else if (t.isHexahedron()) {
+      type_ = LAGRANGE_HEXAHEDRON;
+    }
+    else if (t.isPrism()) {
+      type_ = LAGRANGE_WEDGE;
+    }
+    else if (t.isPyramid()) {
+      type_ = LAGRANGE_PYRAMID;
     }
     else {
       std::cerr << "Geometry Type not supported by VTK!\n";

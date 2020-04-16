@@ -5,6 +5,10 @@ dune_add_library("filesystem" OBJECT
 install(FILES
   enum.hh
   filesystem.hh
+  lagrangelfecache.hh
+  lagrangepoints.hh
   string.hh
   uid.hh
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter/utility)
+
+  add_subdirectory(test)

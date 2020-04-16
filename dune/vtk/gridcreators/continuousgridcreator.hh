@@ -20,7 +20,8 @@ namespace Dune
   struct ContinuousGridCreator
       : public GridCreatorInterface<Grid, ContinuousGridCreator<Grid>>
   {
-    using Super = GridCreatorInterface<Grid, ContinuousGridCreator<Grid>>;
+    using Self = ContinuousGridCreator;
+    using Super = GridCreatorInterface<Grid, ContinuousGridCreator>;
     using GlobalCoordinate = typename Super::GlobalCoordinate;
 
     ContinuousGridCreator (GridFactory<Grid>& factory)

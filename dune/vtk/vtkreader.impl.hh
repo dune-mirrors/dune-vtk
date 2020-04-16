@@ -292,7 +292,7 @@ template <class IStream, class T, class Sections>
 Sections readDataArray (IStream& input, std::vector<T>& values, std::size_t max_size,
                         Sections section, Sections parent_section)
 {
-  values.reserve(max_size);
+  values.reserve(max_size < std::size_t(-1) ? max_size : 0);
   using S = std::conditional_t<(sizeof(T) <= 1), std::uint16_t, T>; // problem when reading chars as ints
 
   std::size_t idx = 0;
@@ -300,11 +300,27 @@ Sections readDataArray (IStream& input, std::vector<T>& values, std::size_t max_
     trim(line);
     if (line.substr(1,10) == "/DataArray")
       return parent_section;
+    if (line[0] == '<')
+      break;
 
     std::istringstream stream(line);
     S value;
     for (; stream >> value; idx++)
       values.push_back(T(value));
+    if (idx >= max_size)
+      break;
+  }
+
+  return section;
+}
+
+template <class IStream, class Sections>
+Sections skipRestOfDataArray (IStream& input, Sections section, Sections parent_section)
+{
+  for (std::string line; std::getline(input, line);) {
+    ltrim(line);
+    if (line.substr(1,10) == "/DataArray")
+      return parent_section;
   }
 
   return section;
@@ -324,6 +340,8 @@ VtkReader<Grid,Creator>::readPoints (std::ifstream& input, std::string name)
 
   std::vector<T> point_values;
   sec = readDataArray(input, point_values, 3*numberOfPoints_, POINTS_DATA_ARRAY, POINTS);
+  if (sec != POINTS)
+    sec = skipRestOfDataArray(input, POINTS_DATA_ARRAY, POINTS);
   assert(sec == POINTS);
   assert(point_values.size() == 3*numberOfPoints_);
 
@@ -385,7 +403,7 @@ VtkReader<Grid,Creator>::readCells (std::ifstream& input, std::string name)
       max_size = vec_offsets.back();
     else
       max_size = numberOfCells_ * max_vertices;
-    sec = readDataArray(input, vec_connectivity, max_size, CELLS_DATA_ARRAY, CELLS);
+    sec = readDataArray(input, vec_connectivity, std::size_t(-1), CELLS_DATA_ARRAY, CELLS);
   } else if (name == "global_point_ids") {
     sec = readDataArray(input, vec_point_ids, numberOfPoints_, CELLS_DATA_ARRAY, CELLS);
     assert(vec_point_ids.size() == numberOfPoints_);
