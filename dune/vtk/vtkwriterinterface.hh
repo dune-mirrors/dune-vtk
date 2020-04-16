@@ -92,9 +92,9 @@ namespace Dune
      * Constructor for possible arguments.
      **/
     template <class Function, class... Args>
-    VtkWriterInterface& addPointData (Function const& fct, Args&&... args)
+    VtkWriterInterface& addPointData (Function&& fct, Args&&... args)
     {
-      pointData_.emplace_back(fct, std::forward<Args>(args)...);
+      pointData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...);
       return *this;
     }
 
@@ -106,9 +106,9 @@ namespace Dune
      * See \ref VtkFunction Constructor for possible arguments.
      **/
     template <class Function, class... Args>
-    VtkWriterInterface& addCellData (Function const& fct, Args&&... args)
+    VtkWriterInterface& addCellData (Function&& fct, Args&&... args)
     {
-      cellData_.emplace_back(fct, std::forward<Args>(args)...);
+      cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...);
       return *this;
     }
 

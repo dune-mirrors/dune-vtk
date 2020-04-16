@@ -19,7 +19,8 @@ namespace Dune
   struct DiscontinuousGridCreator
       : public GridCreatorInterface<Grid, DiscontinuousGridCreator<Grid>>
   {
-    using Super = GridCreatorInterface<Grid, DiscontinuousGridCreator<Grid>>;
+    using Self = DiscontinuousGridCreator;
+    using Super = GridCreatorInterface<Grid, DiscontinuousGridCreator>;
     using GlobalCoordinate = typename Super::GlobalCoordinate;
 
     struct CoordLess

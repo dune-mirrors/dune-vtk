@@ -1,3 +1,5 @@
+set(GRID_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../doc/")
+
 dune_add_test(SOURCES vtkreader.cc
   LINK_LIBRARIES dunevtk)
 
@@ -16,6 +18,14 @@ dune_add_test(SOURCES benchmark.cc
 dune_add_test(SOURCES datacollector.cc
   LINK_LIBRARIES dunevtk
   CMAKE_GUARD dune-functions_FOUND)
+
+dune_add_test(SOURCES lagrangepoints.cc
+  LINK_LIBRARIES dunevtk)
+
+dune_add_test(SOURCES lagrangereader.cc
+  COMPILE_DEFINITIONS "GRID_PATH=\"${GRID_PATH}\""
+  LINK_LIBRARIES dunevtk
+  CMAKE_GUARD dune-foamgrid_FOUND)
 
 dune_add_test(SOURCES structuredgridwriter.cc
   LINK_LIBRARIES dunevtk
@@ -36,7 +46,6 @@ dune_add_test(SOURCES pvdwriter.cc
 dune_add_test(SOURCES vectorwriter.cc
   LINK_LIBRARIES dunevtk
   CMAKE_GUARD dune-functions_FOUND)
-
 
 if (dune-polygongrid_FOUND)
   # CMAKE_GUARD can not be used, since a dummy target is created and linked against dunepolygongrid
