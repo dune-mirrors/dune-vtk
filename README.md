@@ -58,6 +58,7 @@ proposed one. A comparions:
 | Conforming Data    | **x**         | **x**        |
 | NonConforming Data | **x**         | **x**        |
 | Quadratic Data     | -             | **x**        |
+| Higher-Order Data  | -             | **x**        |
 | Subdivided Data    | **x**         | -            |
 | Sequence (PVD)     | **x**         | **x**        |
 | Timeseries         | -             | **x**        |
