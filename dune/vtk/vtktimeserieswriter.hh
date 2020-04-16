@@ -76,8 +76,10 @@ namespace Dune
      *
      * \param fn   Filename of the Timeseries file. May contain a directory and any file extension.
      * \param dir  The optional parameter specifies the directory of the partition files.
+     * 
+     * \returns File name of the actual written file
      **/
-    virtual void write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
+    virtual std::string write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
 
     /// Attach point data to the writer, \see VtkFunction for possible arguments
     template <class Function, class... Args>
