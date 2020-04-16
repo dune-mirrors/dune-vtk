@@ -67,12 +67,7 @@ namespace Dune
       , format_(format)
       , datatype_(datatype)
     {
-#if !HAVE_VTK_ZLIB
-      if (format_ == Vtk::COMPRESSED) {
-        std::cout << "Dune is compiled without compression. Falling back to BINARY VTK output!\n";
-        format_ = Vtk::BINARY;
-      }
-#endif
+      setFormat(format);
     }
 
 
@@ -80,8 +75,10 @@ namespace Dune
     /**
      * \param fn   Filename of the VTK file. May contain a directory and any file extension.
      * \param dir  The optional parameter specifies the directory of the partition files for parallel writes.
+     * 
+     * \returns File name that is actually written.
      **/
-    virtual void write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
+    virtual std::string write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
 
     /// \brief Attach point data to the writer
     /**
@@ -110,6 +107,26 @@ namespace Dune
     {
       cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...);
       return *this;
+    }
+
+
+    // Sets the VTK file format
+    void setFormat (Vtk::FormatTypes format)
+    {
+      format_ = format;
+      
+#if !HAVE_VTK_ZLIB
+      if (format_ == Vtk::COMPRESSED) {
+        std::cout << "Dune is compiled without compression. Falling back to BINARY VTK output!\n";
+        format_ = Vtk::BINARY;
+      }
+#endif
+    }
+
+    // Sets the global datatype used for coordinates and other global float values
+    void setDatatype (Vtk::DataTypes datatype)
+    {
+      datatype_ = datatype;
     }
 
   private:

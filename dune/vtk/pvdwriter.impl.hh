@@ -49,7 +49,7 @@ void PvdWriter<W>
 
 
 template <class W>
-void PvdWriter<W>
+std::string PvdWriter<W>
   ::write (std::string const& fn, Std::optional<std::string> /*dir*/) const
 {
   auto p = filesystem::path(fn);
@@ -57,9 +57,12 @@ void PvdWriter<W>
   p.remove_filename();
   p /= name.string();
 
+  std::string outputFilename;
+
   int commRank = vtkWriter_.comm().rank();
   if (commRank == 0) {
-    std::ofstream out(p.string() + ".pvd", std::ios_base::ate | std::ios::binary);
+    outputFilename = p.string() + ".pvd";
+    std::ofstream out(outputFilename, std::ios_base::ate | std::ios::binary);
     assert(out.is_open());
 
     out.imbue(std::locale::classic());
@@ -69,6 +72,8 @@ void PvdWriter<W>
 
     writeFile(out);
   }
+
+  return outputFilename;
 }
 
 

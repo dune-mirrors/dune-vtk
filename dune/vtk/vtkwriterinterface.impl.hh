@@ -23,7 +23,7 @@
 namespace Dune {
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+std::string VtkWriterInterface<GV,DC>
   ::write (std::string const& fn, Std::optional<std::string> dir) const
 {
   dataCollector_->update();
@@ -43,8 +43,11 @@ void VtkWriterInterface<GV,DC>
   if (comm().size() > 1)
     serial_fn += "_p" + std::to_string(comm().rank());
 
+  std::string outputFilename;
+  
   { // write serial file
-    std::ofstream serial_out(serial_fn + "." + fileExtension(), std::ios_base::ate | std::ios::binary);
+    outputFilename = serial_fn + "." + fileExtension();
+    std::ofstream serial_out(outputFilename, std::ios_base::ate | std::ios::binary);
     assert(serial_out.is_open());
 
     serial_out.imbue(std::locale::classic());
@@ -56,8 +59,9 @@ void VtkWriterInterface<GV,DC>
   }
 
   if (comm().size() > 1 && comm().rank() == 0) {
-    // write parallel file
-    std::ofstream parallel_out(parallel_fn + ".p" + fileExtension(), std::ios_base::ate | std::ios::binary);
+    // write parallel filee
+    outputFilename = parallel_fn + ".p" + fileExtension();
+    std::ofstream parallel_out(outputFilename, std::ios_base::ate | std::ios::binary);
     assert(parallel_out.is_open());
 
     parallel_out.imbue(std::locale::classic());
@@ -67,6 +71,8 @@ void VtkWriterInterface<GV,DC>
 
     writeParallelFile(parallel_out, rel_fn, comm().size());
   }
+
+  return outputFilename;
 }
 
 

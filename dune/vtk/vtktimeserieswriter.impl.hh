@@ -74,7 +74,7 @@ void VtkTimeseriesWriter<W>
 
 
 template <class W>
-void VtkTimeseriesWriter<W>
+std::string VtkTimeseriesWriter<W>
   ::write (std::string const& fn, Std::optional<std::string> dir) const
 {
   assert( initialized_ );
@@ -96,9 +96,11 @@ void VtkTimeseriesWriter<W>
   if (commSize > 1)
     serial_fn += "_p" + std::to_string(commRank);
 
+  std::string outputFilename;
+
   { // write serial file
-    std::ofstream serial_out(serial_fn + "." + vtkWriter_.getFileExtension(),
-                             std::ios_base::ate | std::ios::binary);
+    outputFilename = serial_fn + "." + vtkWriter_.getFileExtension();
+    std::ofstream serial_out(outputFilename, std::ios_base::ate | std::ios::binary);
     assert(serial_out.is_open());
 
     serial_out.imbue(std::locale::classic());
@@ -111,8 +113,8 @@ void VtkTimeseriesWriter<W>
 
   if (commSize > 1 && commRank == 0) {
     // write parallel file
-    std::ofstream parallel_out(parallel_fn + ".p" + vtkWriter_.getFileExtension(),
-                               std::ios_base::ate | std::ios::binary);
+    outputFilename = parallel_fn + ".p" + vtkWriter_.getFileExtension();
+    std::ofstream parallel_out(outputFilename, std::ios_base::ate | std::ios::binary);
     assert(parallel_out.is_open());
 
     parallel_out.imbue(std::locale::classic());
@@ -122,6 +124,8 @@ void VtkTimeseriesWriter<W>
 
     vtkWriter_.writeTimeseriesParallelFile(parallel_out, rel_fn, commSize, timesteps_);
   }
+
+  return outputFilename;
 }
 
 } // end namespace Dune
