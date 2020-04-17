@@ -90,6 +90,10 @@ namespace Dune
     using Super::cellData_;
   };
 
+  template <class DataCollector>
+  VtkUnstructuredGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkUnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+
 } // end namespace Dune
 
 #include "vtkunstructuredgridwriter.impl.hh"

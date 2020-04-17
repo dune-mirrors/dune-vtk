@@ -7,16 +7,18 @@ namespace Dune
 {
   /// Base class for data collectors in a CRTP style.
   /**
-   * \tparam GridView   Model of Dune::GridView
-   * \tparam Derived    Implementation of a concrete DataCollector.
-   * \tparam Partition  Dune::PartitionType [Partitions::InteriorBorder]
+   * \tparam GridViewType  Model of Dune::GridView
+   * \tparam Derived       Implementation of a concrete DataCollector.
+   * \tparam Partition     Dune::PartitionType [Partitions::InteriorBorder]
    **/
-  template <class GridView, class Derived, class Partition>
+  template <class GridViewType, class Derived, class Partition>
   class DataCollectorInterface
   {
   public:
     /// The partitionset to collect data from
     static constexpr auto partition = Partition{};
+
+    using GridView = GridViewType;
 
     /// The dimension of the grid
     enum { dim = GridView::dimension };
