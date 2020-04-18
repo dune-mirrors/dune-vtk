@@ -90,7 +90,19 @@ namespace Dune
     using Super::cellData_;
   };
 
-  template <class DataCollector>
+  // deduction guides
+  template <class GridView,
+    class = std::void_t<typename GridView::IndexSet>>
+  VtkUnstructuredGridWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkUnstructuredGridWriter<GridView, ContinuousDataCollector<GridView>>;
+
+  template <class DataCollector,
+    class = std::void_t<typename DataCollector::GridView>>
+  VtkUnstructuredGridWriter(DataCollector&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkUnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector,
+    class = std::void_t<typename DataCollector::GridView>>
   VtkUnstructuredGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
     -> VtkUnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
 

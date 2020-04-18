@@ -58,6 +58,22 @@ namespace Dune
     using Super::cellData_;
   };
 
+  // deduction guides
+  template <class GridView,
+    class = std::void_t<typename GridView::IndexSet>>
+  VtkImageDataWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<GridView, StructuredDataCollector<GridView>>;
+
+  template <class DataCollector,
+    class = std::void_t<typename DataCollector::GridView>>
+  VtkImageDataWriter(DataCollector&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector,
+    class = std::void_t<typename DataCollector::GridView>>
+  VtkImageDataWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<typename DataCollector::GridView, DataCollector>;
+
 } // end namespace Dune
 
 #include "vtkimagedatawriter.impl.hh"

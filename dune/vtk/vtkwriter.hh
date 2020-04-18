@@ -36,7 +36,20 @@ namespace Dune
    * the concrete writer Implementation instead. \see VtkWriterInterface
    **/
   template <class GridView>
-  using VtkWriter = typename Impl::VtkWriterImpl<GridView, typename GridView::Grid>::type;
+  class VtkWriter
+      : public Impl::VtkWriterImpl<GridView, typename GridView::Grid>::type
+  {
+    using Super = typename Impl::VtkWriterImpl<GridView, typename GridView::Grid>::type;
+    
+  public:
+    using Super::Super;
+  };
+
+  // deduction guide
+  template <class GridView,
+    class = std::void_t<typename GridView::IndexSet>>
+  VtkWriter (GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkWriter<GridView>;
 
 
   namespace Impl

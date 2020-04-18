@@ -26,5 +26,6 @@ install(FILES
 
 add_subdirectory(datacollectors)
 add_subdirectory(gridcreators)
+add_subdirectory(test)
 add_subdirectory(utility)
 add_subdirectory(writers)

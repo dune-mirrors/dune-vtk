@@ -194,6 +194,21 @@ namespace Dune
     std::uint64_t offset0_ = 0;
   };
 
+  // deduction guides
+  template <class Grid>
+  VtkReader (GridFactory<Grid>&)
+    -> VtkReader<Grid, ContinuousGridCreator<Grid>>;
+
+  template <class GridCreator,
+    class = std::void_t<typename GridCreator::Grid>>
+  VtkReader (GridCreator&)
+    -> VtkReader<typename GridCreator::Grid, GridCreator>;
+
+  template <class GridCreator,
+    class = std::void_t<typename GridCreator::Grid>>
+  VtkReader (std::shared_ptr<GridCreator>)
+    -> VtkReader<typename GridCreator::Grid, GridCreator>;
+
 } // end namespace Dune
 
 #include "vtkreader.impl.hh"

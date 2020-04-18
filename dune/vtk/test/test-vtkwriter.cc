@@ -18,6 +18,7 @@
 #include <dune/grid/yaspgrid.hh>
 #if HAVE_UG
   #include <dune/grid/uggrid.hh>
+  #include <dune/grid/utility/structuredgridfactory.hh>
 #endif
 #include <dune/vtk/vtkwriter.hh>
 
