@@ -10,7 +10,7 @@ namespace Dune {
 
 template <class W>
 void PvdWriter<W>
-  ::writeTimestep (double time, std::string const& fn, Std::optional<std::string> dir, bool writeCollection) const
+  ::writeTimestep (double time, std::string const& fn, std::optional<std::string> dir, bool writeCollection) const
 {
   auto p = filesystem::path(fn);
   auto name = p.stem();
@@ -50,7 +50,7 @@ void PvdWriter<W>
 
 template <class W>
 std::string PvdWriter<W>
-  ::write (std::string const& fn, Std::optional<std::string> /*dir*/) const
+  ::write (std::string const& fn, std::optional<std::string> /*dir*/) const
 {
   auto p = filesystem::path(fn);
   auto name = p.stem();

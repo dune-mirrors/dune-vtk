@@ -1,11 +1,10 @@
 #pragma once
 
 #include <cassert>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
-
-#include <dune/common/std/optional.hh>
 
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
@@ -66,7 +65,7 @@ namespace Dune
      * \param writeCollection  Create a timeseries file directly
      **/
     void writeTimestep (double time, std::string const& fn,
-                        Std::optional<std::string> tmpDir = {},
+                        std::optional<std::string> tmpDir = {},
                         bool writeCollection = true) const;
 
     /// Writes all timesteps to single timeseries file.
@@ -79,7 +78,7 @@ namespace Dune
      * 
      * \returns File name of the actual written file
      **/
-    virtual std::string write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
+    virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
     /// Attach point data to the writer, \see VtkFunction for possible arguments
     template <class Function, class... Args>

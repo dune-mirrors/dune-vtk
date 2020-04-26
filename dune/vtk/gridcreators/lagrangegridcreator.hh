@@ -3,11 +3,11 @@
 #include <cassert>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <vector>
 
 #include <dune/common/exceptions.hh>
 #include <dune/common/hybridutilities.hh>
-#include <dune/common/std/optional.hh>
 #include <dune/geometry/utility/typefromvertexcount.hh>
 #include <dune/localfunctions/lagrange.hh>
 #include <dune/grid/common/gridfactory.hh>
@@ -297,7 +297,7 @@ namespace Dune
   private:
     LocalFE localFE_;
     std::vector<GlobalCoordinate> localNodes_;
-    Std::optional<LocalGeometry> localGeometry_;
+    std::optional<LocalGeometry> localGeometry_;
 
     mutable std::vector<typename LocalBasisTraits::RangeType> shapeValues_;
   };
@@ -343,7 +343,7 @@ namespace Dune
     LagrangeGridCreator const* gridCreator_;
 
     LocalContext localContext_;
-    Std::optional<LocalParametrization> localParametrization_;
+    std::optional<LocalParametrization> localParametrization_;
   };
 
 } // end namespace Dune

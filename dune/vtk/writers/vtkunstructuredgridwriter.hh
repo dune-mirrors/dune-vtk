@@ -74,11 +74,11 @@ namespace Dune
     // vector `offsets`.
     void writeCells (std::ofstream& out,
                      std::vector<pos_type>& offsets,
-                     Std::optional<std::size_t> timestep = {}) const;
+                     std::optional<std::size_t> timestep = {}) const;
 
     void writePointIds (std::ofstream& out,
                         std::vector<pos_type>& offsets,
-                        Std::optional<std::size_t> timestep = {}) const;
+                        std::optional<std::size_t> timestep = {}) const;
 
   private:
     using Super::dataCollector_;
