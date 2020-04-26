@@ -9,5 +9,3 @@ dune_add_test(NAME test-lagrange2
 dune_add_test(NAME test-lagrange3
               SOURCES test-lagrange.cc
               COMPILE_DEFINITIONS "CHECKDIM=3")
-
-dune_add_test(SOURCES test-lfecache.cc)
