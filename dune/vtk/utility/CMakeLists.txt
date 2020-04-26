@@ -5,7 +5,6 @@ dune_add_library("filesystem" OBJECT
 install(FILES
   enum.hh
   filesystem.hh
-  lagrangelfecache.hh
   lagrangepoints.hh
   string.hh
   uid.hh
