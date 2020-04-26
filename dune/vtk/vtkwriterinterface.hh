@@ -3,11 +3,11 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include <dune/common/parallel/mpihelper.hh>
-#include <dune/common/std/optional.hh>
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
 #include <dune/vtk/vtkfunction.hh>
@@ -84,7 +84,7 @@ namespace Dune
      * 
      * \returns File name that is actually written.
      **/
-    virtual std::string write (std::string const& fn, Std::optional<std::string> dir = {}) const override;
+    virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
     /// \brief Attach point data to the writer
     /**
@@ -158,7 +158,7 @@ namespace Dune
                     std::vector<pos_type>& offsets,
                     VtkFunction const& fct,
                     PositionTypes type,
-                    Std::optional<std::size_t> timestep = {}) const;
+                    std::optional<std::size_t> timestep = {}) const;
 
     // Write point-data and cell-data in raw/compressed format to output stream
     void writeDataAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const;
@@ -168,7 +168,7 @@ namespace Dune
     // vector `offsets`.
     void writePoints (std::ofstream& out,
                       std::vector<pos_type>& offsets,
-                      Std::optional<std::size_t> timestep = {}) const;
+                      std::optional<std::size_t> timestep = {}) const;
 
     // Write Appended section and fillin offset values to XML attributes
     void writeAppended (std::ofstream& out, std::vector<pos_type> const& offsets) const;

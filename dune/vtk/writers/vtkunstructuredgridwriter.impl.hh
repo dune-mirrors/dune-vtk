@@ -281,7 +281,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writeCells (std::ofstream& out, std::vector<pos_type>& offsets,
-                Std::optional<std::size_t> timestep) const
+                std::optional<std::size_t> timestep) const
 {
   if (format_ == Vtk::ASCII) {
     auto cells = dataCollector_->cells();
@@ -337,7 +337,7 @@ template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writePointIds (std::ofstream& out,
                    std::vector<pos_type>& offsets,
-                   Std::optional<std::size_t> timestep) const
+                   std::optional<std::size_t> timestep) const
 {
   auto ids = dataCollector_->pointIds();
   if (ids.empty())

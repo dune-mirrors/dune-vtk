@@ -39,7 +39,7 @@ VtkTimeseriesWriter<W>::~VtkTimeseriesWriter ()
 
 template <class W>
 void VtkTimeseriesWriter<W>
-  ::writeTimestep (double time, std::string const& fn, Std::optional<std::string> tmpDir, bool writeCollection) const
+  ::writeTimestep (double time, std::string const& fn, std::optional<std::string> tmpDir, bool writeCollection) const
 {
   auto name = filesystem::path(fn).stem();
   auto tmpBase = tmpDir ? filesystem::path(*tmpDir) : tmpDir_;
@@ -75,7 +75,7 @@ void VtkTimeseriesWriter<W>
 
 template <class W>
 std::string VtkTimeseriesWriter<W>
-  ::write (std::string const& fn, Std::optional<std::string> dir) const
+  ::write (std::string const& fn, std::optional<std::string> dir) const
 {
   assert( initialized_ );
 

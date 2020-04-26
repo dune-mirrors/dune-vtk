@@ -1,8 +1,8 @@
 #pragma once
 
+#include <optional>
 #include <type_traits>
 
-#include <dune/common/std/optional.hh>
 #include <dune/common/std/type_traits.hh>
 
 #include "vtklocalfunction.hh"
@@ -52,7 +52,7 @@ namespace Dune
      * \param type  The VTK datatype how to write the function values to the output [Vtk::FLOAT64]
      **/
     VtkFunction (std::shared_ptr<VTKFunction<GridView> const> const& fct,
-                 Std::optional<Vtk::DataTypes> type = {})
+                 std::optional<Vtk::DataTypes> type = {})
       : localFct_(fct)
       , name_(fct->name())
       , ncomps_(fct->ncomps())
@@ -73,8 +73,8 @@ namespace Dune
     template <class F,
       class = void_t<LocalFunction<F>> >
     VtkFunction (F&& fct, std::string name,
-                 Std::optional<int> ncomps = {},
-                 Std::optional<Vtk::DataTypes> type = {})
+                 std::optional<int> ncomps = {},
+                 std::optional<Vtk::DataTypes> type = {})
       : localFct_(localFunction(std::forward<F>(fct)))
       , name_(std::move(name))
     {
@@ -88,7 +88,7 @@ namespace Dune
     template <class F,
       class = void_t<LocalFunction<F>> >
     VtkFunction (F&& fct, Vtk::FieldInfo fieldInfo,
-                 Std::optional<Vtk::DataTypes> type = {})
+                 std::optional<Vtk::DataTypes> type = {})
       : VtkFunction(std::forward<F>(fct), fieldInfo.name(), fieldInfo.ncomps(), type)
     {}
 

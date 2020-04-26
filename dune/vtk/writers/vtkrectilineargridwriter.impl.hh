@@ -116,7 +116,7 @@ void VtkRectilinearGridWriter<GV,DC>
 template <class GV, class DC>
 void VtkRectilinearGridWriter<GV,DC>
   ::writeCoordinates (std::ofstream& out, std::vector<pos_type>& offsets,
-                      Std::optional<std::size_t> timestep) const
+                      std::optional<std::size_t> timestep) const
 {
   std::string names = "xyz";
   if (format_ == Vtk::ASCII) {

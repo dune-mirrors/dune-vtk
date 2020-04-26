@@ -24,7 +24,7 @@ namespace Dune {
 
 template <class GV, class DC>
 std::string VtkWriterInterface<GV,DC>
-  ::write (std::string const& fn, Std::optional<std::string> dir) const
+  ::write (std::string const& fn, std::optional<std::string> dir) const
 {
   dataCollector_->update();
 
@@ -80,7 +80,7 @@ template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::writeData (std::ofstream& out, std::vector<pos_type>& offsets,
                VtkFunction const& fct, PositionTypes type,
-               Std::optional<std::size_t> timestep) const
+               std::optional<std::size_t> timestep) const
 {
   out << "<DataArray Name=\"" << fct.name() << "\" type=\"" << to_string(fct.type()) << "\""
       << " NumberOfComponents=\"" << fct.ncomps() << "\" format=\"" << (format_ == Vtk::ASCII ? "ascii\"" : "appended\"");
@@ -106,7 +106,7 @@ void VtkWriterInterface<GV,DC>
 template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::writePoints (std::ofstream& out, std::vector<pos_type>& offsets,
-                Std::optional<std::size_t> timestep) const
+                std::optional<std::size_t> timestep) const
 {
   out << "<DataArray type=\"" << to_string(datatype_) << "\""
       << " NumberOfComponents=\"3\" format=\"" << (format_ == Vtk::ASCII ? "ascii\"" : "appended\"");
