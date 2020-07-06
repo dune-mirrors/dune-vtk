@@ -18,7 +18,7 @@ namespace Dune
    * Construct a grid from data read from VTK files.
    *
    * \tparam GridType         Model of Dune::Grid
-   * \tparam GlobalCoordType  Type of the global coordinates. 
+   * \tparam GlobalCoordType  Type of the global coordinates.
    * \tparam DerivedType      Implementation of a concrete GridCreator.
    **/
   template <class GridType, class DerivedType>
@@ -54,6 +54,12 @@ namespace Dune
     void insertPieces (std::vector<std::string> const& pieces)
     {
       asDerived().insertPiecesImpl(pieces);
+    }
+
+    /// Construct the actual grid using the GridFactory
+    std::unique_ptr<Grid> createGrid () const
+    {
+      return factory_->createGrid();
     }
 
     /// Return the associated GridFactory

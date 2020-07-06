@@ -119,7 +119,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 2: read the grid from file1 and write it back to file2
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + ext);
+    reader.read(base_name + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
       [&](auto id) { return id(factory).createGrid(std::true_type{}); },
@@ -135,7 +135,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 3: read the (parallel) file1 to get the piece filenames
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + "_1" + ext);
+    reader.read(base_name + "_1" + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
       [&](auto id) { return id(factory).createGrid(std::true_type{}); },
@@ -152,7 +152,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 4: read the (parallel) file2 to get the piece filenames
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + "_2" + ext, false);
+    reader.read(base_name + "_2" + ext, false);
 
     pieces2 = reader.pieces();
   }

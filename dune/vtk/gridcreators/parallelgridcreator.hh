@@ -42,7 +42,7 @@ namespace Dune
     {
       if (int(pieces.size()) == this->comm().size()) {
         VtkReader<Grid, Self> pieceReader(this->factory());
-        pieceReader.readFromFile(pieces[this->comm().rank()], true);
+        pieceReader.read(pieces[this->comm().rank()], true);
       }
     }
   };

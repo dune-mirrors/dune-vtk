@@ -61,24 +61,30 @@ namespace Dune
       : creator_(std::move(creator))
     {}
 
-    /// Read the grid from file with `filename` into the GridFactory \ref factory_
+    /// Read the grid from file with `filename` into the GridCreator
     /**
      * \param filename  The name of the input file
-     * \param create    If `false`, only fill internal data structures, if `true`, also create the grid. [true]
+     * \param fillCreator  If `false`, only fill internal data structures, if `true`, pass the internal data to the GridCreator. [true]
      **/
-    void readFromFile (std::string const& filename, bool create = true);
+    void read (std::string const& filename, bool fillCreator = true);
 
     /// Implementation of \ref FileReader interface
-    static void readFactoryImpl (GridFactory<Grid>& factory, std::string const& filename)
+    static void fillFactoryImpl (GridFactory<Grid>& factory, std::string const& filename)
     {
       VtkReader reader{factory};
-      reader.readFromFile(filename);
+      reader.read(filename);
     }
 
     /// Obtains the creator of the grid
     GridCreator& gridCreator ()
     {
       return *creator_;
+    }
+
+    /// Construct the actual grid using the GridCreator
+    std::unique_ptr<Grid> createGrid () const
+    {
+      return creator_->createGrid();
     }
 
     /// Advanced read methods
@@ -98,9 +104,9 @@ namespace Dune
      **/
     void readParallelFileFromStream (std::ifstream& input, int rank, int size, bool create = true);
 
-    /// Construct a grid using the GridCreator
-    // NOTE: requires the internal data structures to be filled by an aforgoing call to readFromFile
-    void createGrid (bool insertPieces = true);
+    /// Insert all internal data to the GridCreator
+    // NOTE: requires the internal data structures to be filled by an aforgoing call to read()
+    void fillGridCreator (bool insertPieces = true);
 
     /// @}
 

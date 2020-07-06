@@ -51,7 +51,7 @@ int main(int argc, char** argv)
 
   { // Test using the (static) file-reader interface
     std::cout << "Test 1..." << std::endl;
-    auto gridPtr = VtkReader<GridType,GridCreator>::read(GRID_PATH "/" + filename + ".vtu");
+    auto gridPtr = VtkReader<GridType,GridCreator>::createGridFromFile(GRID_PATH "/" + filename + ".vtu");
     auto& grid = *gridPtr;
     grid.globalRefine(2);
 
@@ -63,7 +63,7 @@ int main(int argc, char** argv)
     std::cout << "Test 2..." << std::endl;
     GridFactory<GridType> factory;
     VtkReader<GridType,GridCreator> reader(factory);
-    reader.readFromFile(GRID_PATH "/" + filename + ".vtu");
+    reader.read(GRID_PATH "/" + filename + ".vtu");
     auto gridPtr = factory.createGrid();
     auto& grid = *gridPtr;
 
@@ -80,7 +80,7 @@ int main(int argc, char** argv)
     GridFactory<GridType> factory;
     GridCreator creator(factory);
     VtkReader<GridType,GridCreator> reader(creator);
-    reader.readFromFile(GRID_PATH "/" + filename + ".vtu");
+    reader.read(GRID_PATH "/" + filename + ".vtu");
     auto gridPtr = factory.createGrid();
     auto& grid = *gridPtr;
 

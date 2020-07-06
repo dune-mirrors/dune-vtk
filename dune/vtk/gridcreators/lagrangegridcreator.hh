@@ -131,7 +131,8 @@ namespace Dune
         // try to create element with parametrization
         if constexpr (Std::is_detected_v<HasParametrizedElements, GridFactory<GridType>>) {
           try {
-            factory().insertElement(type, element, localParametrization(parametrization_.size()-1));
+            factory().insertElement(type, element,
+              localParametrization(parametrization_.size()-1));
           } catch (Dune::GridError const& /* notImplemented */) {
             factory().insertElement(type, element);
           }
@@ -232,9 +233,21 @@ namespace Dune
       return LocalFunction{gridCreator};
     }
 
+    friend LocalFunction localFunction (LagrangeGridCreator const& gridCreator)
+    {
+      return LocalFunction{gridCreator};
+    }
+
+    friend LocalFunction localFunction (LagrangeGridCreator&& gridCreator)
+    {
+      DUNE_THROW(Dune::Exception, "Cannot pass temporary LagrangeGridCreator to localFunction(). Pass an lvalue-reference instead.");
+      return LocalFunction{gridCreator};
+    }
+
     struct EntitySet
     {
       using Grid = GridType;
+      using GlobalCoordinate = typename Self::GlobalCoordinate;
     };
 
     /// Dummy function returning a placeholder entityset
@@ -334,9 +347,11 @@ namespace Dune
     using LocalParametrization = typename LagrangeGridCreator::LocalParametrization;
 
   public:
-    explicit LocalFunction (LagrangeGridCreator& gridCreator)
+    explicit LocalFunction (LagrangeGridCreator const& gridCreator)
       : gridCreator_(&gridCreator)
     {}
+
+    explicit LocalFunction (LagrangeGridCreator&& gridCreator) = delete;
 
     /// Collect a local parametrization on the element
     void bind (LocalContext const& element)

@@ -105,7 +105,7 @@ void reader_test (MPIHelper& mpi, Test& test)
     {
       GridFactory<Grid> factory;
       VtkReader<Grid> reader{factory};
-      reader.readFromFile("reader_writer_test_" + std::get<0>(test_case) + ext);
+      reader.read("reader_writer_test_" + std::get<0>(test_case) + ext);
 
       std::unique_ptr<Grid> grid{factory.createGrid()};
       pieces1 = reader.pieces();
@@ -118,7 +118,7 @@ void reader_test (MPIHelper& mpi, Test& test)
     {
       GridFactory<Grid> factory2;
       VtkReader<Grid> reader2{factory2};
-      reader2.readFromFile("reader_writer_test_" + std::get<0>(test_case) + "_2" + ext, false);
+      reader2.read("reader_writer_test_" + std::get<0>(test_case) + "_2" + ext, false);
       pieces2 = reader2.pieces();
     }
 
