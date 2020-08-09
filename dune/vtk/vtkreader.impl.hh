@@ -397,12 +397,6 @@ VtkReader<Grid,Creator>::readCells (std::ifstream& input, std::string name)
     sec = readDataArray(input, vec_offsets, numberOfCells_, CELLS_DATA_ARRAY, CELLS);
     assert(vec_offsets.size() == numberOfCells_);
   } else if (name == "connectivity") {
-    std::size_t max_size = 0;
-    int max_vertices = (Grid::dimension == 1 ? 2 : Grid::dimension == 2 ? 4 : 8);
-    if (!vec_offsets.empty())
-      max_size = vec_offsets.back();
-    else
-      max_size = numberOfCells_ * max_vertices;
     sec = readDataArray(input, vec_connectivity, std::size_t(-1), CELLS_DATA_ARRAY, CELLS);
   } else if (name == "global_point_ids") {
     sec = readDataArray(input, vec_point_ids, numberOfPoints_, CELLS_DATA_ARRAY, CELLS);

@@ -114,7 +114,7 @@ namespace Dune
         if (!cellType.noPermutation()) {
           // apply index permutation
           std::vector<unsigned int> cell(element.size());
-          for (int j = 0; j < element.size(); ++j)
+          for (std::size_t j = 0; j < element.size(); ++j)
             cell[j] = element[cellType.permutation(j)];
           std::swap(element, cell);
         }
