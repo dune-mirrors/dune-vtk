@@ -10,7 +10,7 @@
 
 #include <dune/vtk/filereader.hh>
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/types.hh>
 
 // default GridCreator
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
@@ -26,7 +26,7 @@ namespace Dune
    **/
   template <class Grid, class GridCreator>
   class VtkReader
-      : public FileReader<Grid, VtkReader<Grid, GridCreator>>
+      : public Vtk::FileReader<Grid, VtkReader<Grid, GridCreator>>
   {
     // Sections visited during the xml parsing
     enum Sections {
@@ -203,7 +203,7 @@ namespace Dune
   // deduction guides
   template <class Grid>
   VtkReader (GridFactory<Grid>&)
-    -> VtkReader<Grid, ContinuousGridCreator<Grid>>;
+    -> VtkReader<Grid, Vtk::ContinuousGridCreator<Grid>>;
 
   template <class GridCreator,
     class = std::void_t<typename GridCreator::Grid>>
@@ -217,4 +217,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "vtkreader.impl.hh"
+#include "reader.impl.hh"

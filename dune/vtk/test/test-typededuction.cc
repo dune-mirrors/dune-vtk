@@ -5,8 +5,8 @@
 #include "config.h" // autoconf defines, needed by the dune headers
 #endif
 
-#include <dune/vtk/vtkreader.hh>
-#include <dune/vtk/vtkwriter.hh>
+#include <dune/vtk/reader.hh>
+#include <dune/vtk/writer.hh>
 
 #if HAVE_UG
   #include <dune/grid/uggrid.hh>
@@ -28,7 +28,7 @@ int main (int argc, char** argv)
   VtkUnstructuredGridWriter writer1(grid->leafGridView());
 
   // 2. construct writer from datacollector
-  ContinuousDataCollector dataCollector1(grid->leafGridView());
+  Vtk::ContinuousDataCollector dataCollector1(grid->leafGridView());
   VtkUnstructuredGridWriter writer2(dataCollector1);
   VtkUnstructuredGridWriter writer3(stackobject_to_shared_ptr(dataCollector1));
 
@@ -40,6 +40,6 @@ int main (int argc, char** argv)
   VtkReader reader1(factory);
 
   // 5. construct reader from grid-creator
-  ContinuousGridCreator creator(factory);
+  Vtk::ContinuousGridCreator creator(factory);
   VtkReader reader2(creator);
 }

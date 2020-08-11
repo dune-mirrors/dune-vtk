@@ -20,10 +20,10 @@
 #include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/writers/vtkimagedatawriter.hh>
-#include <dune/vtk/writers/vtkrectilineargridwriter.hh>
-#include <dune/vtk/writers/vtkstructuredgridwriter.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/imagedatawriter.hh>
+#include <dune/vtk/writers/rectilineargridwriter.hh>
+#include <dune/vtk/writers/structuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/datacollectors/yaspdatacollector.hh>
 #include <dune/vtk/datacollectors/spdatacollector.hh>
 

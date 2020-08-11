@@ -15,7 +15,7 @@
 #include <dune/grid/yaspgrid.hh>
 #include <dune/grid/geometrygrid.hh>
 
-#include <dune/vtk/vtkwriter.hh>
+#include <dune/vtk/writer.hh>
 
 using namespace Dune;
 using namespace Dune::Functions;

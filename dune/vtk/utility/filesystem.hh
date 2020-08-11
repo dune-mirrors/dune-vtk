@@ -7,8 +7,9 @@
 
 namespace Dune
 {
-  namespace filesystem
+  namespace Vtk
   {
+
     // A minimalistic filesystem class
     class path
         : public std::vector<std::string>
@@ -130,5 +131,5 @@ namespace Dune
     /// Find the path of `a` relative to directory of `b`
     path relative(path const& a, path const& b);
 
-  } // end namespace filesystem
+  } // end namespace Vtk
 } // end namespace Dune

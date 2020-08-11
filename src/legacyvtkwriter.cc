@@ -15,7 +15,7 @@
 #include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/legacyvtkfunction.hh>
 
 using namespace Dune;

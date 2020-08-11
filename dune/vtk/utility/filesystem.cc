@@ -21,7 +21,7 @@
 template <class... Args>
 void inline _ignore_(Args&&...) {}
 
-namespace Dune { namespace filesystem {
+namespace Dune { namespace Vtk {
 
 std::string path::string() const
 {
@@ -42,7 +42,7 @@ void path::split(std::string p)
   bool relative = true;
 
   trim(p);
-  Dune::split(p.begin(), p.end(), separators.begin(), separators.end(),
+  Dune::Vtk::split(p.begin(), p.end(), separators.begin(), separators.end(),
     [this,&relative](auto first, auto end)
     {
       auto token = std::string(first, end);
@@ -187,4 +187,4 @@ path relative(path const& a, path const& b)
   return rel;
 }
 
-} } // end namespace Dune::filesystem
+} } // end namespace Dune::Vtk

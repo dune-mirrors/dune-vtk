@@ -25,7 +25,7 @@ void write (std::string prefix, index_constant<dim>)
   for (int order = 1; order < 6; ++order) {
     std::cout << "order: " << order << std::endl;
     {
-      VtkLagrangePointSet<double, dim> pointSet(order);
+      Vtk::LagrangePointSet<double, dim> pointSet(order);
       pointSet.build(GeometryTypes::cube(dim));
 
       std::size_t i = 0;
@@ -34,9 +34,9 @@ void write (std::string prefix, index_constant<dim>)
         std::cout << i++ << ") p = " << p.point() << ", key = " << p.localKey() << std::endl;
       }
 
-      using BasisF = LagrangeBasisFactory<VtkLagrangePointSet, dim, double, double>;
-      using CoefficientF = LagrangeCoefficientsFactory<VtkLagrangePointSet, dim, double>;
-      using InterpolationF = LagrangeInterpolationFactory<VtkLagrangePointSet, dim, double>;
+      using BasisF = LagrangeBasisFactory<Vtk::LagrangePointSet, dim, double, double>;
+      using CoefficientF = LagrangeCoefficientsFactory<Vtk::LagrangePointSet, dim, double>;
+      using InterpolationF = LagrangeInterpolationFactory<Vtk::LagrangePointSet, dim, double>;
       GenericLocalFiniteElement<BasisF, CoefficientF, InterpolationF> localFE(GeometryTypes::cube(dim), order);
 
       auto const& localBasis = localFE.localBasis();
@@ -45,7 +45,7 @@ void write (std::string prefix, index_constant<dim>)
     }
 
     {
-      VtkLagrangePointSet<double, dim> pointSet(order);
+      Vtk::LagrangePointSet<double, dim> pointSet(order);
       pointSet.build(GeometryTypes::simplex(dim));
 
       std::size_t i = 0;

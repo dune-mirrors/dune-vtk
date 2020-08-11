@@ -20,7 +20,7 @@
 #include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/vtkwriter.hh>
+#include <dune/vtk/writer.hh>
 
 using namespace Dune;
 using namespace Dune::Functions;

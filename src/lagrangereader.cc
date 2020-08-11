@@ -19,10 +19,10 @@
 #include <dune/geometry/multilineargeometry.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>
 
-#include <dune/vtk/vtkreader.hh>
+#include <dune/vtk/reader.hh>
 #include <dune/vtk/datacollectors/lagrangedatacollector.hh>
 #include <dune/vtk/gridcreators/lagrangegridcreator.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 
@@ -42,8 +42,8 @@ int main(int argc, char** argv)
   // using GridType = Dune::ALUGrid<dim,dow,Dune::simplex,Dune::conforming>;
   using GridType = FoamGrid<dim,dow>;
   using GridView = typename GridType::LeafGridView;
-  using DataCollector = LagrangeDataCollector<GridView, order>;
-  using GridCreator = LagrangeGridCreator<GridType>;
+  using DataCollector = Vtk::LagrangeDataCollector<GridView, order>;
+  using GridCreator = Vtk::LagrangeGridCreator<GridType>;
 
   std::string filename = "triangles_" + std::to_string(dow) + "d_order" + std::to_string(order);
 

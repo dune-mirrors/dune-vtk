@@ -9,377 +9,382 @@
 #include <dune/common/exceptions.hh>
 #include <dune/common/hybridutilities.hh>
 #include <dune/geometry/utility/typefromvertexcount.hh>
+#include <dune/geometry/multilineargeometry.hh>
 #include <dune/localfunctions/lagrange.hh>
 #include <dune/grid/common/gridfactory.hh>
 
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
 namespace Dune
 {
-  // \brief Create a grid from data that represents higher (lagrange) cells.
-  /**
-   * The grid is created from the first nodes of a cell parametrization, representing
-   * the  corner vertices. Thus a piecewise "flat" grid is constructed. The
-   * parametrization is 1. passed as a local element parametrization to the
-   * `insertElement()` function of a gridFactory to allow the grid itself to handle the
-   * parametrization and 2. is stored internally that can be accessed by using this
-   * GridCreator object as a grid function, or by extracting locally the parametrization
-   * on each existing grid element after creation of the grid.
-   *
-   * So, the LagrangeGridCreator models both, a `GridCreator` and a `GridFunction`.
-   **/
-  template <class GridType>
-  struct LagrangeGridCreator
-      : public GridCreatorInterface<GridType, LagrangeGridCreator<GridType>>
+  namespace Vtk
   {
-    using Self = LagrangeGridCreator;
-    using Super = GridCreatorInterface<GridType, Self>;
-    using GlobalCoordinate = typename Super::GlobalCoordinate;
 
-    using Nodes = std::vector<GlobalCoordinate>;
-
-    struct ElementParametrization
+    // \brief Create a grid from data that represents higher (lagrange) cells.
+    /**
+    * The grid is created from the first nodes of a cell parametrization, representing
+    * the  corner vertices. Thus a piecewise "flat" grid is constructed. The
+    * parametrization is 1. passed as a local element parametrization to the
+    * `insertElement()` function of a gridFactory to allow the grid itself to handle the
+    * parametrization and 2. is stored internally that can be accessed by using this
+    * GridCreator object as a grid function, or by extracting locally the parametrization
+    * on each existing grid element after creation of the grid.
+    *
+    * So, the LagrangeGridCreator models both, a `GridCreator` and a `GridFunction`.
+    **/
+    template <class GridType>
+    struct LagrangeGridCreator
+        : public GridCreatorInterface<GridType, LagrangeGridCreator<GridType>>
     {
-      GeometryType type;                  //< Geometry type of the element
-      std::vector<std::int64_t> nodes;    //< Indices of the w.r.t. `nodes_` vector
-      std::vector<unsigned int> corners;  //< Insertion-indices of the element corner nodes
-    };
+      using Self = LagrangeGridCreator;
+      using Super = GridCreatorInterface<GridType, Self>;
+      using GlobalCoordinate = typename Super::GlobalCoordinate;
 
-    using Parametrization = std::vector<ElementParametrization>;
-    using Element = typename GridType::template Codim<0>::Entity;
-    using LocalCoordinate = typename Element::Geometry::LocalCoordinate;
+      using Nodes = std::vector<GlobalCoordinate>;
 
-    class LocalParametrization;
-    class LocalFunction;
+      struct ElementParametrization
+      {
+        GeometryType type;                  //< Geometry type of the element
+        std::vector<std::int64_t> nodes;    //< Indices of the w.r.t. `nodes_` vector
+        std::vector<unsigned int> corners;  //< Insertion-indices of the element corner nodes
+      };
 
-  public:
-    using Super::factory;
+      using Parametrization = std::vector<ElementParametrization>;
+      using Element = typename GridType::template Codim<0>::Entity;
+      using LocalCoordinate = typename Element::Geometry::LocalCoordinate;
 
-    LagrangeGridCreator (GridFactory<GridType>& factory)
-      : Super(factory)
-    {}
+      class LocalParametrization;
+      class LocalFunction;
 
-    /// Implementation of the interface function `insertVertices()`
-    void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
-                             std::vector<std::uint64_t> const& /*point_ids*/)
-    {
-      // store point coordinates in member variable
-      nodes_ = points;
-    }
+    public:
+      using Super::factory;
 
-    template <class F>
-    using HasParametrizedElements = decltype(std::declval<F>().insertElement(std::declval<GeometryType>(),
-      std::declval<std::vector<unsigned int> const&>(), std::declval<std::function<GlobalCoordinate(LocalCoordinate)>>()));
+      LagrangeGridCreator (GridFactory<GridType>& factory)
+        : Super(factory)
+      {}
 
-    /// Implementation of the interface function `insertElements()`
-    void insertElementsImpl (std::vector<std::uint8_t> const& types,
-                             std::vector<std::int64_t> const& offsets,
-                             std::vector<std::int64_t> const& connectivity)
-    {
-      assert(nodes_.size() > 0);
+      /// Implementation of the interface function `insertVertices()`
+      void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
+                              std::vector<std::uint64_t> const& /*point_ids*/)
+      {
+        // store point coordinates in member variable
+        nodes_ = points;
+      }
 
-      // mapping of node index to element-vertex index
-      std::vector<std::int64_t> elementVertices(nodes_.size(), -1);
-      parametrization_.reserve(types.size());
+      template <class F>
+      using HasParametrizedElements = decltype(std::declval<F>().insertElement(std::declval<GeometryType>(),
+        std::declval<std::vector<unsigned int> const&>(), std::declval<std::function<GlobalCoordinate(LocalCoordinate)>>()));
 
-      std::int64_t vertexIndex = 0;
-      for (std::size_t i = 0; i < types.size(); ++i) {
-        auto type = Vtk::to_geometry(types[i]);
-        if (type.dim() != GridType::dimension)
-          continue;
+      /// Implementation of the interface function `insertElements()`
+      void insertElementsImpl (std::vector<std::uint8_t> const& types,
+                              std::vector<std::int64_t> const& offsets,
+                              std::vector<std::int64_t> const& connectivity)
+      {
+        assert(nodes_.size() > 0);
 
-        Vtk::CellType cellType{type};
-        auto refElem = referenceElement<double,GridType::dimension>(type);
+        // mapping of node index to element-vertex index
+        std::vector<std::int64_t> elementVertices(nodes_.size(), -1);
+        parametrization_.reserve(types.size());
 
-        std::int64_t shift = (i == 0 ? 0 : offsets[i-1]);
-        int nNodes = offsets[i] - shift;
-        int nVertices = refElem.size(GridType::dimension);
+        std::int64_t vertexIndex = 0;
+        for (std::size_t i = 0; i < types.size(); ++i) {
+          auto type = Vtk::to_geometry(types[i]);
+          if (type.dim() != GridType::dimension)
+            continue;
 
-        // insert vertices into grid and construct element vertices
-        std::vector<unsigned int> element(nVertices);
-        for (int j = 0; j < nVertices; ++j) {
-          auto index = connectivity.at(shift + j);
-          auto& vertex = elementVertices.at(index);
-          if (vertex < 0) {
-            factory().insertVertex(nodes_.at(index));
-            vertex = vertexIndex++;
+          Vtk::CellType cellType{type};
+          auto refElem = referenceElement<double,GridType::dimension>(type);
+
+          std::int64_t shift = (i == 0 ? 0 : offsets[i-1]);
+          int nNodes = offsets[i] - shift;
+          int nVertices = refElem.size(GridType::dimension);
+
+          // insert vertices into grid and construct element vertices
+          std::vector<unsigned int> element(nVertices);
+          for (int j = 0; j < nVertices; ++j) {
+            auto index = connectivity.at(shift + j);
+            auto& vertex = elementVertices.at(index);
+            if (vertex < 0) {
+              factory().insertVertex(nodes_.at(index));
+              vertex = vertexIndex++;
+            }
+            element[j] = vertex;
           }
-          element[j] = vertex;
-        }
 
-        // permute element indices
-        if (!cellType.noPermutation()) {
-          // apply index permutation
-          std::vector<unsigned int> cell(element.size());
-          for (int j = 0; j < element.size(); ++j)
-            cell[j] = element[cellType.permutation(j)];
-          std::swap(element, cell);
-        }
+          // permute element indices
+          if (!cellType.noPermutation()) {
+            // apply index permutation
+            std::vector<unsigned int> cell(element.size());
+            for (int j = 0; j < element.size(); ++j)
+              cell[j] = element[cellType.permutation(j)];
+            std::swap(element, cell);
+          }
 
-        // fill vector of element parametrizations
-        parametrization_.push_back(ElementParametrization{type});
-        auto& param = parametrization_.back();
+          // fill vector of element parametrizations
+          parametrization_.push_back(ElementParametrization{type});
+          auto& param = parametrization_.back();
 
-        param.nodes.resize(nNodes);
-        for (int j = 0; j < nNodes; ++j)
-          param.nodes[j] = connectivity.at(shift + j);
-        param.corners = element;
+          param.nodes.resize(nNodes);
+          for (int j = 0; j < nNodes; ++j)
+            param.nodes[j] = connectivity.at(shift + j);
+          param.corners = element;
 
-        // try to create element with parametrization
-        if constexpr (Std::is_detected_v<HasParametrizedElements, GridFactory<GridType>>) {
-          try {
-            factory().insertElement(type, element,
-              localParametrization(parametrization_.size()-1));
-          } catch (Dune::GridError const& /* notImplemented */) {
+          // try to create element with parametrization
+          if constexpr (Std::is_detected_v<HasParametrizedElements, GridFactory<GridType>>) {
+            try {
+              factory().insertElement(type, element,
+                localParametrization(parametrization_.size()-1));
+            } catch (Dune::GridError const& /* notImplemented */) {
+              factory().insertElement(type, element);
+            }
+          } else {
             factory().insertElement(type, element);
           }
-        } else {
-          factory().insertElement(type, element);
         }
       }
-    }
 
-    /// \brief Construct an element parametrization
-    /**
-     * The returned LocalParametrization is a mapping `GlobalCoordinate(LocalCoordinate)`
-     * where `LocalCoordinate is w.r.t. the local coordinate system in an element with
-     * given `insertionIndex` (defined by the inserted corner vertices) and
-     * `GlobalCoordinate` a world coordinate in the parametrized grid.
-     **/
-    LocalParametrization localParametrization (unsigned int insertionIndex) const
-    {
-      assert(!nodes_.empty() && !parametrization_.empty());
-      auto const& localParam = parametrization_.at(insertionIndex);
-      return LocalParametrization{nodes_, localParam, order(localParam)};
-    }
-
-    /// \brief Construct an element parametrization
-    /**
-     * The returned LocalParametrization is a mapping `GlobalCoordinate(LocalCoordinate)`
-     * where `LocalCoordinate is w.r.t. the local coordinate system in the passed element
-     * and `GlobalCoordinate` a world coordinate in the parametrized grid.
-     *
-     * Note, when an element is passed, it might have a different local coordinate system
-     * than the coordinate system used to defined the element parametrization. Thus
-     * coordinate transform is internally chained to the evaluation of the local
-     * parametrization. This local geometry transform is obtained by figuring out the
-     * permutation of corners in the element corresponding to the inserted corner
-     * vertices.
-     **/
-    LocalParametrization localParametrization (Element const& element) const
-    {
-      assert(!nodes_.empty() && !parametrization_.empty());
-
-      unsigned int insertionIndex = factory().insertionIndex(element);
-      auto const& localParam = parametrization_.at(insertionIndex);
-      assert(element.type() == localParam.type);
-
-      // collect indices of vertices
-      std::vector<unsigned int> indices(element.subEntities(GridType::dimension));
-      for (unsigned int i = 0; i < element.subEntities(GridType::dimension); ++i)
-        indices[i] = factory().insertionIndex(element.template subEntity<GridType::dimension>(i));
-
-      // calculate permutation vector
-      std::vector<unsigned int> permutation(indices.size());
-      for (std::size_t i = 0; i < indices.size(); ++i) {
-        auto it = std::find(localParam.corners.begin(), localParam.corners.end(), indices[i]);
-        assert(it != localParam.corners.end());
-        permutation[i] = std::distance(localParam.corners.begin(), it);
+      /// \brief Construct an element parametrization
+      /**
+      * The returned LocalParametrization is a mapping `GlobalCoordinate(LocalCoordinate)`
+      * where `LocalCoordinate is w.r.t. the local coordinate system in an element with
+      * given `insertionIndex` (defined by the inserted corner vertices) and
+      * `GlobalCoordinate` a world coordinate in the parametrized grid.
+      **/
+      LocalParametrization localParametrization (unsigned int insertionIndex) const
+      {
+        assert(!nodes_.empty() && !parametrization_.empty());
+        auto const& localParam = parametrization_.at(insertionIndex);
+        return LocalParametrization{nodes_, localParam, order(localParam)};
       }
 
-      return LocalParametrization{nodes_, localParam, order(localParam), permutation};
-    }
+      /// \brief Construct an element parametrization
+      /**
+      * The returned LocalParametrization is a mapping `GlobalCoordinate(LocalCoordinate)`
+      * where `LocalCoordinate is w.r.t. the local coordinate system in the passed element
+      * and `GlobalCoordinate` a world coordinate in the parametrized grid.
+      *
+      * Note, when an element is passed, it might have a different local coordinate system
+      * than the coordinate system used to defined the element parametrization. Thus
+      * coordinate transform is internally chained to the evaluation of the local
+      * parametrization. This local geometry transform is obtained by figuring out the
+      * permutation of corners in the element corresponding to the inserted corner
+      * vertices.
+      **/
+      LocalParametrization localParametrization (Element const& element) const
+      {
+        assert(!nodes_.empty() && !parametrization_.empty());
 
-    /// Determine lagrange order from number of points
-    template <class LocalParam>
-    unsigned int order (LocalParam const& localParam) const
-    {
-      GeometryType type = localParam.type;
-      std::size_t nNodes = localParam.nodes.size();
-      for (unsigned int o = 1; o <= nNodes; ++o)
-        if (numLagrangePoints(type.id(), type.dim(), o) == nNodes)
-          return o;
+        unsigned int insertionIndex = factory().insertionIndex(element);
+        auto const& localParam = parametrization_.at(insertionIndex);
+        assert(element.type() == localParam.type);
 
-      return 1;
-    }
+        // collect indices of vertices
+        std::vector<unsigned int> indices(element.subEntities(GridType::dimension));
+        for (unsigned int i = 0; i < element.subEntities(GridType::dimension); ++i)
+          indices[i] = factory().insertionIndex(element.template subEntity<GridType::dimension>(i));
 
-    /// Determine lagrange order from number of points from the first element parametrization
-    unsigned int order () const
-    {
-      assert(!parametrization_.empty());
-      return order(parametrization_.front());
-    }
+        // calculate permutation vector
+        std::vector<unsigned int> permutation(indices.size());
+        for (std::size_t i = 0; i < indices.size(); ++i) {
+          auto it = std::find(localParam.corners.begin(), localParam.corners.end(), indices[i]);
+          assert(it != localParam.corners.end());
+          permutation[i] = std::distance(localParam.corners.begin(), it);
+        }
 
-  public:
-    /// \brief Local function representing the parametrization of the grid.
-    /**
-     * The returned object models Functions::Concept::LocalFunction
-     * and can thus be bound to an element of the created grid and evaluated in
-     * the local coordinates of the bound element.
-     *
-     * It is implemented in terms of the \ref LocalParametrization function
-     * returned by the method \ref localParametrization(element). See comments
-     * there for further details.
-     *
-     * Note, this methods requires the GridCreator to be based by
-     * lvalue-reference. This is necessary, since we want to guarantee that all
-     * internal storage is preserved while evaluating the local function.
-     **/
-    friend LocalFunction localFunction (LagrangeGridCreator& gridCreator)
-    {
-      return LocalFunction{gridCreator};
-    }
+        return LocalParametrization{nodes_, localParam, order(localParam), permutation};
+      }
 
-    friend LocalFunction localFunction (LagrangeGridCreator const& gridCreator)
-    {
-      return LocalFunction{gridCreator};
-    }
+      /// Determine lagrange order from number of points
+      template <class LocalParam>
+      unsigned int order (LocalParam const& localParam) const
+      {
+        GeometryType type = localParam.type;
+        std::size_t nNodes = localParam.nodes.size();
+        for (unsigned int o = 1; o <= nNodes; ++o)
+          if (numLagrangePoints(type.id(), type.dim(), o) == nNodes)
+            return o;
 
-    friend LocalFunction localFunction (LagrangeGridCreator&& gridCreator)
-    {
-      DUNE_THROW(Dune::Exception, "Cannot pass temporary LagrangeGridCreator to localFunction(). Pass an lvalue-reference instead.");
-      return LocalFunction{gridCreator};
-    }
+        return 1;
+      }
 
-    struct EntitySet
-    {
-      using Grid = GridType;
-      using GlobalCoordinate = typename Self::GlobalCoordinate;
+      /// Determine lagrange order from number of points from the first element parametrization
+      unsigned int order () const
+      {
+        assert(!parametrization_.empty());
+        return order(parametrization_.front());
+      }
+
+    public:
+      /// \brief Local function representing the parametrization of the grid.
+      /**
+      * The returned object models Functions::Concept::LocalFunction
+      * and can thus be bound to an element of the created grid and evaluated in
+      * the local coordinates of the bound element.
+      *
+      * It is implemented in terms of the \ref LocalParametrization function
+      * returned by the method \ref localParametrization(element). See comments
+      * there for further details.
+      *
+      * Note, this methods requires the GridCreator to be based by
+      * lvalue-reference. This is necessary, since we want to guarantee that all
+      * internal storage is preserved while evaluating the local function.
+      **/
+      friend LocalFunction localFunction (LagrangeGridCreator& gridCreator)
+      {
+        return LocalFunction{gridCreator};
+      }
+
+      friend LocalFunction localFunction (LagrangeGridCreator const& gridCreator)
+      {
+        return LocalFunction{gridCreator};
+      }
+
+      friend LocalFunction localFunction (LagrangeGridCreator&& gridCreator)
+      {
+        DUNE_THROW(Dune::Exception, "Cannot pass temporary LagrangeGridCreator to localFunction(). Pass an lvalue-reference instead.");
+        return LocalFunction{gridCreator};
+      }
+
+      struct EntitySet
+      {
+        using Grid = GridType;
+        using GlobalCoordinate = typename Self::GlobalCoordinate;
+      };
+
+      /// Dummy function returning a placeholder entityset
+      EntitySet entitySet () const
+      {
+        assert(false && "Should not be used!");
+        return EntitySet{};
+      }
+
+      /// Dummy function returning a placeholder entityset
+      GlobalCoordinate operator() (GlobalCoordinate const&) const
+      {
+        assert(false && "Should not be used!");
+        return GlobalCoordinate{};
+      }
+
+    private:
+      /// All point coordinates inclusing the higher-order lagrange points
+      Nodes nodes_;
+
+      /// Parametrization for all elements
+      Parametrization parametrization_;
     };
 
-    /// Dummy function returning a placeholder entityset
-    EntitySet entitySet () const
+
+    template <class Grid>
+    class LagrangeGridCreator<Grid>::LocalParametrization
     {
-      assert(false && "Should not be used!");
-      return EntitySet{};
-    }
+      using ctype = typename Grid::ctype;
 
-    /// Dummy function returning a placeholder entityset
-    GlobalCoordinate operator() (GlobalCoordinate const&) const
+      using GlobalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::GlobalCoordinate;
+      using LocalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::LocalCoordinate;
+      using LocalGeometry = MultiLinearGeometry<ctype,Grid::dimension,Grid::dimension>;
+
+      using LocalFE = LagrangeLocalFiniteElement<Vtk::LagrangePointSet, Grid::dimension, ctype, ctype>;
+      using LocalBasis = typename LocalFE::Traits::LocalBasisType;
+      using LocalBasisTraits = typename LocalBasis::Traits;
+
+    public:
+      /// Construct a local element parametrization
+      template <class Nodes, class LocalParam>
+      LocalParametrization (Nodes const& nodes, LocalParam const& param, unsigned int order)
+        : localFE_(param.type, order)
+        , localNodes_(param.nodes.size())
+      {
+        for (std::size_t i = 0; i < localNodes_.size(); ++i)
+          localNodes_[i] = nodes[param.nodes[i]];
+      }
+
+      /// Construct a local element parametrization for elements with permuted corners
+      template <class Nodes, class LocalParam, class Permutation>
+      LocalParametrization (Nodes const& nodes, LocalParam const& param, unsigned int order, Permutation const& permutation)
+        : LocalParametrization(nodes, param, order)
+      {
+        auto refElem = referenceElement<ctype,Grid::dimension>(param.type);
+        std::vector<LocalCoordinate> corners(permutation.size());
+        for (std::size_t i = 0; i < permutation.size(); ++i)
+          corners[i] = refElem.position(permutation[i], Grid::dimension);
+
+        localGeometry_.emplace(param.type, corners);
+      }
+
+      /// Evaluate the local parametrization in local coordinates
+      template <class LocalCoordinate>
+      GlobalCoordinate operator() (LocalCoordinate const& local) const
+      {
+        // map coordinates if element corners are permuted
+        LocalCoordinate x = localGeometry_ ? localGeometry_->global(local) : local;
+
+        LocalBasis const& localBasis = localFE_.localBasis();
+        localBasis.evaluateFunction(x, shapeValues_);
+        assert(shapeValues_.size() == localNodes_.size());
+
+        GlobalCoordinate out(0);
+        for (std::size_t i = 0; i < shapeValues_.size(); ++i)
+          out.axpy(shapeValues_[i], localNodes_[i]);
+
+        return out;
+      }
+
+    private:
+      LocalFE localFE_;
+      std::vector<GlobalCoordinate> localNodes_;
+      std::optional<LocalGeometry> localGeometry_;
+
+      mutable std::vector<typename LocalBasisTraits::RangeType> shapeValues_;
+    };
+
+
+    template <class Grid>
+    class LagrangeGridCreator<Grid>::LocalFunction
     {
-      assert(false && "Should not be used!");
-      return GlobalCoordinate{};
-    }
+      using ctype = typename Grid::ctype;
+      using LocalContext = typename Grid::template Codim<0>::Entity;
+      using GlobalCoordinate = typename LocalContext::Geometry::GlobalCoordinate;
+      using LocalCoordinate = typename LocalContext::Geometry::LocalCoordinate;
+      using LocalParametrization = typename LagrangeGridCreator::LocalParametrization;
 
-  private:
-    /// All point coordinates inclusing the higher-order lagrange points
-    Nodes nodes_;
+    public:
+      explicit LocalFunction (LagrangeGridCreator const& gridCreator)
+        : gridCreator_(&gridCreator)
+      {}
 
-    /// Parametrization for all elements
-    Parametrization parametrization_;
-  };
+      explicit LocalFunction (LagrangeGridCreator&& gridCreator) = delete;
 
+      /// Collect a local parametrization on the element
+      void bind (LocalContext const& element)
+      {
+        localContext_ = element;
+        localParametrization_.emplace(gridCreator_->localParametrization(element));
+      }
 
-  template <class Grid>
-  class LagrangeGridCreator<Grid>::LocalParametrization
-  {
-    using ctype = typename Grid::ctype;
+      void unbind () { /* do nothing */ }
 
-    using GlobalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::GlobalCoordinate;
-    using LocalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::LocalCoordinate;
-    using LocalGeometry = MultiLinearGeometry<ctype,Grid::dimension,Grid::dimension>;
+      /// Evaluate the local parametrization in local coordinates
+      GlobalCoordinate operator() (LocalCoordinate const& local) const
+      {
+        assert(!!localParametrization_);
+        return (*localParametrization_)(local);
+      }
 
-    using LocalFE = LagrangeLocalFiniteElement<VtkLagrangePointSet, Grid::dimension, ctype, ctype>;
-    using LocalBasis = typename LocalFE::Traits::LocalBasisType;
-    using LocalBasisTraits = typename LocalBasis::Traits;
+      /// Return the bound element
+      LocalContext const& localContext () const
+      {
+        return localContext_;
+      }
 
-  public:
-    /// Construct a local element parametrization
-    template <class Nodes, class LocalParam>
-    LocalParametrization (Nodes const& nodes, LocalParam const& param, unsigned int order)
-      : localFE_(param.type, order)
-      , localNodes_(param.nodes.size())
-    {
-      for (std::size_t i = 0; i < localNodes_.size(); ++i)
-        localNodes_[i] = nodes[param.nodes[i]];
-    }
+    private:
+      LagrangeGridCreator const* gridCreator_;
 
-    /// Construct a local element parametrization for elements with permuted corners
-    template <class Nodes, class LocalParam, class Permutation>
-    LocalParametrization (Nodes const& nodes, LocalParam const& param, unsigned int order, Permutation const& permutation)
-      : LocalParametrization(nodes, param, order)
-    {
-      auto refElem = referenceElement<ctype,Grid::dimension>(param.type);
-      std::vector<LocalCoordinate> corners(permutation.size());
-      for (std::size_t i = 0; i < permutation.size(); ++i)
-        corners[i] = refElem.position(permutation[i], Grid::dimension);
+      LocalContext localContext_;
+      std::optional<LocalParametrization> localParametrization_;
+    };
 
-      localGeometry_.emplace(param.type, corners);
-    }
-
-    /// Evaluate the local parametrization in local coordinates
-    template <class LocalCoordinate>
-    GlobalCoordinate operator() (LocalCoordinate const& local) const
-    {
-      // map coordinates if element corners are permuted
-      LocalCoordinate x = localGeometry_ ? localGeometry_->global(local) : local;
-
-      LocalBasis const& localBasis = localFE_.localBasis();
-      localBasis.evaluateFunction(x, shapeValues_);
-      assert(shapeValues_.size() == localNodes_.size());
-
-      GlobalCoordinate out(0);
-      for (std::size_t i = 0; i < shapeValues_.size(); ++i)
-        out.axpy(shapeValues_[i], localNodes_[i]);
-
-      return out;
-    }
-
-  private:
-    LocalFE localFE_;
-    std::vector<GlobalCoordinate> localNodes_;
-    std::optional<LocalGeometry> localGeometry_;
-
-    mutable std::vector<typename LocalBasisTraits::RangeType> shapeValues_;
-  };
-
-
-  template <class Grid>
-  class LagrangeGridCreator<Grid>::LocalFunction
-  {
-    using ctype = typename Grid::ctype;
-    using LocalContext = typename Grid::template Codim<0>::Entity;
-    using GlobalCoordinate = typename LocalContext::Geometry::GlobalCoordinate;
-    using LocalCoordinate = typename LocalContext::Geometry::LocalCoordinate;
-    using LocalParametrization = typename LagrangeGridCreator::LocalParametrization;
-
-  public:
-    explicit LocalFunction (LagrangeGridCreator const& gridCreator)
-      : gridCreator_(&gridCreator)
-    {}
-
-    explicit LocalFunction (LagrangeGridCreator&& gridCreator) = delete;
-
-    /// Collect a local parametrization on the element
-    void bind (LocalContext const& element)
-    {
-      localContext_ = element;
-      localParametrization_.emplace(gridCreator_->localParametrization(element));
-    }
-
-    void unbind () { /* do nothing */ }
-
-    /// Evaluate the local parametrization in local coordinates
-    GlobalCoordinate operator() (LocalCoordinate const& local) const
-    {
-      assert(!!localParametrization_);
-      return (*localParametrization_)(local);
-    }
-
-    /// Return the bound element
-    LocalContext const& localContext () const
-    {
-      return localContext_;
-    }
-
-  private:
-    LagrangeGridCreator const* gridCreator_;
-
-    LocalContext localContext_;
-    std::optional<LocalParametrization> localParametrization_;
-  };
-
+  } // end namespace Vtk
 } // end namespace Dune

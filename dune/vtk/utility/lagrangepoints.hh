@@ -7,22 +7,26 @@
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
-namespace Dune {
+namespace Dune
+{
+
+namespace Vtk
+{
 
 namespace Impl {
   // forward declaration
   template <class K, unsigned int dim>
-  class VtkLagrangePointSetBuilder;
+  class LagrangePointSetBuilder;
 }
 
 
-/// \brief A set of lagrange points compatible with the numbering of VTK
+/// \brief A set of lagrange points compatible with the numbering of VTK and Gmsh
 /**
  * \tparam K    Field-type for the coordinates
  * \tparam dim  Dimension of the coordinates
  **/
 template <class K, unsigned int dim>
-class VtkLagrangePointSet
+class LagrangePointSet
     : public EmptyPointSet<K, dim>
 {
   using Super = EmptyPointSet<K, dim>;
@@ -30,7 +34,7 @@ class VtkLagrangePointSet
 public:
   static const unsigned int dimension = dim;
 
-  VtkLagrangePointSet (std::size_t order)
+  LagrangePointSet (std::size_t order)
     : Super(order)
   {
     assert(order > 0);
@@ -63,7 +67,7 @@ public:
 
 private:
   using Super::points_;
-  Impl::VtkLagrangePointSetBuilder<K,dim> builder_;
+  Impl::LagrangePointSetBuilder<K,dim> builder_;
 };
 
 
@@ -72,7 +76,7 @@ namespace Impl {
 // Build for lagrange point sets in different dimensions
 // Specialized for dim=1,2,3
 template <class K, unsigned int dim>
-class VtkLagrangePointSetBuilder
+class LagrangePointSetBuilder
 {
 public:
   template <class Points>
@@ -85,13 +89,13 @@ public:
 
 /**
  *  The implementation of the point set builder is directly derived from VTK.
- *  Modification are a change in data-types and naming scheme. Additionally 
+ *  Modification are a change in data-types and naming scheme. Additionally
  *  a LocalKey is created to reflect the concept of a Dune PointSet.
- * 
+ *
  *  Included is the license of the BSD 3-clause License included in the VTK
  *  source code from 2020/04/13 in commit b90dad558ce28f6d321420e4a6b17e23f5227a1c
  *  of git repository https://gitlab.kitware.com/vtk/vtk.
- * 
+ *
     Program:   Visualization Toolkit
     Module:    Copyright.txt
 
@@ -127,7 +131,7 @@ public:
 
 // Lagrange points on point geometries
 template <class K>
-class VtkLagrangePointSetBuilder<K,0>
+class LagrangePointSetBuilder<K,0>
 {
   static constexpr int dim = 0;
   using LP = LagrangePoint<K,dim>;
@@ -146,7 +150,7 @@ public:
 
 // Lagrange points on line geometries
 template <class K>
-class VtkLagrangePointSetBuilder<K,1>
+class LagrangePointSetBuilder<K,1>
 {
   static constexpr int dim = 1;
   using LP = LagrangePoint<K,dim>;
@@ -178,14 +182,14 @@ public:
 
 // Lagrange points on 2d geometries
 template <class K>
-class VtkLagrangePointSetBuilder<K,2>
+class LagrangePointSetBuilder<K,2>
 {
   static constexpr int dim = 2;
   using LP = LagrangePoint<K,dim>;
   using Vec = typename LP::Vector;
   using Key = LocalKey;
 
-  friend class VtkLagrangePointSetBuilder<K,3>;
+  friend class LagrangePointSetBuilder<K,3>;
 
 public:
   template <class Points>
@@ -236,7 +240,7 @@ private:
     };
 
     std::array<int,3> bindex;
-    
+
     double order_d = double(order);
     for (std::size_t p = 0; p < nPoints; ++p) {
       barycentricIndex(p, bindex, order);
@@ -315,7 +319,7 @@ private:
     const bool ibdy = (i == 0 || i == order[0]);
     const bool jbdy = (j == 0 || j == order[1]);
     const int nbdy = (ibdy ? 1 : 0) + (jbdy ? 1 : 0); // How many boundaries do we lie on at once?
-    
+
     int dof = 0;
     unsigned int entityIndex = 0;
     unsigned int index = 0;
@@ -347,7 +351,7 @@ private:
 
     // nbdy == 0: Face DOF
     dof = offset + (i - 1) + (order[0]-1) * ((j - 1));
-    Key innerKey = VtkLagrangePointSetBuilder<K,2>::calcQuadKey(i-1,j-1,{order[0]-2, order[1]-2}).second;
+    Key innerKey = LagrangePointSetBuilder<K,2>::calcQuadKey(i-1,j-1,{order[0]-2, order[1]-2}).second;
     return std::make_pair(dof, Key{0, dim-2, innerKey.index()});
   }
 };
@@ -355,7 +359,7 @@ private:
 
 // Lagrange points on 3d geometries
 template <class K>
-class VtkLagrangePointSetBuilder<K,3>
+class LagrangePointSetBuilder<K,3>
 {
   static constexpr int dim = 3;
   using LP = LagrangePoint<K,dim>;
@@ -419,7 +423,7 @@ private:
     };
 
     std::array<int,4> bindex;
-    
+
     double order_d = double(order);
     for (std::size_t p = 0; p < nPoints; ++p) {
       barycentricIndex(p, bindex, order);
@@ -482,11 +486,11 @@ private:
       if (order == 3)
         projectedBIndex[0] = projectedBIndex[1] = projectedBIndex[2] = 0;
       else
-        VtkLagrangePointSetBuilder<K,2>::barycentricIndex(vertexId, projectedBIndex, order-3);
+        LagrangePointSetBuilder<K,2>::barycentricIndex(vertexId, projectedBIndex, order-3);
 
       for (int i = 0; i < 3; i++)
         bindex[faceBCoords[faceId][i]] = (min + 1 + projectedBIndex[i]);
-        
+
       bindex[faceMinCoord[faceId]] = min;
     }
   }
@@ -501,7 +505,7 @@ private:
     points.resize(nPoints);
 
     std::array<int,3> orders{order, order, order};
-    std::array<Vec,8> nodes{Vec{0., 0., 0.}, Vec{1., 0., 0.}, Vec{1., 1., 0.}, Vec{0., 1., 0.}, 
+    std::array<Vec,8> nodes{Vec{0., 0., 0.}, Vec{1., 0., 0.}, Vec{1., 1., 0.}, Vec{0., 1., 0.},
                             Vec{0., 0., 1.}, Vec{1., 0., 1.}, Vec{1., 1., 1.}, Vec{0., 1., 1.}};
 
     for (int p = 0; p <= orders[2]; ++p) {
@@ -555,7 +559,7 @@ private:
         index = j;
         entityIndex += (j ? 3 : 2);
       }
-      else 
+      else
       { // !kbdy, On k axis
         offset += 4 * (order[0]-1) + 4 * (order[1]-1);
         dof = (k - 1) + (order[2]-1) * (i ? (j ? 3 : 1) : (j ? 2 : 0)) + offset;
@@ -573,7 +577,7 @@ private:
       {
         dof = (j - 1) + ((order[1]-1) * (k - 1)) + (i ? (order[1]-1) * (order[2]-1) : 0) + offset;
         entityIndex = (i ? 1 : 0);
-        faceKey = VtkLagrangePointSetBuilder<K,2>::calcQuadKey(j-1,k-1,{order[1]-2, order[2]-2}).second;
+        faceKey = LagrangePointSetBuilder<K,2>::calcQuadKey(j-1,k-1,{order[1]-2, order[2]-2}).second;
       }
       else {
         offset += 2 * (order[1] - 1) * (order[2] - 1);
@@ -581,14 +585,14 @@ private:
         {
           dof = (i - 1) + ((order[0]-1) * (k - 1)) + (j ? (order[2]-1) * (order[0]-1) : 0) + offset;
           entityIndex = (j ? 3 : 2);
-          faceKey = VtkLagrangePointSetBuilder<K,2>::calcQuadKey(i-1,k-1,{order[0]-2, order[2]-2}).second;
+          faceKey = LagrangePointSetBuilder<K,2>::calcQuadKey(i-1,k-1,{order[0]-2, order[2]-2}).second;
         }
-        else 
+        else
         { // kbdy, On k-normal face
           offset += 2 * (order[2]-1) * (order[0]-1);
           dof = (i - 1) + ((order[0]-1) * (j - 1)) + (k ? (order[0]-1) * (order[1]-1) : 0) + offset;
           entityIndex = (k ? 5 : 4);
-          faceKey = VtkLagrangePointSetBuilder<K,2>::calcQuadKey(i-1,j-1,{order[0]-2, order[1]-2}).second;
+          faceKey = LagrangePointSetBuilder<K,2>::calcQuadKey(i-1,j-1,{order[0]-2, order[1]-2}).second;
         }
       }
       return std::make_pair(dof, Key{entityIndex, dim-2, faceKey.index()});
@@ -597,9 +601,9 @@ private:
     // nbdy == 0: Body DOF
     offset += 2 * ((order[1]-1) * (order[2]-1) + (order[2]-1) * (order[0]-1) + (order[0]-1) * (order[1]-1));
     dof = offset + (i - 1) + (order[0]-1) * ((j - 1) + (order[1]-1) * ((k - 1)));
-    Key innerKey = VtkLagrangePointSetBuilder<K,3>::calcHexKey(i-1,j-1,k-1,{order[0]-2, order[1]-2, order[2]-2}).second;
+    Key innerKey = LagrangePointSetBuilder<K,3>::calcHexKey(i-1,j-1,k-1,{order[0]-2, order[1]-2, order[2]-2}).second;
     return std::make_pair(dof, Key{0, dim-3, innerKey.index()});
   }
 };
 
-}} // end namespace Dune::Impl
+}}} // end namespace Dune::Vtk::Impl

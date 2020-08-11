@@ -6,21 +6,21 @@
 
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtkfunction.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/function.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/structureddatacollector.hh>
 
-#include <dune/vtk/vtkwriterinterface.hh>
+#include <dune/vtk/writerinterface.hh>
 
 namespace Dune
 {
-  /// File-Writer for RectilinearGrid VTK .vtr files
+  /// File-Writer for ImageData VTK .vti files
   /**
    * Requirement:
    * - DataCollector must be a model of \ref StructuredDataCollector
    **/
   template <class GridView, class DataCollector>
-  class VtkRectilinearGridWriter
+  class VtkImageDataWriter
       : public VtkWriterInterface<GridView, DataCollector>
   {
     static constexpr int dimension = GridView::dimension;
@@ -41,18 +41,12 @@ namespace Dune
     /// for [i] in [0,...,size).
     virtual void writeParallelFile (std::ofstream& out, std::string const& pfilename, int size) const override;
 
-    void writeCoordinates (std::ofstream& out, std::vector<pos_type>& offsets,
-                           std::optional<std::size_t> timestep = {}) const;
-
-    template <class T>
-    std::array<std::uint64_t, 3> writeCoordinatesAppended (std::ofstream& out) const;
-
     virtual std::string fileExtension () const override
     {
-      return "vtr";
+      return "vti";
     }
 
-    virtual void writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const override;
+    virtual void writeGridAppended (std::ofstream& /*out*/, std::vector<std::uint64_t>& /*blocks*/) const override {}
 
   private:
     using Super::dataCollector_;
@@ -67,19 +61,19 @@ namespace Dune
   // deduction guides
   template <class GridView,
     class = std::void_t<typename GridView::IndexSet>>
-  VtkRectilinearGridWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
-    -> VtkRectilinearGridWriter<GridView, StructuredDataCollector<GridView>>;
+  VtkImageDataWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<GridView, Vtk::StructuredDataCollector<GridView>>;
 
   template <class DataCollector,
     class = std::void_t<typename DataCollector::GridView>>
-  VtkRectilinearGridWriter(DataCollector&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
-    -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
+  VtkImageDataWriter(DataCollector&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<typename DataCollector::GridView, DataCollector>;
 
   template <class DataCollector,
     class = std::void_t<typename DataCollector::GridView>>
-  VtkRectilinearGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
-    -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
+  VtkImageDataWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+    -> VtkImageDataWriter<typename DataCollector::GridView, DataCollector>;
 
 } // end namespace Dune
 
-#include "vtkrectilineargridwriter.impl.hh"
+#include "imagedatawriter.impl.hh"

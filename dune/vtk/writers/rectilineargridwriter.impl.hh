@@ -25,11 +25,11 @@ void VtkRectilinearGridWriter<GV,DC>
 
   auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<RectilinearGrid"
-      << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
+      << " WholeExtent=\"" << Vtk::join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
   dataCollector_->writeLocalPiece([&out](auto const& extent) {
-    out << "<Piece Extent=\"" << join(extent.begin(), extent.end()) << "\">\n";
+    out << "<Piece Extent=\"" << Vtk::join(extent.begin(), extent.end()) << "\">\n";
   });
 
   // Write point coordinates for x, y, and z ordinate
@@ -66,7 +66,7 @@ void VtkRectilinearGridWriter<GV,DC>
   auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<PRectilinearGrid"
       << " GhostLevel=\"" << dataCollector_->ghostLevel() << "\""
-      << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
+      << " WholeExtent=\"" << Vtk::join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
   // Write point coordinates for x, y, and z ordinate
@@ -104,7 +104,7 @@ void VtkRectilinearGridWriter<GV,DC>
     std::string piece_source = pfilename + "_p" + std::to_string(p) + "." + ext;
     out << "<Piece Source=\"" << piece_source << "\"";
     if (write_extent)
-      out << " Extent=\"" << join(extent.begin(), extent.end()) << "\"";
+      out << " Extent=\"" << Vtk::join(extent.begin(), extent.end()) << "\"";
      out << " />\n";
   });
 

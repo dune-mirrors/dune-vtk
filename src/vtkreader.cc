@@ -15,10 +15,10 @@
 #include <dune/grid/uggrid.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>
 
-#include <dune/vtk/vtkreader.hh>
+#include <dune/vtk/reader.hh>
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
 #include <dune/vtk/gridcreators/discontinuousgridcreator.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 
@@ -78,14 +78,14 @@ int main(int argc, char** argv)
 
   {
     std::cout << "read 'test_ascii_float32.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType,DiscontinuousGridCreator<GridType>>::createGridFromFile("test_ascii_float32.vtu");
+    auto gridPtr = VtkReader<GridType,Vtk::DiscontinuousGridCreator<GridType>>::createGridFromFile("test_ascii_float32.vtu");
     auto& grid = *gridPtr;
 
     VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
     vtkWriter.write("test_ascii_float32_4.vtu");
   }
 
-  if (filesystem::exists("paraview_3d.vtu")) {
+  if (Vtk::exists("paraview_3d.vtu")) {
     using GridType3d = UGGrid<3>;
     using GridView3d = typename GridType3d::LeafGridView;
 
@@ -97,7 +97,7 @@ int main(int argc, char** argv)
     vtkWriter.write("paraview_3d_ascii.vtu");
   }
 
-  if (filesystem::exists("paraview_2d.vtu")) {
+  if (Vtk::exists("paraview_2d.vtu")) {
     std::cout << "paraview_2d_ascii...\n";
     using GridType2d = UGGrid<2>;
     using GridView2d = typename GridType2d::LeafGridView;

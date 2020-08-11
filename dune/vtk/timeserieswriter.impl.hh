@@ -41,8 +41,8 @@ template <class W>
 void VtkTimeseriesWriter<W>
   ::writeTimestep (double time, std::string const& fn, std::optional<std::string> tmpDir, bool writeCollection) const
 {
-  auto name = filesystem::path(fn).stem();
-  auto tmpBase = tmpDir ? filesystem::path(*tmpDir) : tmpDir_;
+  auto name = Vtk::path(fn).stem();
+  auto tmpBase = tmpDir ? Vtk::path(*tmpDir) : tmpDir_;
   auto tmp = tmpBase;
   tmp /= name.string();
 
@@ -54,7 +54,7 @@ void VtkTimeseriesWriter<W>
     filenameBase = tmp.string() + "_p" + std::to_string(vtkWriter_.comm().rank());
 
   if (!initialized_) {
-    filesystem::create_directories(tmpBase);
+    Vtk::create_directories(tmpBase);
 
     // write points and cells only once
     filenameMesh_ = filenameBase + ".mesh.vtkdata";
@@ -79,13 +79,13 @@ std::string VtkTimeseriesWriter<W>
 {
   assert( initialized_ );
 
-  auto p = filesystem::path(fn);
+  auto p = Vtk::path(fn);
   auto name = p.stem();
   p.remove_filename();
 
-  filesystem::path fn_dir = p;
-  filesystem::path data_dir = dir ? filesystem::path(*dir) : fn_dir;
-  filesystem::path rel_dir = filesystem::relative(data_dir, fn_dir);
+  Vtk::path fn_dir = p;
+  Vtk::path data_dir = dir ? Vtk::path(*dir) : fn_dir;
+  Vtk::path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string serial_fn = fn_dir.string() + '/' + name.string() + "_ts";
   std::string parallel_fn = data_dir.string() + '/' + name.string() + "_ts";
