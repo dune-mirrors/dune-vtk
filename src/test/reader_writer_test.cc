@@ -80,7 +80,7 @@ static TestCases test_cases = {
 };
 
 template <class Test>
-void compare (Test& test, Vtk::path const& dir, Vtk::path const& name)
+void compare (Test& test, Vtk::Path const& dir, Vtk::Path const& name)
 {
   test.check(compare_files(dir.string() + '/' + name.string() + ".vtu",
                            dir.string() + '/' + name.string() + "_2.vtu"));

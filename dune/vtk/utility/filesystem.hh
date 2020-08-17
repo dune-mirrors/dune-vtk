@@ -9,9 +9,8 @@ namespace Dune
 {
   namespace Vtk
   {
-
     // A minimalistic filesystem class
-    class path
+    class Path
         : public std::vector<std::string>
     {
       using Super = std::vector<std::string>;
@@ -20,58 +19,58 @@ namespace Dune
 
     public:
 #ifdef _WIN32
-      static constexpr char preferred_separator = '\\';
+      static constexpr char preferredSeparator = '\\';
 #else
-      static constexpr char preferred_separator = '/';
+      static constexpr char preferredSeparator = '/';
 #endif
 
     public:
-      path() = default;
+      Path() = default;
 
       // NOTE: implicit conversion is allowed here
       template <class String>
-      path(String const& p)
+      Path(String const& p)
         : original(p)
       {
         split(p);
       }
 
       template <class InputIt>
-      path(InputIt it, InputIt end_it)
+      Path(InputIt it, InputIt end_it)
         : Super(it, end_it)
       {
         original = this->string();
       }
 
       template <class String>
-      path(std::initializer_list<String> const& list)
-        : path(list.begin(), list.end())
+      Path(std::initializer_list<String> const& list)
+        : Path(list.begin(), list.end())
       {}
 
       /// Removes filename path component
-      path& remove_filename()
+      Path& removeFilename()
       {
         this->pop_back();
         return *this;
       }
 
       /// Returns the path of the parent path
-      path parent_path() const
+      Path parentPath() const
       {
-        return empty() ? path() : path(begin(), --end());
+        return empty() ? Path() : Path(begin(), --end());
       }
 
       /// Returns filename path component
-      path filename() const
+      Path filename() const
       {
-        return empty() ? path() : path(back());
+        return empty() ? Path() : Path(back());
       }
 
       /// Returns the stem path component
-      path stem() const;
+      Path stem() const;
 
       /// Returns the file extension path component
-      path extension() const;
+      Path extension() const;
 
       /// Return the path as string
       std::string string() const;
@@ -80,30 +79,30 @@ namespace Dune
       /** In Linux, test whether the path starts with `/`, in Windows whether it starts
         * with `[a-z]:\\`.
         **/
-      static bool is_absolute(std::string p);
+      static bool isAbsolute(std::string p);
 
-      bool is_absolute() const { return is_absolute(original); }
+      bool isAbsolute() const { return isAbsolute(original); }
 
-      bool is_relative() const { return !is_absolute(); }
-
-      /// Check whether path is a regular file
-      bool is_file() const;
+      bool isRelative() const { return !isAbsolute(); }
 
       /// Check whether path is a regular file
-      bool is_directory() const;
+      bool isFile() const;
+
+      /// Check whether path is a regular file
+      bool isDirectory() const;
 
       /// Lexicographically compares two paths
-      bool operator==(path const& p)
+      bool operator==(Path const& p)
       {
         return this->string() == p.string();
       }
 
       /// Appends elements to the path
-      path& operator/=(path const& p);
+      Path& operator/=(Path const& p);
 
       /// output of the path
       template <class CharT, class Traits>
-      friend std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>& out, path const& p)
+      friend std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>& out, Path const& p)
       {
         out << '"' << p.string() << '"';
         return out;
@@ -120,16 +119,16 @@ namespace Dune
     };
 
     /// Test whether the path is a valid (existing and accessible) file / directory
-    bool exists(path const&);
+    bool exists(Path const&);
 
     /// Create directory and non existing parent directories.
-    bool create_directories(path const&);
+    bool createDirectories(Path const&);
 
     /// Returns the current path
-    path current_path();
+    Path currentPath();
 
     /// Find the path of `a` relative to directory of `b`
-    path relative(path const& a, path const& b);
+    Path relative(Path const& a, Path const& b);
 
   } // end namespace Vtk
 } // end namespace Dune

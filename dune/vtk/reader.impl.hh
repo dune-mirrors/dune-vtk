@@ -25,7 +25,7 @@ void VtkReader<Grid,Creator>::read (std::string const& filename, bool fillCreato
   std::ifstream input(filename, std::ios_base::in | std::ios_base::binary);
   assert(input.is_open());
 
-  std::string ext = Vtk::path(filename).extension().string();
+  std::string ext = Vtk::Path(filename).extension().string();
   if (ext == ".vtu") {
     readSerialFileFromStream(input, fillCreator);
     pieces_.push_back(filename);

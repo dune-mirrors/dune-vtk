@@ -28,13 +28,13 @@ std::string VtkWriterInterface<GV,DC>
 {
   dataCollector_->update();
 
-  auto p = Vtk::path(fn);
+  auto p = Vtk::Path(fn);
   auto name = p.stem();
   p.remove_filename();
 
-  Vtk::path fn_dir = p;
-  Vtk::path data_dir = dir ? Vtk::path(*dir) : fn_dir;
-  Vtk::path rel_dir = Vtk::relative(data_dir, fn_dir);
+  Vtk::Path fn_dir = p;
+  Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;
+  Vtk::Path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string serial_fn = data_dir.string() + '/' + name.string();
   std::string parallel_fn = fn_dir.string() + '/' + name.string();

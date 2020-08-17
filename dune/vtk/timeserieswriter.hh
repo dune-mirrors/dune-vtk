@@ -47,7 +47,7 @@ namespace Dune
       std::srand(std::time(nullptr));
 
       // put temporary file to /tmp directory
-      tmpDir_ = Vtk::path("/tmp/vtktimeserieswriter_" + Vtk::uid(10) + "/");
+      tmpDir_ = Vtk::Path("/tmp/vtktimeserieswriter_" + Vtk::uid(10) + "/");
     }
 
     /// Remove all written intermediate files and remove temporary directory
@@ -98,7 +98,7 @@ namespace Dune
 
   protected:
     VtkWriter vtkWriter_;
-    Vtk::path tmpDir_;
+    Vtk::Path tmpDir_;
 
     mutable bool initialized_ = false;
 

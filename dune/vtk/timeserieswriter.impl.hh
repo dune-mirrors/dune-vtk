@@ -41,8 +41,8 @@ template <class W>
 void VtkTimeseriesWriter<W>
   ::writeTimestep (double time, std::string const& fn, std::optional<std::string> tmpDir, bool writeCollection) const
 {
-  auto name = Vtk::path(fn).stem();
-  auto tmpBase = tmpDir ? Vtk::path(*tmpDir) : tmpDir_;
+  auto name = Vtk::Path(fn).stem();
+  auto tmpBase = tmpDir ? Vtk::Path(*tmpDir) : tmpDir_;
   auto tmp = tmpBase;
   tmp /= name.string();
 
@@ -79,13 +79,13 @@ std::string VtkTimeseriesWriter<W>
 {
   assert( initialized_ );
 
-  auto p = Vtk::path(fn);
+  auto p = Vtk::Path(fn);
   auto name = p.stem();
   p.remove_filename();
 
-  Vtk::path fn_dir = p;
-  Vtk::path data_dir = dir ? Vtk::path(*dir) : fn_dir;
-  Vtk::path rel_dir = Vtk::relative(data_dir, fn_dir);
+  Vtk::Path fn_dir = p;
+  Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;
+  Vtk::Path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string serial_fn = fn_dir.string() + '/' + name.string() + "_ts";
   std::string parallel_fn = data_dir.string() + '/' + name.string() + "_ts";

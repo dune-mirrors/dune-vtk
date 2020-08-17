@@ -21,9 +21,10 @@
 template <class... Args>
 void inline _ignore_(Args&&...) {}
 
-namespace Dune { namespace Vtk {
+namespace Dune {
+namespace Vtk {
 
-std::string path::string() const
+std::string Path::string() const
 {
   if (empty())
     return ".";
@@ -31,12 +32,12 @@ std::string path::string() const
   auto it = begin();
   auto result = *it;
   for (++it; it != end(); ++it)
-    result += preferred_separator + *it;
+    result += preferredSeparator + *it;
   return result;
 }
 
 
-void path::split(std::string p)
+void Path::split(std::string p)
 {
   std::string separators = "/\\";
   bool relative = true;
@@ -62,7 +63,7 @@ void path::split(std::string p)
 }
 
 
-path path::stem() const
+Path Path::stem() const
 {
   auto f = filename().string();
   auto pos = f.find_last_of('.');
@@ -73,7 +74,7 @@ path path::stem() const
 }
 
 
-path path::extension() const
+Path Path::extension() const
 {
   auto f = filename().string();
   auto pos = f.find_last_of('.');
@@ -84,7 +85,7 @@ path path::extension() const
 }
 
 
-bool path::is_absolute(std::string p)
+bool Path::isAbsolute(std::string p)
 {
   if (p[0] == '/')
     return true;
@@ -97,15 +98,15 @@ bool path::is_absolute(std::string p)
 }
 
 
-path& path::operator/=(path const& p)
+Path& Path::operator/=(Path const& p)
 {
   insert(end(), p.begin(), p.end());
-  original += preferred_separator + p.original;
+  original += preferredSeparator + p.original;
   return *this;
 }
 
 
-bool path::is_file() const
+bool Path::isFile() const
 {
   std::string p = this->string();
   struct stat info;
@@ -113,7 +114,7 @@ bool path::is_file() const
 }
 
 
-bool path::is_directory() const
+bool Path::isDirectory() const
 {
   std::string p = this->string();
   struct stat info;
@@ -121,7 +122,7 @@ bool path::is_directory() const
 }
 
 
-path current_path()
+Path currentPath()
 {
   char cwd_[FILENAME_MAX];
   _ignore_(GET_CURRENT_DIR(cwd_, sizeof(cwd_)));
@@ -130,20 +131,20 @@ path current_path()
 }
 
 
-bool exists(path const& p)
+bool exists(Path const& p)
 {
-  return p.is_file() || p.is_directory();
+  return p.isFile() || p.isDirectory();
 }
 
 
-bool create_directories(path const& p)
+bool createDirectories(Path const& p)
 {
-  if (p.is_directory())
+  if (p.isDirectory())
     return true;
 
-  auto parent = p.parent_path();
-  if (!parent.empty() && !parent.is_directory())
-    create_directories(parent);
+  auto parent = p.parentPath();
+  if (!parent.empty() && !parent.isDirectory())
+    createDirectories(parent);
 
 #ifdef _WIN32
   int ret = _mkdir(p.string().c_str());
@@ -169,7 +170,7 @@ bool create_directories(path const& p)
   }
 }
 
-path relative(path const& a, path const& b)
+Path relative(Path const& a, Path const& b)
 {
   // find common base path
   auto a_it = a.begin();
@@ -180,7 +181,7 @@ path relative(path const& a, path const& b)
   }
 
   // combine remaining parts of a to result path
-  path rel(".");
+  Path rel(".");
   for (; a_it != a.end(); ++a_it)
     rel /= *a_it;
 
