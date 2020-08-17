@@ -10,7 +10,7 @@
 #include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/structureddatacollector.hh>
 
-#include <dune/vtk/writerinterface.hh>
+#include <dune/vtk/vtkwriterinterface.hh>
 
 namespace Dune
 {
@@ -76,4 +76,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "imagedatawriter.impl.hh"
+#include "vtkimagedatawriter.impl.hh"

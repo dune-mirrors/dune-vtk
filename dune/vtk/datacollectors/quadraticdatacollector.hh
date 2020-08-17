@@ -12,10 +12,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Implementation of \ref DataCollector for quadratic cells, with continuous data.
     template <class GridView>
     class QuadraticDataCollector

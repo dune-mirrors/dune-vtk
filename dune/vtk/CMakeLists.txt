@@ -16,15 +16,15 @@ install(FILES
   function.hh
   localfunction.hh
   localfunctioninterface.hh
-  reader.hh
-  reader.impl.hh
-  timeserieswriter.hh
-  timeserieswriter.impl.hh
+  vtkreader.hh
+  vtkreader.impl.hh
+  vtktimeserieswriter.hh
+  vtktimeserieswriter.impl.hh
   types.hh
-  writer.hh
-  writerinterface.hh
-  writerinterface.impl.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter)
+  vtkwriter.hh
+  vtkwriterinterface.hh
+  vtkwriterinterface.impl.hh
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk)
 
 add_subdirectory(datacollectors)
 add_subdirectory(gridcreators)

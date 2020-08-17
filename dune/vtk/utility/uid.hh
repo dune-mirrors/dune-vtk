@@ -9,7 +9,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     inline std::string uid (std::size_t len = 8)
     {
       static const auto digits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";

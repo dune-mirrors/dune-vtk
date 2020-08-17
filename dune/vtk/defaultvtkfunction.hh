@@ -9,10 +9,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Type erasure for dune-functions LocalFunction interface
     template <class GridView, class LocalFunction>
     class LocalFunctionWrapper final

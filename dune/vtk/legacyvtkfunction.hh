@@ -8,10 +8,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Type erasure for Legacy VTKFunction
     template <class GridView>
     class VTKLocalFunctionWrapper final

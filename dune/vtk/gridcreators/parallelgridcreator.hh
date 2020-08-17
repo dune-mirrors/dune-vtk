@@ -15,7 +15,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     // create a distributed grid in parallel. Currently only supported by ALUGrid
     template <class Grid>
     struct ParallelGridCreator
@@ -34,7 +33,7 @@ namespace Dune
       {}
 
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
-                              std::vector<std::uint64_t> const& point_ids)
+                               std::vector<std::uint64_t> const& point_ids)
       {
         assert(point_ids.size() == points.size());
         for (std::size_t i = 0; i < points.size(); ++i)

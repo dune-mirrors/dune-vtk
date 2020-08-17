@@ -10,7 +10,7 @@
 #include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/continuousdatacollector.hh>
 
-#include <dune/vtk/writerinterface.hh>
+#include <dune/vtk/vtkwriterinterface.hh>
 
 namespace Dune
 {
@@ -108,4 +108,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "unstructuredgridwriter.impl.hh"
+#include "vtkunstructuredgridwriter.impl.hh"

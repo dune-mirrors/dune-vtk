@@ -111,4 +111,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "timeserieswriter.impl.hh"
+#include "vtktimeserieswriter.impl.hh"

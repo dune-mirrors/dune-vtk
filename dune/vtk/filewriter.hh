@@ -7,10 +7,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     class FileWriter
     {
     public:

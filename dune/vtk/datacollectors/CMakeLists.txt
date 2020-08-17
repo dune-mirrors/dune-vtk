@@ -7,6 +7,6 @@ install(FILES
   structureddatacollector.hh
   unstructureddatacollector.hh
   yaspdatacollector.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter/datacollectors)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/datacollectors)
 
 add_subdirectory(test)

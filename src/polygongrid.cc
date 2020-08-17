@@ -16,7 +16,7 @@
 #include <dune/polygongrid/gridfactory.hh>
 
 #include <dune/vtk/legacyvtkfunction.hh>
-#include <dune/vtk/writers/unstructuredgridwriter.hh>
+#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
 
 using namespace Dune;
 

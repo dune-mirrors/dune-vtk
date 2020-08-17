@@ -5,8 +5,8 @@
 #include "config.h" // autoconf defines, needed by the dune headers
 #endif
 
-#include <dune/vtk/reader.hh>
-#include <dune/vtk/writer.hh>
+#include <dune/vtk/vtkreader.hh>
+#include <dune/vtk/vtkwriter.hh>
 
 #if HAVE_UG
   #include <dune/grid/uggrid.hh>

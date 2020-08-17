@@ -217,4 +217,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "reader.impl.hh"
+#include "vtkreader.impl.hh"

@@ -11,10 +11,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     // create a distributed grid on rank 0. Needs to be load balanced afterwards.
     template <class Grid>
     struct SerialGridCreator
@@ -29,7 +27,7 @@ namespace Dune
       {}
 
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
-                              std::vector<std::uint64_t> const& /*point_ids*/)
+                               std::vector<std::uint64_t> const& /*point_ids*/)
       {
         shift_.push_back(points_.size());
         points_.reserve(points_.size() + points.size());
@@ -37,8 +35,8 @@ namespace Dune
       }
 
       void insertElementsImpl (std::vector<std::uint8_t> const& types,
-                              std::vector<std::int64_t> const& offsets,
-                              std::vector<std::int64_t> const& connectivity)
+                               std::vector<std::int64_t> const& offsets,
+                               std::vector<std::int64_t> const& connectivity)
       {
         types_.reserve(types_.size() + types.size());
         types_.insert(types_.end(), types.begin(), types.end());

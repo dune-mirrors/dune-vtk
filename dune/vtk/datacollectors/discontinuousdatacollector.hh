@@ -9,10 +9,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Implementation of \ref DataCollector for linear cells, with discontinuous data.
     template <class GridView, class Partition>
     class DiscontinuousDataCollector

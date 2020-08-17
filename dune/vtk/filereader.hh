@@ -10,10 +10,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     template <class Grid, class FilerReaderImp>
     class FileReader
     {

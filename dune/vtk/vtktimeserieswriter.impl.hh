@@ -54,7 +54,7 @@ void VtkTimeseriesWriter<W>
     filenameBase = tmp.string() + "_p" + std::to_string(vtkWriter_.comm().rank());
 
   if (!initialized_) {
-    Vtk::create_directories(tmpBase);
+    Vtk::createDirectories(tmpBase);
 
     // write points and cells only once
     filenameMesh_ = filenameBase + ".mesh.vtkdata";
@@ -81,7 +81,7 @@ std::string VtkTimeseriesWriter<W>
 
   auto p = Vtk::Path(fn);
   auto name = p.stem();
-  p.remove_filename();
+  p.removeFilename();
 
   Vtk::Path fn_dir = p;
   Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;

@@ -20,7 +20,7 @@
   #include <dune/grid/uggrid.hh>
   #include <dune/grid/utility/structuredgridfactory.hh>
 #endif
-#include <dune/vtk/writer.hh>
+#include <dune/vtk/vtkwriter.hh>
 
 #include "checkvtkfile.hh"
 

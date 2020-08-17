@@ -15,10 +15,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Implementation of \ref DataCollector for lagrange cells
     template <class GridView, int ORDER = -1>
     class LagrangeDataCollector

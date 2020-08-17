@@ -19,10 +19,10 @@
 #include <dune/geometry/multilineargeometry.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>
 
-#include <dune/vtk/reader.hh>
+#include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/datacollectors/lagrangedatacollector.hh>
 #include <dune/vtk/gridcreators/lagrangegridcreator.hh>
-#include <dune/vtk/writers/unstructuredgridwriter.hh>
+#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
 
 using namespace Dune;
 

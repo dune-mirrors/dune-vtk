@@ -8,10 +8,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// convert all characters in a string to upper case
     inline std::string to_upper(std::string input)
     {

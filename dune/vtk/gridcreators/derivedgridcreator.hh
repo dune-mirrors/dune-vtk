@@ -12,10 +12,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     template <class GridCreator, class Derived>
     struct DerivedGridCreator
         : public GridCreatorInterface<typename GridCreator::Grid, Derived>

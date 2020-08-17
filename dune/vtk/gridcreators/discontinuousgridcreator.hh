@@ -15,7 +15,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     // Create a grid where the input points are not connected and the connectivity
     // describes separated elements.
     template <class Grid>

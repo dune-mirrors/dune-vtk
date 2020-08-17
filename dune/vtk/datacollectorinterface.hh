@@ -5,10 +5,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Base class for data collectors in a CRTP style.
     /**
     * \tparam GridViewType  Model of Dune::GridView

@@ -8,10 +8,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     struct Cells
     {
       std::vector<std::uint8_t> types;

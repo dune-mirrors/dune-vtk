@@ -30,7 +30,7 @@ std::string VtkWriterInterface<GV,DC>
 
   auto p = Vtk::Path(fn);
   auto name = p.stem();
-  p.remove_filename();
+  p.removeFilename();
 
   Vtk::Path fn_dir = p;
   Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;

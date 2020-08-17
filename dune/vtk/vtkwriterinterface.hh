@@ -247,4 +247,4 @@ namespace Dune
 
 } // end namespace Dune
 
-#include "writerinterface.impl.hh"
+#include "vtkwriterinterface.impl.hh"

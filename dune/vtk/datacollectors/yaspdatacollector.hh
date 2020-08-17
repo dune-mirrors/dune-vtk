@@ -17,10 +17,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     // Specialization for YaspGrid
     template <class GridView>
     class YaspDataCollector

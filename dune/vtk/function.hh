@@ -10,7 +10,7 @@
 
 namespace Dune
 {
-
+  // forward declarations
   template <class T, int N>
   class FieldVector;
 
@@ -19,7 +19,6 @@ namespace Dune
 
   namespace Vtk
   {
-
     /// Wrapper class for functions allowing local evaluations.
     template <class GridView>
     class Function

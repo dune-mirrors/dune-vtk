@@ -14,10 +14,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     // Create a grid where the input points and connectivity is already
     // connected correctly.
     template <class Grid>

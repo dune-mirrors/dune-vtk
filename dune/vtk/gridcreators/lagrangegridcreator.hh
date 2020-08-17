@@ -22,7 +22,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     // \brief Create a grid from data that represents higher (lagrange) cells.
     /**
     * The grid is created from the first nodes of a cell parametrization, representing

@@ -11,10 +11,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// \brief A Vtk::LocalFunction is a function-like object that can be bound to a grid element
     /// an that provides an evaluate method with a component argument.
     /**

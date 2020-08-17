@@ -12,10 +12,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Base class for grid creators in a CRTP style.
     /**
     * Construct a grid from data read from VTK files.

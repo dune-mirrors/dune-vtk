@@ -15,8 +15,8 @@
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/timeserieswriter.hh>
-#include <dune/vtk/writers/unstructuredgridwriter.hh>
+#include <dune/vtk/vtktimeserieswriter.hh>
+#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
 
 using namespace Dune;
 using namespace Dune::Functions;

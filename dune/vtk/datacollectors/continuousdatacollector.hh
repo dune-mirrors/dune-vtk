@@ -13,10 +13,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// Implementation of \ref DataCollector for linear cells, with continuous data.
     template <class GridView, class Partition>
     class ContinuousDataCollector

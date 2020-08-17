@@ -12,10 +12,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     /// The Interface for structured data-collectors
     template <class GridView, class Derived>
     class StructuredDataCollectorInterface

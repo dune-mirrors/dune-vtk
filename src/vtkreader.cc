@@ -15,10 +15,10 @@
 #include <dune/grid/uggrid.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>
 
-#include <dune/vtk/reader.hh>
+#include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
 #include <dune/vtk/gridcreators/discontinuousgridcreator.hh>
-#include <dune/vtk/writers/unstructuredgridwriter.hh>
+#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
 
 using namespace Dune;
 

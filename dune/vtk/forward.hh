@@ -6,7 +6,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     // forward declaration of all classes in dune-vtk
 
     template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>

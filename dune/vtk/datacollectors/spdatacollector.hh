@@ -16,10 +16,8 @@
 
 namespace Dune
 {
-
   namespace Vtk
   {
-
     #if HAVE_DUNE_SPGRID
 
     // Specialization for SPGrid

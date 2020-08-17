@@ -6,8 +6,9 @@ install(FILES
   enum.hh
   filesystem.hh
   lagrangepoints.hh
+  lagrangepoints.impl.hh
   string.hh
   uid.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter/utility)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/utility)
 
   add_subdirectory(test)
