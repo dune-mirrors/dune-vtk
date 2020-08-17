@@ -1,4 +1,4 @@
-#include "vtktypes.hh"
+#include "types.hh"
 
 #include <iostream>
 
@@ -57,7 +57,7 @@ GeometryType to_geometry (std::uint8_t cell)
     case QUADRATIC_QUAD:        return GeometryTypes::quadrilateral;
     case QUADRATIC_TETRA:       return GeometryTypes::tetrahedron;
     case QUADRATIC_HEXAHEDRON:  return GeometryTypes::hexahedron;
-    
+
     // Arbitrary order Lagrange elements
     case LAGRANGE_CURVE:        return GeometryTypes::line;
     case LAGRANGE_TRIANGLE:     return GeometryTypes::triangle;
@@ -197,4 +197,4 @@ CellType::CellType (GeometryType const& t, CellParametrization parametrization)
   }
 }
 
-}} // end namespace Dune::Vtk
+} } // end namespace Dune::Vtk

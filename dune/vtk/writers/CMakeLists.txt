@@ -8,4 +8,4 @@ install(FILES
   vtkstructuredgridwriter.impl.hh
   vtkunstructuredgridwriter.hh
   vtkunstructuredgridwriter.impl.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter/writers)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/writers)

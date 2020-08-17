@@ -16,21 +16,21 @@
 namespace Dune {
 
 template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readFromFile (std::string const& filename, bool create)
+void VtkReader<Grid,Creator>::read (std::string const& filename, bool fillCreator)
 {
   // check whether file exists!
-  if (!filesystem::exists(filename))
+  if (!Vtk::exists(filename))
     DUNE_THROW(IOError, "File " << filename << " does not exist!");
 
   std::ifstream input(filename, std::ios_base::in | std::ios_base::binary);
   assert(input.is_open());
 
-  std::string ext = filesystem::path(filename).extension().string();
+  std::string ext = Vtk::Path(filename).extension().string();
   if (ext == ".vtu") {
-    readSerialFileFromStream(input, create);
+    readSerialFileFromStream(input, fillCreator);
     pieces_.push_back(filename);
   } else if (ext == ".pvtu") {
-    readParallelFileFromStream(input, comm().rank(), comm().size(), create);
+    readParallelFileFromStream(input, comm().rank(), comm().size(), fillCreator);
   } else {
     DUNE_THROW(IOError, "File has unknown file-extension '" << ext << "'. Allowed are only '.vtu' and '.pvtu'.");
   }
@@ -38,7 +38,7 @@ void VtkReader<Grid,Creator>::readFromFile (std::string const& filename, bool cr
 
 
 template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bool create)
+void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bool fillCreator)
 {
   clear();
   std::string compressor = "";
@@ -49,7 +49,7 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
 
   Sections section = NO_SECTION;
   for (std::string line; std::getline(input, line); ) {
-    ltrim(line);
+    Vtk::ltrim(line);
 
     if (isSection(line, "VTKFile", section)) {
       bool closed = false;
@@ -109,7 +109,7 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
       data_type = Vtk::Map::to_datatype[attr["type"]];
 
       if (!attr["Name"].empty())
-        data_name = to_lower(attr["Name"]);
+        data_name = Vtk::to_lower(attr["Name"]);
       else if (section == POINTS)
         data_name = "points";
 
@@ -118,7 +118,7 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
         data_components = std::stoul(attr["NumberOfComponents"]);
 
       // determine FormatType
-      data_format = to_lower(attr["format"]);
+      data_format = Vtk::to_lower(attr["format"]);
       if (data_format == "appended") {
         format_ = !compressor.empty() ? Vtk::COMPRESSED : Vtk::BINARY;
       } else {
@@ -139,7 +139,7 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
       if (data_format == "appended") {
         if (!closed) {
           while (std::getline(input, line)) {
-            ltrim(line);
+            Vtk::ltrim(line);
             if (line.substr(1,10) == "/DataArray")
               break;
           }
@@ -225,19 +225,19 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
   if (section != NO_SECTION)
     DUNE_THROW(IOError, "VTK-File is incomplete. It must end with </VTKFile>!");
 
-  if (create)
-    createGrid();
+  if (fillCreator)
+    fillGridCreator();
 }
 
 
 template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readParallelFileFromStream (std::ifstream& input, int commRank, int commSize, bool create)
+void VtkReader<Grid,Creator>::readParallelFileFromStream (std::ifstream& input, int commRank, int commSize, bool fillCreator)
 {
   clear();
 
   Sections section = NO_SECTION;
   for (std::string line; std::getline(input, line); ) {
-    ltrim(line);
+    Vtk::ltrim(line);
 
     if (isSection(line, "VTKFile", section)) {
       bool closed = false;
@@ -276,8 +276,8 @@ void VtkReader<Grid,Creator>::readParallelFileFromStream (std::ifstream& input, 
   if (section != NO_SECTION)
     DUNE_THROW(IOError, "VTK-File is incomplete. It must end with </VTKFile>!");
 
-  if (create)
-    createGrid();
+  if (fillCreator)
+    fillGridCreator();
 }
 
 
@@ -297,7 +297,7 @@ Sections readDataArray (IStream& input, std::vector<T>& values, std::size_t max_
 
   std::size_t idx = 0;
   for (std::string line; std::getline(input, line);) {
-    trim(line);
+    Vtk::trim(line);
     if (line.substr(1,10) == "/DataArray")
       return parent_section;
     if (line[0] == '<')
@@ -318,7 +318,7 @@ template <class IStream, class Sections>
 Sections skipRestOfDataArray (IStream& input, Sections section, Sections parent_section)
 {
   for (std::string line; std::getline(input, line);) {
-    ltrim(line);
+    Vtk::ltrim(line);
     if (line.substr(1,10) == "/DataArray")
       return parent_section;
   }
@@ -543,7 +543,7 @@ void VtkReader<Grid,Creator>::readAppended (std::ifstream& input, std::vector<T>
 
 
 template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::createGrid (bool insertPieces)
+void VtkReader<Grid,Creator>::fillGridCreator (bool insertPieces)
 {
   assert(vec_points.size() == numberOfPoints_);
   assert(vec_types.size() == numberOfCells_);

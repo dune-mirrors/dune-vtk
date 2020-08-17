@@ -79,7 +79,7 @@ using HasParallelGridFactory = Std::is_detected<HasParallelGridFactoryImpl, Grid
 
 
 template <class Test>
-void compare (Test& test, filesystem::path const& dir, filesystem::path const& name)
+void compare (Test& test, Vtk::Path const& dir, Vtk::Path const& name)
 {
   test.check(compare_files(dir.string() + '/' + name.string() + ".vtu",
                            dir.string() + '/' + name.string() + "_2.vtu"));
@@ -119,7 +119,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 2: read the grid from file1 and write it back to file2
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + ext);
+    reader.read(base_name + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
       [&](auto id) { return id(factory).createGrid(std::true_type{}); },
@@ -135,7 +135,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 3: read the (parallel) file1 to get the piece filenames
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + "_1" + ext);
+    reader.read(base_name + "_1" + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
       [&](auto id) { return id(factory).createGrid(std::true_type{}); },
@@ -152,7 +152,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
   // Step 4: read the (parallel) file2 to get the piece filenames
   { GridFactory<Grid> factory;
     VtkReader<Grid, Creator> reader{factory};
-    reader.readFromFile(base_name + "_2" + ext, false);
+    reader.read(base_name + "_2" + ext, false);
 
     pieces2 = reader.pieces();
   }
@@ -182,19 +182,19 @@ int main (int argc, char** argv)
   TestSuite test{};
 
 #if HAVE_UG
-  reader_writer_test<UGGrid<2>, SerialGridCreator<UGGrid<2>>>(mpi, test, "UGGrid<2>");
-  reader_writer_test<UGGrid<3>, SerialGridCreator<UGGrid<3>>>(mpi, test, "UGGrid<3>");
+  reader_writer_test<UGGrid<2>, Vtk::SerialGridCreator<UGGrid<2>>>(mpi, test, "UGGrid<2>");
+  reader_writer_test<UGGrid<3>, Vtk::SerialGridCreator<UGGrid<3>>>(mpi, test, "UGGrid<3>");
 #endif
 
 #if HAVE_DUNE_ALUGRID
   // Test VtkWriter for ALUGrid.
-  reader_writer_test<ALUGridType<2>, SerialGridCreator<ALUGridType<2>>>(mpi, test, "ALUGridType<2>");
-  reader_writer_test<ALUGridType<2>, ParallelGridCreator<ALUGridType<2>>>(mpi, test, "ALUGridType<2, Parallel>", false);
+  reader_writer_test<ALUGridType<2>, Vtk::SerialGridCreator<ALUGridType<2>>>(mpi, test, "ALUGridType<2>");
+  reader_writer_test<ALUGridType<2>, Vtk::ParallelGridCreator<ALUGridType<2>>>(mpi, test, "ALUGridType<2, Parallel>", false);
 
-  reader_writer_test<ALUGridType<3>, SerialGridCreator<ALUGridType<3>>>(mpi, test, "ALUGridType<3>");
+  reader_writer_test<ALUGridType<3>, Vtk::SerialGridCreator<ALUGridType<3>>>(mpi, test, "ALUGridType<3>");
   #if DUNE_VERSION_LT(DUNE_GRID,2,7)
   // Currently the 2.7 branch is not working, due to a new bisection compatibility check in 3d
-  reader_writer_test<ALUGridType<3>, ParallelGridCreator<ALUGridType<3>>>(mpi, test, "ALUGridType<3, Parallel>", false);
+  reader_writer_test<ALUGridType<3>, Vtk::ParallelGridCreator<ALUGridType<3>>>(mpi, test, "ALUGridType<3, Parallel>", false);
   #endif
 #endif
 

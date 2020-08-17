@@ -6,8 +6,8 @@
 
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtkfunction.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/function.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/structureddatacollector.hh>
 
 #include <dune/vtk/vtkwriterinterface.hh>
@@ -62,7 +62,7 @@ namespace Dune
   template <class GridView,
     class = std::void_t<typename GridView::IndexSet>>
   VtkStructuredGridWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
-    -> VtkStructuredGridWriter<GridView, StructuredDataCollector<GridView>>;
+    -> VtkStructuredGridWriter<GridView, Vtk::StructuredDataCollector<GridView>>;
 
   template <class DataCollector,
     class = std::void_t<typename DataCollector::GridView>>

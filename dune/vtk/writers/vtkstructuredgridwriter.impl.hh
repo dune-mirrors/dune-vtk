@@ -24,10 +24,10 @@ void VtkStructuredGridWriter<GV,DC>
   this->writeHeader(out, "StructuredGrid");
 
   auto const& wholeExtent = dataCollector_->wholeExtent();
-  out << "<StructuredGrid WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\">\n";
+  out << "<StructuredGrid WholeExtent=\"" << Vtk::join(wholeExtent.begin(), wholeExtent.end()) << "\">\n";
 
   dataCollector_->writeLocalPiece([&out](auto const& extent) {
-    out << "<Piece Extent=\"" << join(extent.begin(), extent.end()) << "\">\n";
+    out << "<Piece Extent=\"" << Vtk::join(extent.begin(), extent.end()) << "\">\n";
   });
 
   // Write point coordinates
@@ -64,7 +64,7 @@ void VtkStructuredGridWriter<GV,DC>
   auto const& wholeExtent = dataCollector_->wholeExtent();
   out << "<PStructuredGrid"
       << " GhostLevel=\"" << dataCollector_->ghostLevel() << "\""
-      << " WholeExtent=\"" << join(wholeExtent.begin(), wholeExtent.end()) << "\""
+      << " WholeExtent=\"" << Vtk::join(wholeExtent.begin(), wholeExtent.end()) << "\""
       << ">\n";
 
   // Write points
@@ -103,7 +103,7 @@ void VtkStructuredGridWriter<GV,DC>
     std::string piece_source = pfilename + "_p" + std::to_string(p) + "." + ext;
     out << "<Piece Source=\"" << piece_source << "\"";
     if (write_extent)
-      out << " Extent=\"" << join(extent.begin(), extent.end()) << "\"";
+      out << " Extent=\"" << Vtk::join(extent.begin(), extent.end()) << "\"";
     out << " />\n";
   });
 

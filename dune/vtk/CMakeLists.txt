@@ -1,5 +1,5 @@
 dune_add_library("vtktypes" OBJECT
-  vtktypes.cc)
+  types.cc)
 
 #install headers
 install(FILES
@@ -8,21 +8,23 @@ install(FILES
   defaultvtkfunction.hh
   filereader.hh
   filewriter.hh
+  forward.hh
+  gridcreatorinterface.hh
   legacyvtkfunction.hh
   pvdwriter.hh
   pvdwriter.impl.hh
-  vtkfunction.hh
-  vtklocalfunction.hh
-  vtklocalfunctioninterface.hh
+  function.hh
+  localfunction.hh
+  localfunctioninterface.hh
   vtkreader.hh
   vtkreader.impl.hh
   vtktimeserieswriter.hh
   vtktimeserieswriter.impl.hh
-  vtktypes.hh
+  types.hh
   vtkwriter.hh
   vtkwriterinterface.hh
   vtkwriterinterface.impl.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk)
 
 add_subdirectory(datacollectors)
 add_subdirectory(gridcreators)

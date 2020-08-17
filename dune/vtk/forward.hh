@@ -4,81 +4,81 @@
 
 namespace Dune
 {
-  // forward declaration of all classes in dune-vtk
-
-  template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
-  class DataCollectorInterface;
-
-  // @{ datacollectors
-  template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
-  class UnstructuredDataCollectorInterface;
-
-  // @{ unstructured-datacollectors
-  template <class GridView, class Partition = Partitions::InteriorBorder>
-  class ContinuousDataCollector;
-
-  template <class GridView, class Partition = Partitions::InteriorBorder>
-  class DiscontinuousDataCollector;
-
-  template <class GridView>
-  class QuadraticDataCollector;
-  // @} unstructured-datacollectors
-
-  template <class GridView, class Derived>
-  class StructuredDataCollectorInterface;
-
-  namespace Impl
+  namespace Vtk
   {
-    // Should be specialized for concrete structured grid
-    template <class GridView, class Grid>
-    struct StructuredDataCollectorImpl;
-  }
+    // forward declaration of all classes in dune-vtk
 
-  template <class GridView>
-  using StructuredDataCollector = typename Impl::StructuredDataCollectorImpl<GridView, typename GridView::Grid>::type;
+    template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
+    class DataCollectorInterface;
 
-  // @{ structured-datacollectors
-  template <class GridView>
-  class SPDataCollector;
+    // @{ datacollectors
+    template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
+    class UnstructuredDataCollectorInterface;
 
-  template <class GridView>
-  class YaspDataCollector;
-  // @} structured-datacollectors
+    // @{ unstructured-datacollectors
+    template <class GridView, class Partition = Partitions::InteriorBorder>
+    class ContinuousDataCollector;
 
-  // @} datacollectors
+    template <class GridView, class Partition = Partitions::InteriorBorder>
+    class DiscontinuousDataCollector;
 
-  template <class Grid, class Derived>
-  class GridCreatorInterface;
+    template <class GridView>
+    class QuadraticDataCollector;
+    // @} unstructured-datacollectors
 
-  template <class GridCreator, class Derived>
-  struct DerivedGridCreator;
+    template <class GridView, class Derived>
+    class StructuredDataCollectorInterface;
 
-  // @{ gridcreators
-  template <class Grid>
-  struct ContinuousGridCreator;
+    namespace Impl
+    {
+      // Should be specialized for concrete structured grid
+      template <class GridView, class Grid>
+      struct StructuredDataCollectorImpl;
+    }
 
-  template <class Grid>
-  struct DiscontinuousGridCreator;
+    template <class GridView>
+    using StructuredDataCollector = typename Impl::StructuredDataCollectorImpl<GridView, typename GridView::Grid>::type;
 
-  template <class Grid>
-  struct ParallelGridCreator;
+    // @{ structured-datacollectors
+    template <class GridView>
+    class SPDataCollector;
 
-  template <class Grid>
-  struct SerialGridCreator;
+    template <class GridView>
+    class YaspDataCollector;
+    // @} structured-datacollectors
 
-  template <class Grid>
-  class LagrangeGridCreator;
-  // @} gridcreators
+    // @} datacollectors
+
+    template <class Grid, class Derived>
+    class GridCreatorInterface;
+
+    template <class GridCreator, class Derived>
+    struct DerivedGridCreator;
+
+    // @{ gridcreators
+    template <class Grid>
+    struct ContinuousGridCreator;
+
+    template <class Grid>
+    struct DiscontinuousGridCreator;
+
+    template <class Grid>
+    struct ParallelGridCreator;
+
+    template <class Grid>
+    struct SerialGridCreator;
+
+    template <class Grid>
+    class LagrangeGridCreator;
+    // @} gridcreators
 
 
-  template <class Grid, class FilerReaderImp>
-  class FileReader;
+    template <class Grid, class FilerReaderImp>
+    class FileReader;
 
-  template <class Grid, class GridCreator = ContinuousGridCreator<Grid>>
-  class VtkReader;
+    class FileWriter;
 
-
-  class FileWriter;
+  } //end namespace Vtk
 
   // @{ filewriters
   template <class VtkWriter>
@@ -91,19 +91,22 @@ namespace Dune
   class VtkWriterInterface;
 
   // @{ vtkwriters
-  template <class GridView, class DataCollector = StructuredDataCollector<GridView>>
+  template <class GridView, class DataCollector = Vtk::StructuredDataCollector<GridView>>
   class VtkImageDataWriter;
 
-  template <class GridView, class DataCollector = StructuredDataCollector<GridView>>
+  template <class GridView, class DataCollector = Vtk::StructuredDataCollector<GridView>>
   class VtkRectilinearGridWriter;
 
-  template <class GridView, class DataCollector = StructuredDataCollector<GridView>>
+  template <class GridView, class DataCollector = Vtk::StructuredDataCollector<GridView>>
   class VtkStructuredGridWriter;
 
-  template <class GridView, class DataCollector = ContinuousDataCollector<GridView>>
+  template <class GridView, class DataCollector = Vtk::ContinuousDataCollector<GridView>>
   class VtkUnstructuredGridWriter;
   // @} vtkwriters
 
   // @} filewriters
+
+  template <class Grid, class GridCreator = Vtk::ContinuousGridCreator<Grid>>
+  class VtkReader;
 
 } // end namespace Dune

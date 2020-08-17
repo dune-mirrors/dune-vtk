@@ -10,8 +10,8 @@
 #include <dune/common/parallel/mpihelper.hh>
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtkfunction.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/function.hh>
+#include <dune/vtk/types.hh>
 
 namespace Dune
 {
@@ -22,15 +22,15 @@ namespace Dune
    **/
   template <class GridView, class DataCollector>
   class VtkWriterInterface
-      : public FileWriter
+      : public Vtk::FileWriter
   {
-    template <class> friend class VtkTimeseriesWriter;
+    template <class> friend class TimeseriesWriter;
     template <class> friend class PvdWriter;
 
   protected:
     static constexpr int dimension = GridView::dimension;
 
-    using VtkFunction = Dune::VtkFunction<GridView>;
+    using VtkFunction = Dune::Vtk::Function<GridView>;
     using Communicator = CollectiveCommunication<typename MPIHelper::MPICommunicator>;
     using pos_type = typename std::ostream::pos_type;
 
@@ -81,7 +81,7 @@ namespace Dune
     /**
      * \param fn   Filename of the VTK file. May contain a directory and any file extension.
      * \param dir  The optional parameter specifies the directory of the partition files for parallel writes.
-     * 
+     *
      * \returns File name that is actually written.
      **/
     virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
@@ -90,8 +90,8 @@ namespace Dune
     /**
      * Attach a global function to the writer that will be evaluated at grid points
      * (vertices and higher order points). The global function must be
-     * assignable to the function wrapper \ref VtkFunction. Additional argument
-     * for output datatype and number of components can be passed. See \ref VtkFunction
+     * assignable to the function wrapper \ref Vtk::Function. Additional argument
+     * for output datatype and number of components can be passed. See \ref Vtk::Function
      * Constructor for possible arguments.
      **/
     template <class Function, class... Args>
@@ -104,9 +104,9 @@ namespace Dune
     /// \brief Attach cell data to the writer
     /**
      * Attach a global function to the writer that will be evaluated at cell centers.
-     * The global function must be assignable to the function wrapper \ref VtkFunction.
+     * The global function must be assignable to the function wrapper \ref Vtk::Function.
      * Additional argument for output datatype and number of components can be passed.
-     * See \ref VtkFunction Constructor for possible arguments.
+     * See \ref Vtk::Function Constructor for possible arguments.
      **/
     template <class Function, class... Args>
     VtkWriterInterface& addCellData (Function&& fct, Args&&... args)
@@ -120,7 +120,7 @@ namespace Dune
     void setFormat (Vtk::FormatTypes format)
     {
       format_ = format;
-      
+
 #if !HAVE_VTK_ZLIB
       if (format_ == Vtk::COMPRESSED) {
         std::cout << "Dune is compiled without compression. Falling back to BINARY VTK output!\n";

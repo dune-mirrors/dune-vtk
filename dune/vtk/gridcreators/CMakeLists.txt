@@ -7,4 +7,4 @@ install(FILES
   lagrangegridcreator.hh
   parallelgridcreator.hh
   serialgridcreator.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtkwriter/gridcreators)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/gridcreators)

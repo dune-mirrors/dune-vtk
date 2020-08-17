@@ -12,13 +12,13 @@ template <class W>
 void PvdWriter<W>
   ::writeTimestep (double time, std::string const& fn, std::optional<std::string> dir, bool writeCollection) const
 {
-  auto p = filesystem::path(fn);
+  auto p = Vtk::Path(fn);
   auto name = p.stem();
-  p.remove_filename();
+  p.removeFilename();
 
-  filesystem::path fn_dir = p;
-  filesystem::path data_dir = dir ? filesystem::path(*dir) : fn_dir;
-  filesystem::path rel_dir = filesystem::relative(data_dir, fn_dir);
+  Vtk::Path fn_dir = p;
+  Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;
+  Vtk::Path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string pvd_fn = fn_dir.string() + '/' + name.string();
   std::string seq_fn = data_dir.string() + '/' + name.string() + "_t" + std::to_string(timesteps_.size());
@@ -52,9 +52,9 @@ template <class W>
 std::string PvdWriter<W>
   ::write (std::string const& fn, std::optional<std::string> /*dir*/) const
 {
-  auto p = filesystem::path(fn);
+  auto p = Vtk::Path(fn);
   auto name = p.stem();
-  p.remove_filename();
+  p.removeFilename();
   p /= name.string();
 
   std::string outputFilename;

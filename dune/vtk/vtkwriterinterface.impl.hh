@@ -28,13 +28,13 @@ std::string VtkWriterInterface<GV,DC>
 {
   dataCollector_->update();
 
-  auto p = filesystem::path(fn);
+  auto p = Vtk::Path(fn);
   auto name = p.stem();
-  p.remove_filename();
+  p.removeFilename();
 
-  filesystem::path fn_dir = p;
-  filesystem::path data_dir = dir ? filesystem::path(*dir) : fn_dir;
-  filesystem::path rel_dir = filesystem::relative(data_dir, fn_dir);
+  Vtk::Path fn_dir = p;
+  Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;
+  Vtk::Path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string serial_fn = data_dir.string() + '/' + name.string();
   std::string parallel_fn = fn_dir.string() + '/' + name.string();
@@ -44,7 +44,7 @@ std::string VtkWriterInterface<GV,DC>
     serial_fn += "_p" + std::to_string(comm().rank());
 
   std::string outputFilename;
-  
+
   { // write serial file
     outputFilename = serial_fn + "." + fileExtension();
     std::ofstream serial_out(outputFilename, std::ios_base::ate | std::ios::binary);

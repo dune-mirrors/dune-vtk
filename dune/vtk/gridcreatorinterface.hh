@@ -12,102 +12,110 @@
 
 namespace Dune
 {
-
-  /// Base class for grid creators in a CRTP style.
-  /**
-   * Construct a grid from data read from VTK files.
-   *
-   * \tparam GridType         Model of Dune::Grid
-   * \tparam GlobalCoordType  Type of the global coordinates. 
-   * \tparam DerivedType      Implementation of a concrete GridCreator.
-   **/
-  template <class GridType, class DerivedType>
-  class GridCreatorInterface
+  namespace Vtk
   {
-  public:
-    using Grid = GridType;
-    using GlobalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::GlobalCoordinate;
-    using Derived = DerivedType;
-
-  public:
-    /// Constructor. Stores a reference to the passed GridFactory
-    GridCreatorInterface (GridFactory<Grid>& factory)
-      : factory_(&factory)
-    {}
-
-    /// Insert all points as vertices into the factory
-    void insertVertices (std::vector<GlobalCoordinate> const& points,
-                         std::vector<std::uint64_t> const& point_ids)
+    /// Base class for grid creators in a CRTP style.
+    /**
+    * Construct a grid from data read from VTK files.
+    *
+    * \tparam GridType         Model of Dune::Grid
+    * \tparam GlobalCoordType  Type of the global coordinates.
+    * \tparam DerivedType      Implementation of a concrete GridCreator.
+    **/
+    template <class GridType, class DerivedType>
+    class GridCreatorInterface
     {
-      asDerived().insertVerticesImpl(points, point_ids);
-    }
+    public:
+      using Grid = GridType;
+      using GlobalCoordinate = typename Grid::template Codim<0>::Entity::Geometry::GlobalCoordinate;
+      using Derived = DerivedType;
 
-    /// Create elements based on type and connectivity description
-    void insertElements (std::vector<std::uint8_t> const& types,
-                         std::vector<std::int64_t> const& offsets,
-                         std::vector<std::int64_t> const& connectivity)
-    {
-      asDerived().insertElementsImpl(types, offsets, connectivity);
-    }
+    public:
+      /// Constructor. Stores a reference to the passed GridFactory
+      GridCreatorInterface (GridFactory<Grid>& factory)
+        : factory_(&factory)
+      {}
 
-    /// Insert part of a grid stored in file into factory
-    void insertPieces (std::vector<std::string> const& pieces)
-    {
-      asDerived().insertPiecesImpl(pieces);
-    }
+      /// Insert all points as vertices into the factory
+      void insertVertices (std::vector<GlobalCoordinate> const& points,
+                          std::vector<std::uint64_t> const& point_ids)
+      {
+        asDerived().insertVerticesImpl(points, point_ids);
+      }
 
-    /// Return the associated GridFactory
-    GridFactory<Grid>& factory ()
-    {
-      return *factory_;
-    }
+      /// Create elements based on type and connectivity description
+      void insertElements (std::vector<std::uint8_t> const& types,
+                          std::vector<std::int64_t> const& offsets,
+                          std::vector<std::int64_t> const& connectivity)
+      {
+        asDerived().insertElementsImpl(types, offsets, connectivity);
+      }
 
-    /// Return the associated (const) GridFactory
-    GridFactory<Grid> const& factory () const
-    {
-      return *factory_;
-    }
+      /// Insert part of a grid stored in file into factory
+      void insertPieces (std::vector<std::string> const& pieces)
+      {
+        asDerived().insertPiecesImpl(pieces);
+      }
 
-    /// Return the mpi collective communicator
-    auto comm () const
-    {
-      return MPIHelper::getCollectiveCommunication();
-    }
+      /// Construct the actual grid using the GridFactory
+      std::unique_ptr<Grid> createGrid () const
+      {
+        return factory_->createGrid();
+      }
 
-  protected: // cast to derived type
+      /// Return the associated GridFactory
+      GridFactory<Grid>& factory ()
+      {
+        return *factory_;
+      }
 
-    Derived& asDerived ()
-    {
-      return static_cast<Derived&>(*this);
-    }
+      /// Return the associated (const) GridFactory
+      GridFactory<Grid> const& factory () const
+      {
+        return *factory_;
+      }
 
-    const Derived& asDerived () const
-    {
-      return static_cast<const Derived&>(*this);
-    }
+      /// Return the mpi collective communicator
+      auto comm () const
+      {
+        return MPIHelper::getCollectiveCommunication();
+      }
 
-  public: // default implementations
+    protected: // cast to derived type
 
-    void insertVerticesImpl (std::vector<GlobalCoordinate> const&,
-                             std::vector<std::uint64_t> const&)
-    {
-      /* do nothing */
-    }
+      Derived& asDerived ()
+      {
+        return static_cast<Derived&>(*this);
+      }
 
-    void insertElementsImpl (std::vector<std::uint8_t> const&,
-                             std::vector<std::int64_t> const&,
-                             std::vector<std::int64_t> const&)
-    {
-      /* do nothing */
-    }
+      const Derived& asDerived () const
+      {
+        return static_cast<const Derived&>(*this);
+      }
 
-    void insertPiecesImpl (std::vector<std::string> const&)
-    {
-      /* do nothing */;
-    }
+    public: // default implementations
 
-  protected:
-    GridFactory<Grid>* factory_;
-  };
+      void insertVerticesImpl (std::vector<GlobalCoordinate> const&,
+                              std::vector<std::uint64_t> const&)
+      {
+        /* do nothing */
+      }
 
+      void insertElementsImpl (std::vector<std::uint8_t> const&,
+                              std::vector<std::int64_t> const&,
+                              std::vector<std::int64_t> const&)
+      {
+        /* do nothing */
+      }
+
+      void insertPiecesImpl (std::vector<std::string> const&)
+      {
+        /* do nothing */;
+      }
+
+    protected:
+      GridFactory<Grid>* factory_;
+    };
+
+  } // end namespace Vtk
 } // end namespace Dune

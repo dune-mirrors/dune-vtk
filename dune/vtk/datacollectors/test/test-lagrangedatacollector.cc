@@ -18,7 +18,7 @@
 #include <dune/vtk/datacollectors/lagrangedatacollector.hh>
 
 /**
- * This test compares LagrangeDataCollector<1> against the ContinuousDataCollector, thus 
+ * This test compares LagrangeDataCollector<1> against the ContinuousDataCollector, thus
  * just compares the  linear order implementations
  **/
 
@@ -34,7 +34,7 @@ void testDataCollector (std::string prefix, Dune::TestSuite& testSuite, DataColl
   // check that number of points and cells are equal
   testSuite.check(dataCollector1.numPoints() == dataCollector2.numPoints(), prefix + "_numPoints");
   testSuite.check(dataCollector1.numCells() == dataCollector2.numCells(), prefix + "_numCells");
-  
+
   auto points1 = dataCollector1.template points<double>();
   auto points2 = dataCollector2.template points<double>();
 
@@ -71,14 +71,14 @@ void testGridView (std::string prefix, Dune::TestSuite& testSuite, GridView cons
 {
   // 1. test linear order lagrange data-collector
   {
-    Dune::ContinuousDataCollector<GridView> linearDataCollector(gridView);
-    
+    Dune::Vtk::ContinuousDataCollector<GridView> linearDataCollector(gridView);
+
     // data collector with template order
-    Dune::LagrangeDataCollector<GridView, 1> lagrangeDataCollector1a(gridView);
+    Dune::Vtk::LagrangeDataCollector<GridView, 1> lagrangeDataCollector1a(gridView);
     testDataCollector(prefix + "_linear_template", testSuite, lagrangeDataCollector1a, linearDataCollector);
 
     // data collector with runtime order
-    Dune::LagrangeDataCollector<GridView> lagrangeDataCollector1b(gridView, 1);
+    Dune::Vtk::LagrangeDataCollector<GridView> lagrangeDataCollector1b(gridView, 1);
     testDataCollector(prefix + "_linear_runtime", testSuite, lagrangeDataCollector1b, linearDataCollector);
   }
 }

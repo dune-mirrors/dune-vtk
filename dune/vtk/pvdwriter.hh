@@ -6,7 +6,7 @@
 #include <vector>
 #include <tuple>
 
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
 
@@ -15,7 +15,7 @@ namespace Dune
   /// File-Writer for ParaView .pvd files
   template <class VtkWriter>
   class PvdWriter
-      : public FileWriter
+      : public Vtk::FileWriter
   {
     using Self = PvdWriter;
 
@@ -53,7 +53,7 @@ namespace Dune
      **/
     virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
-    /// Attach point data to the writer, \see VtkFunction for possible arguments
+    /// Attach point data to the writer, \see Vtk::Function for possible arguments
     template <class Function, class... Args>
     PvdWriter& addPointData (Function const& fct, Args&&... args)
     {
@@ -61,7 +61,7 @@ namespace Dune
       return *this;
     }
 
-    /// Attach cell data to the writer, \see VtkFunction for possible arguments
+    /// Attach cell data to the writer, \see Vtk::Function for possible arguments
     template <class Function, class... Args>
     PvdWriter& addCellData (Function const& fct, Args&&... args)
     {

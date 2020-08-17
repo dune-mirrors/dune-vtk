@@ -8,7 +8,7 @@
 
 #include <dune/vtk/filewriter.hh>
 #include <dune/vtk/forward.hh>
-#include <dune/vtk/vtktypes.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/uid.hh>
 
@@ -22,7 +22,7 @@ namespace Dune
    **/
   template <class VtkWriter>
   class VtkTimeseriesWriter
-      : public FileWriter
+      : public Vtk::FileWriter
   {
   protected:
     using Self = VtkTimeseriesWriter;
@@ -47,7 +47,7 @@ namespace Dune
       std::srand(std::time(nullptr));
 
       // put temporary file to /tmp directory
-      tmpDir_ = filesystem::path("/tmp/vtktimeserieswriter_" + uid(10) + "/");
+      tmpDir_ = Vtk::Path("/tmp/vtktimeserieswriter_" + Vtk::uid(10) + "/");
     }
 
     /// Remove all written intermediate files and remove temporary directory
@@ -75,7 +75,7 @@ namespace Dune
      *
      * \param fn   Filename of the Timeseries file. May contain a directory and any file extension.
      * \param dir  The optional parameter specifies the directory of the partition files.
-     * 
+     *
      * \returns File name of the actual written file
      **/
     virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
@@ -88,7 +88,7 @@ namespace Dune
       return *this;
     }
 
-    /// Attach cell data to the writer, \see VtkFunction for possible arguments
+    /// Attach cell data to the writer, \see Vtk::Function for possible arguments
     template <class Function, class... Args>
     VtkTimeseriesWriter& addCellData (Function const& fct, Args&&... args)
     {
@@ -98,7 +98,7 @@ namespace Dune
 
   protected:
     VtkWriter vtkWriter_;
-    filesystem::path tmpDir_;
+    Vtk::Path tmpDir_;
 
     mutable bool initialized_ = false;
 
