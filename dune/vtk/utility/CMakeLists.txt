@@ -4,6 +4,7 @@ dune_add_library("filesystem" OBJECT
 #install headers
 install(FILES
   enum.hh
+  errors.hh
   filesystem.hh
   lagrangepoints.hh
   lagrangepoints.impl.hh
