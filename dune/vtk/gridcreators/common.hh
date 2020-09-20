@@ -6,7 +6,6 @@ namespace Dune
 {
   namespace Vtk
   {
-
     template <class Factory, class... Args>
     using HasInsertVertex = decltype( std::declval<Factory>().insertVertex(std::declval<Args>()...) );
 

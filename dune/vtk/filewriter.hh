@@ -3,8 +3,6 @@
 #include <optional>
 #include <string>
 
-#include <dune/vtk/forward.hh>
-
 namespace Dune
 {
   namespace Vtk

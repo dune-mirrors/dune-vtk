@@ -6,8 +6,7 @@
 
 #include <dune/geometry/referenceelements.hh>
 #include <dune/grid/common/partitionset.hh>
-
-#include <dune/vtk/forward.hh>
+#include <dune/grid/common/partitionset.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
@@ -31,7 +30,7 @@ namespace Dune
       using Super::partition; // NOTE: lagrange data-collector currently implemented for the All partition only
 
     public:
-      LagrangeDataCollector (GridView const& gridView, int order = (ORDER < 0 ? 2 : ORDER))
+      LagrangeDataCollector (GridView const& gridView, int order = ORDER)
         : Super(gridView)
         , order_(order)
       {

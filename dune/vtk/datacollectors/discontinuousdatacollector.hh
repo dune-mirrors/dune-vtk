@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include <dune/vtk/forward.hh>
+#include <dune/grid/common/partitionset.hh>
 #include <dune/vtk/types.hh>
 
 #include "unstructureddatacollector.hh"
@@ -12,7 +12,7 @@ namespace Dune
   namespace Vtk
   {
     /// Implementation of \ref DataCollector for linear cells, with discontinuous data.
-    template <class GridView, class Partition>
+    template <class GridView, class Partition = Partitions::InteriorBorder>
     class DiscontinuousDataCollector
         : public UnstructuredDataCollectorInterface<GridView, DiscontinuousDataCollector<GridView,Partition>, Partition>
     {

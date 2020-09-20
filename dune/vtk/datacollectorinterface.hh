@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vector>
 
+#include <dune/grid/common/partitionset.hh>
+
 namespace Dune
 {
   namespace Vtk
@@ -13,7 +15,7 @@ namespace Dune
     * \tparam Derived       Implementation of a concrete DataCollector.
     * \tparam Partition     Dune::PartitionType [Partitions::InteriorBorder]
     **/
-    template <class GridViewType, class Derived, class Partition>
+    template <class GridViewType, class Derived, class Partition = Partitions::InteriorBorder>
     class DataCollectorInterface
     {
     public:

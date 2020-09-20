@@ -13,7 +13,6 @@
 #include <dune/localfunctions/lagrange.hh>
 #include <dune/grid/common/gridfactory.hh>
 
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>

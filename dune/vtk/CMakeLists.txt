@@ -8,7 +8,6 @@ install(FILES
   defaultvtkfunction.hh
   filereader.hh
   filewriter.hh
-  forward.hh
   gridcreatorinterface.hh
   legacyvtkfunction.hh
   pvdwriter.hh

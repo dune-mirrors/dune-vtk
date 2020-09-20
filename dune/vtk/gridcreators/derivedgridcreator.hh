@@ -5,7 +5,6 @@
 #include <vector>
 
 #include <dune/grid/common/gridfactory.hh>
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
 #include <dune/vtk/gridcreators/common.hh>
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>

@@ -7,7 +7,6 @@
 #include <vector>
 
 #include <dune/vtk/filewriter.hh>
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/uid.hh>

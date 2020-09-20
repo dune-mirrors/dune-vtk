@@ -5,7 +5,6 @@
 #include <map>
 
 #include <dune/vtk/filewriter.hh>
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/function.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/continuousdatacollector.hh>
@@ -19,7 +18,7 @@ namespace Dune
    * Requirement:
    * - DataCollector must be a model of \ref DataCollector
    **/
-  template <class GridView, class DataCollector>
+  template <class GridView, class DataCollector = Vtk::ContinuousDataCollector<GridView>>
   class VtkUnstructuredGridWriter
       : public VtkWriterInterface<GridView, DataCollector>
   {

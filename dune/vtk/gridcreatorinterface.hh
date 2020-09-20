@@ -8,8 +8,6 @@
 #include <dune/common/parallel/mpihelper.hh>
 #include <dune/grid/common/gridfactory.hh>
 
-#include <dune/vtk/forward.hh>
-
 namespace Dune
 {
   namespace Vtk

@@ -9,7 +9,6 @@
 
 #include <dune/common/parallel/mpihelper.hh>
 #include <dune/vtk/filewriter.hh>
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/function.hh>
 #include <dune/vtk/types.hh>
 

@@ -4,8 +4,6 @@
 #include <vector>
 
 #include <dune/common/fvector.hh>
-
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/datacollectorinterface.hh>
 
 #include "continuousdatacollector.hh"
@@ -234,6 +232,17 @@ namespace Dune
       mutable MPI_Request sendRequest_ = MPI_REQUEST_NULL;
     #endif
     };
+
+    namespace Impl
+    {
+      // Should be specialized for concrete structured grid
+      template <class GridView, class Grid>
+      struct StructuredDataCollectorImpl;
+    }
+
+    template <class GridView>
+    using StructuredDataCollector
+      = typename Impl::StructuredDataCollectorImpl<GridView, typename GridView::Grid>::type;
 
   } // end namespace Vtk
 } // end namespace Dune
