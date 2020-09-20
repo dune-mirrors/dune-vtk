@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-#include <dune/vtk/forward.hh>
+#include <dune/grid/common/partitionset.hh>
 #include <dune/vtk/datacollectorinterface.hh>
 
 namespace Dune
@@ -17,7 +17,7 @@ namespace Dune
       std::vector<std::int64_t> connectivity;
     };
 
-    template <class GridView, class Derived, class Partition>
+    template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
     class UnstructuredDataCollectorInterface
         : public DataCollectorInterface<GridView, Derived, Partition>
     {

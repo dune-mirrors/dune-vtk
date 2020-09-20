@@ -4,9 +4,8 @@
 #include <vector>
 
 #include <dune/geometry/referenceelements.hh>
+#include <dune/grid/common/partitionset.hh>
 #include <dune/grid/utility/globalindexset.hh>
-
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/types.hh>
 
 #include "unstructureddatacollector.hh"
@@ -16,7 +15,7 @@ namespace Dune
   namespace Vtk
   {
     /// Implementation of \ref DataCollector for linear cells, with continuous data.
-    template <class GridView, class Partition>
+    template <class GridView, class Partition = Partitions::InteriorBorder>
     class ContinuousDataCollector
         : public UnstructuredDataCollectorInterface<GridView, ContinuousDataCollector<GridView,Partition>, Partition>
     {

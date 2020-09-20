@@ -9,7 +9,6 @@
 #include <dune/common/typeutilities.hh>
 
 #include <dune/vtk/filereader.hh>
-#include <dune/vtk/forward.hh>
 #include <dune/vtk/types.hh>
 
 // default GridCreator
@@ -22,9 +21,13 @@ namespace Dune
    * Reads .vtu files and constructs a grid from the cells stored in the file
    * Additionally, stored data can be read.
    *
+   * \tparam Grid         Type of the grid to construct.
+   * \tparam GridCreator  Policy type to control what to pass to a grid factory with
+   *                      data given from the file. [ContinuousGridCreator]
+   *
    * Assumption on the file structure: Each XML tag must be on a separate line.
    **/
-  template <class Grid, class GridCreator>
+  template <class Grid, class GridCreator = Vtk::ContinuousGridCreator<Grid>>
   class VtkReader
       : public Vtk::FileReader<Grid, VtkReader<Grid, GridCreator>>
   {

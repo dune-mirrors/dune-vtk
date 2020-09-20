@@ -6,20 +6,15 @@
 #include <dune/common/filledarray.hh>
 #include <dune/common/fvector.hh>
 
+#include "structureddatacollector.hh"
+
 #if HAVE_DUNE_SPGRID
 #include <dune/grid/spgrid.hh>
-#endif
-
-#include <dune/vtk/forward.hh>
-
-#include "structureddatacollector.hh"
 
 namespace Dune
 {
   namespace Vtk
   {
-    #if HAVE_DUNE_SPGRID
-
     // Specialization for SPGrid
     template <class GridView>
     class SPDataCollector
@@ -99,7 +94,7 @@ namespace Dune
       };
     }
 
-    #endif // HAVE_DUNE_SPGRID
-
   } // end namespace Vtk
-} // end namespace Dune
+} // end namespace
+
+#endif // HAVE_DUNE_SPGRID
