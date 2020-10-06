@@ -11,6 +11,7 @@
 
 #include <dune/vtk/types.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
+#include <dune/vtk/gridfunctions/continuousgridfunction.hh>
 
 namespace Dune
 {
@@ -26,10 +27,7 @@ namespace Dune
       using Super = GridCreatorInterface<Grid, ContinuousGridCreator>;
       using GlobalCoordinate = typename Super::GlobalCoordinate;
 
-      ContinuousGridCreator (GridFactory<Grid>& factory)
-        : Super(factory)
-      {}
-
+      using Super::Super;
       using Super::factory;
 
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
@@ -67,6 +65,17 @@ namespace Dune
           }
         }
       }
+    };
+
+    // deduction guides
+    template <class Grid>
+    ContinuousGridCreator(GridFactory<Grid>&)
+      -> ContinuousGridCreator<Grid>;
+
+    template <class GridType, class FieldType, class Context>
+    struct AssociatedGridFunction<ContinuousGridCreator<GridType>, FieldType, Context>
+    {
+      using type = ContinuousGridFunction<GridType, FieldType, Context>;
     };
 
   } // end namespace Vtk

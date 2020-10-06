@@ -15,6 +15,7 @@
 
 #include <dune/vtk/types.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
+#include <dune/vtk/gridfunctions/lagrangegridfunction.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
 namespace Dune
@@ -58,11 +59,11 @@ namespace Dune
       class LocalFunction;
 
     public:
-      using Super::factory;
+      using LocalGeometry = MultiLinearGeometry<typename Element::Geometry::ctype,Element::dimension,Element::dimension>;
 
-      LagrangeGridCreator (GridFactory<GridType>& factory)
-        : Super(factory)
-      {}
+    public:
+      using Super::Super;
+      using Super::factory;
 
       /// Implementation of the interface function `insertVertices()`
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
@@ -163,22 +164,41 @@ namespace Dune
       * The returned LocalParametrization is a mapping `GlobalCoordinate(LocalCoordinate)`
       * where `LocalCoordinate is w.r.t. the local coordinate system in the passed element
       * and `GlobalCoordinate` a world coordinate in the parametrized grid.
-      *
-      * Note, when an element is passed, it might have a different local coordinate system
-      * than the coordinate system used to defined the element parametrization. Thus
-      * coordinate transform is internally chained to the evaluation of the local
-      * parametrization. This local geometry transform is obtained by figuring out the
-      * permutation of corners in the element corresponding to the inserted corner
-      * vertices.
       **/
       LocalParametrization localParametrization (Element const& element) const
       {
-        assert(!nodes_.empty() && !parametrization_.empty());
+        VTK_ASSERT(!nodes_.empty() && !parametrization_.empty());
 
         unsigned int insertionIndex = factory().insertionIndex(element);
         auto const& localParam = parametrization_.at(insertionIndex);
-        assert(element.type() == localParam.type);
+        VTK_ASSERT(element.type() == localParam.type);
 
+        return {nodes_, localParam, order(localParam), localGeometry(element, localParam)};
+      }
+
+      /// \brief Construct a transformation of local element coordinates
+      /**
+      * An element might have a different local coordinate system than the coordinate
+      * system used to defined the element parametrization. Thus coordinate transform
+      * of the local parametrization is needed for element-local evaluations. This
+      * local geometry transform is obtained by figuring out the permutation of corners
+      * in the element corresponding to the inserted corner vertices.
+      **/
+      LocalGeometry localGeometry (Element const& element) const
+      {
+        VTK_ASSERT(!nodes_.empty() && !parametrization_.empty());
+
+        unsigned int insertionIndex = factory().insertionIndex(element);
+        auto const& localParam = parametrization_.at(insertionIndex);
+        VTK_ASSERT(element.type() == localParam.type);
+
+        return localGeometry(element, localParam);
+      }
+
+    private:
+      // implementation details of localGeometry()
+      LocalGeometry localGeometry (Element const& element, ElementParametrization const& localParam) const
+      {
         // collect indices of vertices
         std::vector<unsigned int> indices(element.subEntities(GridType::dimension));
         for (unsigned int i = 0; i < element.subEntities(GridType::dimension); ++i)
@@ -188,31 +208,41 @@ namespace Dune
         std::vector<unsigned int> permutation(indices.size());
         for (std::size_t i = 0; i < indices.size(); ++i) {
           auto it = std::find(localParam.corners.begin(), localParam.corners.end(), indices[i]);
-          assert(it != localParam.corners.end());
+          VTK_ASSERT(it != localParam.corners.end());
           permutation[i] = std::distance(localParam.corners.begin(), it);
         }
 
-        return LocalParametrization{nodes_, localParam, order(localParam), permutation};
+        auto refElem = referenceElement<typename Element::Geometry::ctype,Element::dimension>(localParam.type);
+        std::vector<LocalCoordinate> corners(permutation.size());
+        for (std::size_t i = 0; i < permutation.size(); ++i)
+          corners[i] = refElem.position(permutation[i], Element::dimension);
+
+        return {localParam.type, corners};
       }
 
+    public:
+
       /// Determine lagrange order from number of points
-      template <class LocalParam>
-      int order (LocalParam const& localParam) const
+      int order (GeometryType type, std::size_t nNodes) const
       {
-        GeometryType type = localParam.type;
-        int nNodes = localParam.nodes.size();
-        for (int o = 1; o <= nNodes; ++o)
+        for (int o = 1; o <= int(nNodes); ++o)
           if (numLagrangePoints(type.id(), type.dim(), o) == std::size_t(nNodes))
             return o;
 
         return 1;
       }
 
+      int order (ElementParametrization const& localParam) const
+      {
+        return order(localParam.type, localParam.nodes.size());
+      }
+
       /// Determine lagrange order from number of points from the first element parametrization
       int order () const
       {
         assert(!parametrization_.empty());
-        return order(parametrization_.front());
+        auto const& localParam = parametrization_.front();
+        return order(localParam);
       }
 
     public:
@@ -274,6 +304,16 @@ namespace Dune
       Parametrization parametrization_;
     };
 
+    // deduction guides
+    template <class Grid>
+    LagrangeGridCreator(GridFactory<Grid>&)
+      -> LagrangeGridCreator<Grid>;
+
+    template <class GridType, class FieldType, class Context>
+    struct AssociatedGridFunction<LagrangeGridCreator<GridType>, FieldType, Context>
+    {
+      using type = LagrangeGridFunction<GridType, FieldType, Context>;
+    };
 
     template <class Grid>
     class LagrangeGridCreator<Grid>::LocalParametrization
@@ -300,16 +340,11 @@ namespace Dune
       }
 
       /// Construct a local element parametrization for elements with permuted corners
-      template <class Nodes, class LocalParam, class Permutation>
-      LocalParametrization (Nodes const& nodes, LocalParam const& param, int order, Permutation const& permutation)
+      template <class Nodes, class LocalParam, class LG>
+      LocalParametrization (Nodes const& nodes, LocalParam const& param, int order, LG&& localGeometry)
         : LocalParametrization(nodes, param, order)
       {
-        auto refElem = referenceElement<ctype,Grid::dimension>(param.type);
-        std::vector<LocalCoordinate> corners(permutation.size());
-        for (std::size_t i = 0; i < permutation.size(); ++i)
-          corners[i] = refElem.position(permutation[i], Grid::dimension);
-
-        localGeometry_.emplace(param.type, corners);
+        localGeometry_.emplace(std::forward<LG>(localGeometry));
       }
 
       /// Evaluate the local parametrization in local coordinates

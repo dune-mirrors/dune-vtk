@@ -29,9 +29,21 @@ namespace Dune
       using Derived = DerivedType;
 
     public:
-      /// Constructor. Stores a reference to the passed GridFactory
+      /// Constructor. Stores a reference to the passed GridFactory.
       GridCreatorInterface (GridFactory<Grid>& factory)
-        : factory_(&factory)
+        : factory_(stackobject_to_shared_ptr(factory))
+      {}
+
+      /// Constructor. Store the shared_ptr to the GridFactory.
+      GridCreatorInterface (std::shared_ptr<GridFactory<Grid>> factory)
+        : factory_(std::move(factory))
+      {}
+
+      /// Constructor. Construct a new GridFactory from the passed arguments.
+      template <class... Args,
+        std::enable_if_t<std::is_constructible<GridFactory<Grid>, Args...>::value,int> = 0>
+      GridCreatorInterface (Args&&... args)
+        : factory_(std::make_shared<GridFactory<Grid>>(std::forward<Args>(args)...))
       {}
 
       /// Insert all points as vertices into the factory
@@ -112,7 +124,7 @@ namespace Dune
       }
 
     protected:
-      GridFactory<Grid>* factory_;
+      std::shared_ptr<GridFactory<Grid>> factory_;
     };
 
   } // end namespace Vtk

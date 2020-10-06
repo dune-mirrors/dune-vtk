@@ -10,9 +10,11 @@
 
 #include <dune/vtk/filereader.hh>
 #include <dune/vtk/types.hh>
+#include <dune/vtk/utility/errors.hh>
 
 // default GridCreator
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
+#include <dune/vtk/gridfunctions/common.hh>
 
 namespace Dune
 {
@@ -21,13 +23,14 @@ namespace Dune
    * Reads .vtu files and constructs a grid from the cells stored in the file
    * Additionally, stored data can be read.
    *
-   * \tparam Grid         Type of the grid to construct.
+   * NOTE: Assumption on the file structure: Each XML tag must be on a separate line.
+   *
+   * \tparam Grid         The type of the grid to construct.
    * \tparam GridCreator  Policy type to control what to pass to a grid factory with
    *                      data given from the file. [ContinuousGridCreator]
-   *
-   * Assumption on the file structure: Each XML tag must be on a separate line.
+   * \tparam FieldType    Type of the components of the data to extract from the file [default: double]
    **/
-  template <class Grid, class GridCreator = Vtk::ContinuousGridCreator<Grid>>
+  template <class Grid, class GridCreator = Vtk::ContinuousGridCreator<Grid>, class FieldType = double>
   class VtkReader
       : public Vtk::FileReader<Grid, VtkReader<Grid, GridCreator>>
   {
@@ -37,14 +40,24 @@ namespace Dune
       POINTS, POINTS_DATA_ARRAY, CELLS, CELLS_DATA_ARRAY, APPENDED_DATA, XML_NAME, XML_NAME_ASSIGN, XML_VALUE
     };
 
+    // Type storing information about read data
     struct DataArrayAttributes
     {
       Vtk::DataTypes type;
-      std::size_t components = 1;
+      unsigned int components = 1;
       std::uint64_t offset = 0;
+      Sections section = NO_SECTION;
     };
 
+    // Type of global world coordinates
     using GlobalCoordinate = typename GridCreator::GlobalCoordinate;
+
+    // Template representing a grid-function that is created in getPointData() and getCellData()
+    // with Context either Vtk::PointContext or Vek::CellContext, respectively.
+    // To each GridCreate a GridFunction is associated, see, e.g. Vtk::ContinuousGridFunction
+    // or Vtk::LagrangeGridFunction.
+    template <class Context>
+    using GridFunction = typename Vtk::AssociatedGridFunction<GridCreator, FieldType, Context>::type;
 
   public:
     /// Constructor. Creates a new GridCreator with the passed factory
@@ -66,28 +79,50 @@ namespace Dune
 
     /// Read the grid from file with `filename` into the GridCreator
     /**
-     * \param filename  The name of the input file
-     * \param fillCreator  If `false`, only fill internal data structures, if `true`, pass the internal data to the GridCreator. [true]
+     * This function fills internal data containers representing the information from the
+     * passed file.
+     *
+     * \param filename     The name of the input file
+     * \param fillCreator  If `false`, only fill internal data structures, if `true`, pass
+     *                     the internal data to the GridCreator. [true]
      **/
     void read (std::string const& filename, bool fillCreator = true);
 
-    /// Implementation of \ref FileReader interface
-    static void fillFactoryImpl (GridFactory<Grid>& factory, std::string const& filename)
-    {
-      VtkReader reader{factory};
-      reader.read(filename);
-    }
-
-    /// Obtains the creator of the grid
+    /// Obtains the creator of the reader
     GridCreator& gridCreator ()
     {
       return *creator_;
     }
 
     /// Construct the actual grid using the GridCreator
+    /// NOTE: requires an aforgoing call to \ref read()
     std::unique_ptr<Grid> createGrid () const
     {
       return creator_->createGrid();
+    }
+
+    /// Construct a grid-function representing the point-data with the given name
+    /// NOTE: requires an aforgoing call to \ref read()
+    GridFunction<Vtk::PointContext> getPointData (std::string const& name) const
+    {
+      auto const& data = dataArray_.at(name);
+      VTK_ASSERT_MSG(data.section == POINT_DATA,
+        "The data to extract is not point-data. Use `getCellData()` instead!");
+
+      return {*creator_, pointData_.at(name), data.components,
+              vec_types, vec_offsets, vec_connectivity};
+    }
+
+    /// Construct a grid-function representing the cell-data with the given name
+    /// NOTE: requires an aforgoing call to \ref read()
+    GridFunction<Vtk::CellContext> getCellData (std::string const& name) const
+    {
+      auto const& data = dataArray_.at(name);
+      VTK_ASSERT_MSG(data.section == CELL_DATA,
+        "The data to extract is not cell-data. Use `getPointData()` instead!");
+
+      return {*creator_, cellData_.at(name), data.components,
+              vec_types, vec_offsets, vec_connectivity};
     }
 
     /// Advanced read methods
@@ -108,7 +143,7 @@ namespace Dune
     void readParallelFileFromStream (std::ifstream& input, int rank, int size, bool create = true);
 
     /// Insert all internal data to the GridCreator
-    // NOTE: requires the internal data structures to be filled by an aforgoing call to read()
+    /// NOTE: requires an aforgoing call to \ref read()
     void fillGridCreator (bool insertPieces = true);
 
     /// @}
@@ -119,21 +154,28 @@ namespace Dune
       return pieces_;
     }
 
+#ifndef DOXYGEN
+    // Implementation of the FileReader interface
+    static void fillFactoryImpl (GridFactory<Grid>& factory, std::string const& filename)
+    {
+      VtkReader reader{factory};
+      reader.read(filename);
+    }
+#endif
+
   private:
     // Read values stored on the cells with name `name`
-    template <class T>
-    Sections readCellData (std::ifstream& /*input*/, std::vector<T>& /*values*/, std::string /*name*/)
-    {
-      /* does not read anything */
-      return CD_DATA_ARRAY;
-    }
+    Sections readCellData (std::ifstream& /*input*/, std::string /*name*/);
 
     template <class T>
-    Sections readPointData (std::ifstream& /*input*/, std::vector<T>& /*values*/, std::string /*name*/)
-    {
-      /* does not read anything */
-      return PD_DATA_ARRAY;
-    }
+    void readCellDataAppended (std::ifstream& /*input*/, std::string /*name*/);
+
+    // Read values stored on the points with name `name`
+    Sections readPointData (std::ifstream& /*input*/, std::string /*name*/);
+
+    template <class T>
+    void readPointDataAppended (std::ifstream& /*input*/, std::string /*name*/);
+
 
     // Read vertex coordinates from `input` stream and store in into `factory`
     Sections readPoints (std::ifstream& input, std::string name);
@@ -141,10 +183,12 @@ namespace Dune
     template <class T>
     void readPointsAppended (std::ifstream& input);
 
+
     // Read cell type, cell offsets and connectivity from `input` stream
     Sections readCells (std::ifstream& input, std::string name);
 
     void readCellsAppended (std::ifstream& input);
+
 
     // Read data from appended section in vtk file, starting from `offset`
     template <class T>
@@ -195,6 +239,10 @@ namespace Dune
     // offset information for appended data
     // map Name -> {DataType,NumberOfComponents,Offset}
     std::map<std::string, DataArrayAttributes> dataArray_;
+
+    // storage for internal point and cell data
+    std::map<std::string, std::vector<FieldType>> pointData_;
+    std::map<std::string, std::vector<FieldType>> cellData_;
 
     // vector of filenames of parallel pieces
     std::vector<std::string> pieces_;

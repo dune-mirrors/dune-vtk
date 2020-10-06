@@ -67,13 +67,22 @@ namespace Dune
         return comp < N ? vec[comp] : 0.0;
       }
 
-      // Return the scalar values
-      template <class T>
-      double evaluateImpl (int comp, T const& value) const
-      {
-        assert(comp == 0);
-        return value;
-      }
+    // Evaluate a component of a vector valued data
+    template <class T,
+      std::enable_if_t<IsIndexable<T,int>::value, int> = 0>
+    double evaluateImpl (int comp, T const& value) const
+    {
+      return value[comp];
+    }
+
+    // Return the scalar values
+    template <class T,
+      std::enable_if_t<not IsIndexable<T,int>::value, int> = 0>
+    double evaluateImpl (int comp, T const& value) const
+    {
+      assert(comp == 0);
+      return value;
+    }
 
     private:
       LocalFunction localFct_;

@@ -16,8 +16,8 @@
 
 namespace Dune {
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::read (std::string const& filename, bool fillCreator)
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::read (std::string const& filename, bool fillCreator)
 {
   // check whether file exists!
   if (!Vtk::exists(filename))
@@ -38,14 +38,14 @@ void VtkReader<Grid,Creator>::read (std::string const& filename, bool fillCreato
 }
 
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bool fillCreator)
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& input, bool fillCreator)
 {
   clear();
   std::string compressor = "";
   std::string data_name = "", data_format = "";
   Vtk::DataTypes data_type = Vtk::UNKNOWN;
-  std::size_t data_components = 0;
+  unsigned int data_components = 0;
   std::uint64_t data_offset = 0;
 
   Sections section = NO_SECTION;
@@ -135,7 +135,7 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
       }
 
       // Store attributes of DataArray
-      dataArray_[data_name] = {data_type, data_components, data_offset};
+      dataArray_[data_name] = {data_type, data_components, data_offset, section};
 
       // Skip section in appended mode
       if (data_format == "appended") {
@@ -185,6 +185,23 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
         readPointsAppended<double>(input);
 
       readCellsAppended(input);
+
+      // read point an cell data
+      for (auto const& [name,data] : dataArray_) {
+        if (data.section == POINT_DATA) {
+          if (data.type == Vtk::FLOAT32)
+            readPointDataAppended<float>(input, name);
+          else
+            readPointDataAppended<double>(input, name);
+        }
+        else if (data.section == CELL_DATA) {
+          if (data.type == Vtk::FLOAT32)
+            readCellDataAppended<float>(input, name);
+          else
+            readCellDataAppended<double>(input, name);
+        }
+      }
+
       section = NO_SECTION; // finish reading after appended section
     }
     else if (isSection(line, "/AppendedData", section, APPENDED_DATA))
@@ -192,25 +209,13 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
 
     switch (section) {
       case PD_DATA_ARRAY:
-        if (data_type == Vtk::FLOAT32) {
-          std::vector<float> values;
-          section = readPointData(input, values, data_name);
-        } else if (data_type == Vtk::FLOAT64) {
-          std::vector<double> values;
-          section = readPointData(input, values, data_name);
-        }
+        section = readPointData(input, data_name);
         break;
       case POINTS_DATA_ARRAY:
         section = readPoints(input, data_name);
         break;
       case CD_DATA_ARRAY:
-        if (data_type == Vtk::FLOAT32) {
-          std::vector<float> values;
-          section = readCellData(input, values, data_name);
-        } else if (data_type == Vtk::FLOAT64) {
-          std::vector<double> values;
-          section = readCellData(input, values, data_name);
-        }
+        section = readCellData(input, data_name);
         break;
       case CELLS_DATA_ARRAY:
         section = readCells(input, data_name);
@@ -232,8 +237,8 @@ void VtkReader<Grid,Creator>::readSerialFileFromStream (std::ifstream& input, bo
 }
 
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readParallelFileFromStream (std::ifstream& input, int commRank, int commSize, bool fillCreator)
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::readParallelFileFromStream (std::ifstream& input, int commRank, int commSize, bool fillCreator)
 {
   clear();
 
@@ -275,8 +280,7 @@ void VtkReader<Grid,Creator>::readParallelFileFromStream (std::ifstream& input, 
       break;
   }
 
-  if (section != NO_SECTION)
-    DUNE_THROW(Dune::VtkError, "VTK-File is incomplete. It must end with </VTKFile>!");
+  VTK_ASSERT_MSG(section == NO_SECTION, "VTK-File is incomplete. It must end with </VTKFile>!");
 
   if (fillCreator)
     fillGridCreator();
@@ -330,9 +334,80 @@ Sections skipRestOfDataArray (IStream& input, Sections section, Sections parent_
 // @}
 
 
-template <class Grid, class Creator>
-typename VtkReader<Grid,Creator>::Sections
-VtkReader<Grid,Creator>::readPoints (std::ifstream& input, std::string name)
+// Read values stored on the cells with name `name`
+template <class Grid, class Creator, class Field>
+typename VtkReader<Grid,Creator,Field>::Sections
+VtkReader<Grid,Creator,Field>::readCellData (std::ifstream& input, std::string name)
+{
+  VTK_ASSERT(numberOfCells_ > 0);
+  unsigned int components = dataArray_[name].components;
+
+  Sections sec;
+  std::vector<Field>& values = cellData_[name];
+  sec = readDataArray(input, values, components*numberOfCells_, CD_DATA_ARRAY, CELL_DATA);
+  if (sec != CELL_DATA)
+    sec = skipRestOfDataArray(input, CD_DATA_ARRAY, CELL_DATA);
+  VTK_ASSERT(sec == CELL_DATA);
+  VTK_ASSERT(values.size() == components*numberOfCells_);
+
+  return sec;
+}
+
+
+template <class Grid, class Creator, class Field>
+  template <class T>
+void VtkReader<Grid,Creator,Field>::readCellDataAppended (std::ifstream& input, std::string name)
+{
+  VTK_ASSERT(numberOfCells_ > 0);
+  unsigned int components = dataArray_[name].components;
+
+  std::vector<T> values;
+  readAppended(input, values, dataArray_[name].offset);
+  VTK_ASSERT(values.size() == components*numberOfCells_);
+
+  cellData_[name].resize(values.size());
+  std::copy(values.begin(), values.end(), cellData_[name].begin());
+}
+
+
+template <class Grid, class Creator, class Field>
+typename VtkReader<Grid,Creator,Field>::Sections
+VtkReader<Grid,Creator,Field>::readPointData (std::ifstream& input, std::string name)
+{
+  VTK_ASSERT(numberOfPoints_ > 0);
+  unsigned int components = dataArray_[name].components;
+
+  Sections sec;
+  std::vector<Field>& values = pointData_[name];
+  sec = readDataArray(input, values, components*numberOfPoints_, PD_DATA_ARRAY, POINT_DATA);
+  if (sec != POINT_DATA)
+    sec = skipRestOfDataArray(input, PD_DATA_ARRAY, POINT_DATA);
+  VTK_ASSERT(sec == POINT_DATA);
+  VTK_ASSERT(values.size() == components*numberOfPoints_);
+
+  return sec;
+}
+
+
+template <class Grid, class Creator, class Field>
+  template <class T>
+void VtkReader<Grid,Creator,Field>::readPointDataAppended (std::ifstream& input, std::string name)
+{
+  VTK_ASSERT(numberOfPoints_ > 0);
+  unsigned int components = dataArray_[name].components;
+
+  std::vector<T> values;
+  readAppended(input, values, dataArray_[name].offset);
+  VTK_ASSERT(values.size() == components*numberOfPoints_);
+
+  pointData_[name].resize(values.size());
+  std::copy(values.begin(), values.end(), pointData_[name].begin());
+}
+
+
+template <class Grid, class Creator, class Field>
+typename VtkReader<Grid,Creator,Field>::Sections
+VtkReader<Grid,Creator,Field>::readPoints (std::ifstream& input, std::string name)
 {
   using T = typename GlobalCoordinate::value_type;
   VTK_ASSERT(numberOfPoints_ > 0);
@@ -362,9 +437,9 @@ VtkReader<Grid,Creator>::readPoints (std::ifstream& input, std::string name)
 }
 
 
-template <class Grid, class Creator>
+template <class Grid, class Creator, class Field>
   template <class T>
-void VtkReader<Grid,Creator>::readPointsAppended (std::ifstream& input)
+void VtkReader<Grid,Creator,Field>::readPointsAppended (std::ifstream& input)
 {
   VTK_ASSERT(numberOfPoints_ > 0);
   VTK_ASSERT(dataArray_["points"].components == 3u);
@@ -385,9 +460,9 @@ void VtkReader<Grid,Creator>::readPointsAppended (std::ifstream& input)
 }
 
 
-template <class Grid, class Creator>
-typename VtkReader<Grid,Creator>::Sections
-VtkReader<Grid,Creator>::readCells (std::ifstream& input, std::string name)
+template <class Grid, class Creator, class Field>
+typename VtkReader<Grid,Creator,Field>::Sections
+VtkReader<Grid,Creator,Field>::readCells (std::ifstream& input, std::string name)
 {
   Sections sec = CELLS_DATA_ARRAY;
 
@@ -409,8 +484,8 @@ VtkReader<Grid,Creator>::readCells (std::ifstream& input, std::string name)
 }
 
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::readCellsAppended (std::ifstream& input)
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::readCellsAppended (std::ifstream& input)
 {
   VTK_ASSERT(numberOfCells_ > 0);
   auto types_data = dataArray_["types"];
@@ -487,9 +562,9 @@ void read_compressed (T* buffer, unsigned char* buffer_in,
 // @}
 
 
-template <class Grid, class Creator>
+template <class Grid, class Creator, class Field>
   template <class T>
-void VtkReader<Grid,Creator>::readAppended (std::ifstream& input, std::vector<T>& values, std::uint64_t offset)
+void VtkReader<Grid,Creator,Field>::readAppended (std::ifstream& input, std::vector<T>& values, std::uint64_t offset)
 {
   input.seekg(offset0_ + offset);
 
@@ -538,8 +613,8 @@ void VtkReader<Grid,Creator>::readAppended (std::ifstream& input, std::vector<T>
 }
 
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::fillGridCreator (bool insertPieces)
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::fillGridCreator (bool insertPieces)
 {
   VTK_ASSERT(vec_points.size() == numberOfPoints_);
   VTK_ASSERT(vec_types.size() == numberOfCells_);
@@ -554,8 +629,8 @@ void VtkReader<Grid,Creator>::fillGridCreator (bool insertPieces)
 }
 
 // Assume input already read the line <AppendedData ...>
-template <class Grid, class Creator>
-std::uint64_t VtkReader<Grid,Creator>::findAppendedDataPosition (std::ifstream& input) const
+template <class Grid, class Creator, class Field>
+std::uint64_t VtkReader<Grid,Creator,Field>::findAppendedDataPosition (std::ifstream& input) const
 {
   char c;
   while (input.get(c) && std::isblank(c)) { /*do nothing*/ }
@@ -568,8 +643,8 @@ std::uint64_t VtkReader<Grid,Creator>::findAppendedDataPosition (std::ifstream& 
 }
 
 
-template <class Grid, class Creator>
-std::map<std::string, std::string> VtkReader<Grid,Creator>::parseXml (std::string const& line, bool& closed)
+template <class Grid, class Creator, class Field>
+std::map<std::string, std::string> VtkReader<Grid,Creator,Field>::parseXml (std::string const& line, bool& closed)
 {
   closed = false;
   std::map<std::string, std::string> attr;
@@ -622,8 +697,8 @@ std::map<std::string, std::string> VtkReader<Grid,Creator>::parseXml (std::strin
 }
 
 
-template <class Grid, class Creator>
-void VtkReader<Grid,Creator>::clear ()
+template <class Grid, class Creator, class Field>
+void VtkReader<Grid,Creator,Field>::clear ()
 {
   vec_points.clear();
   vec_point_ids.clear();

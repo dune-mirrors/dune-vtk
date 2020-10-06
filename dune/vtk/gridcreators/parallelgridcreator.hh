@@ -27,9 +27,9 @@ namespace Dune
       // The GridFactory must support insertion of global vertex IDs
       static_assert(Std::is_detected<HasInsertVertex, GridFactory<Grid>, GlobalCoordinate, VertexId>{}, "");
 
-      ParallelGridCreator (GridFactory<Grid>& factory)
-        : Super(factory)
-      {}
+    public:
+
+      using Super::Super;
 
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
                                std::vector<std::uint64_t> const& point_ids)
@@ -47,6 +47,11 @@ namespace Dune
         }
       }
     };
+
+    // deduction guides
+    template <class Grid>
+    ParallelGridCreator(GridFactory<Grid>&)
+      -> ParallelGridCreator<Grid>;
 
   } // end namespace Vtk
 } // end namespace Dune
