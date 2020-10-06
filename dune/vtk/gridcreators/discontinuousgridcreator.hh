@@ -40,11 +40,9 @@ namespace Dune
         }
       };
 
-      DiscontinuousGridCreator (GridFactory<Grid>& factory)
-        : Super(factory)
-      {}
-
+      using Super::Super;
       using Super::factory;
+
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
                               std::vector<std::uint64_t> const& /*point_ids*/)
       {
@@ -96,6 +94,11 @@ namespace Dune
       std::vector<GlobalCoordinate> const* points_ = nullptr;
       std::map<GlobalCoordinate, std::size_t, CoordLess> uniquePoints_;
     };
+
+    // deduction guides
+    template <class Grid>
+    DiscontinuousGridCreator(GridFactory<Grid>&)
+      -> DiscontinuousGridCreator<Grid>;
 
   } // end namespace Vtk
 } // end namespace Dune

@@ -136,7 +136,7 @@ void LagrangePointSetBuilder<K,2>::buildTriangle (std::size_t nPoints, int order
 
   std::array<int,3> bindex;
 
-  double order_d = double(order);
+  K order_d = K(order);
   for (std::size_t p = 0; p < nPoints; ++p) {
     barycentricIndex(p, bindex, order);
     Vec point{bindex[0] / order_d, bindex[1] / order_d};
@@ -198,8 +198,8 @@ void LagrangePointSetBuilder<K,2>::buildQuad(std::size_t nPoints, int order, Poi
     for (int m = 0; m <= orders[0]; ++m) {
       // int idx = pointIndexFromIJ(m,n,orders);
 
-      const double r = double(m) / orders[0];
-      const double s = double(n) / orders[1];
+      const K r = K(m) / orders[0];
+      const K s = K(n) / orders[1];
       Vec p = (1.0 - r) * (nodes[3] * s + nodes[0] * (1.0 - s)) +
               r *         (nodes[2] * s + nodes[1] * (1.0 - s));
 
@@ -317,7 +317,7 @@ void LagrangePointSetBuilder<K,3>::buildTetra (std::size_t nPoints, int order, P
 
   std::array<int,4> bindex;
 
-  double order_d = double(order);
+  K order_d = K(order);
   for (std::size_t p = 0; p < nPoints; ++p) {
     barycentricIndex(p, bindex, order);
     Vec point{bindex[0] / order_d, bindex[1] / order_d, bindex[2] / order_d};
@@ -407,9 +407,9 @@ void LagrangePointSetBuilder<K,3>::buildHex (std::size_t nPoints, int order, Poi
   for (int p = 0; p <= orders[2]; ++p) {
     for (int n = 0; n <= orders[1]; ++n) {
       for (int m = 0; m <= orders[0]; ++m) {
-        const double r = double(m) / orders[0];
-        const double s = double(n) / orders[1];
-        const double t = double(p) / orders[2];
+        const K r = K(m) / orders[0];
+        const K s = K(n) / orders[1];
+        const K t = K(p) / orders[2];
         Vec point = (1.0-r) * ((nodes[3] * (1.0-t) + nodes[7] * t) * s + (nodes[0] * (1.0-t) + nodes[4] * t) * (1.0-s)) +
                     r *       ((nodes[2] * (1.0-t) + nodes[6] * t) * s + (nodes[1] * (1.0-t) + nodes[5] * t) * (1.0-s));
 

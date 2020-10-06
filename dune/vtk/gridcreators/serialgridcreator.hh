@@ -21,9 +21,9 @@ namespace Dune
       using Super = GridCreatorInterface<Grid, Self>;
       using GlobalCoordinate = typename Super::GlobalCoordinate;
 
-      SerialGridCreator (GridFactory<Grid>& factory)
-        : Super(factory)
-      {}
+    public:
+
+      using Super::Super;
 
       void insertVerticesImpl (std::vector<GlobalCoordinate> const& points,
                                std::vector<std::uint64_t> const& /*point_ids*/)
@@ -71,6 +71,11 @@ namespace Dune
       std::vector<std::int64_t> connectivity_;
       std::vector<std::int64_t> shift_;
     };
+
+    // deduction guides
+    template <class Grid>
+    SerialGridCreator(GridFactory<Grid>&)
+      -> SerialGridCreator<Grid>;
 
   } // end namespace Vtk
 } // end namespace Dune

@@ -19,6 +19,10 @@ dune_add_test(SOURCES datacollector.cc
   LINK_LIBRARIES dunevtk
   CMAKE_GUARD dune-functions_FOUND)
 
+dune_add_test(SOURCES datareader.cc
+  LINK_LIBRARIES dunevtk
+  CMAKE_GUARD dune-functions_FOUND)
+
 dune_add_test(SOURCES lagrangepoints.cc
   LINK_LIBRARIES dunevtk)
 
