@@ -21,6 +21,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class GV, class DC>
 std::string VtkWriterInterface<GV,DC>
@@ -313,4 +314,5 @@ std::string VtkWriterInterface<GV,DC>
         + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");
 }
 
+} // end namespace Vtk
 } // end namespace Dune

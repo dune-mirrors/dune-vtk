@@ -29,6 +29,7 @@
 #endif
 
 using namespace Dune;
+using namespace Dune::Vtk;
 
 template <class GridType, class GridCreator>
 void run(std::string const& prefix)
@@ -53,23 +54,23 @@ void run(std::string const& prefix)
     GridView gridView = grid.leafGridView();
     auto data = Functions::makeAnalyticGridViewFunction(f, gridView);
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter1(gridView, Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView> vtkWriter1(gridView, ASCII);
     vtkWriter1.addPointData(data, "f");
     vtkWriter1.addCellData(data, "g");
     vtkWriter1.write(prefix + "_ascii.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter2(gridView, Vtk::BINARY);
+    VtkUnstructuredGridWriter<GridView> vtkWriter2(gridView, BINARY);
     vtkWriter2.addPointData(data, "f");
     vtkWriter2.addCellData(data, "g");
     vtkWriter2.write(prefix + "_binary.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::COMPRESSED, Vtk::FLOAT64);
+    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, COMPRESSED, FLOAT64);
     vtkWriter3.addPointData(data, "f");
     vtkWriter3.addCellData(data, "g");
     vtkWriter3.write(prefix + "_compressed.vtu");
 
-    if constexpr(std::is_same_v<GridCreator, Vtk::LagrangeGridCreator<GridType>>) {
-      VtkUnstructuredGridWriter<GridView, Vtk::LagrangeDataCollector<GridView,3>> vtkWriter4(gridView, Vtk::BINARY, Vtk::FLOAT64);
+    if constexpr(std::is_same_v<GridCreator, LagrangeGridCreator<GridType>>) {
+      VtkUnstructuredGridWriter<GridView, LagrangeDataCollector<GridView,3>> vtkWriter4(gridView, BINARY, FLOAT64);
       vtkWriter4.addPointData(data, "f");
       vtkWriter4.addCellData(data, "g");
       vtkWriter4.write(prefix + "_order3.vtu");
@@ -86,7 +87,7 @@ void run(std::string const& prefix)
     auto gf = reader.getPointData("f");
     auto gg = reader.getCellData("g");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(gf, "f");
     vtkWriter.addCellData(gg, "g");
     vtkWriter.write(prefix + "_ascii_out.vtu");
@@ -102,7 +103,7 @@ void run(std::string const& prefix)
     auto gf = reader.getPointData("f");
     auto gg = reader.getCellData("g");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(gf, "f");
     vtkWriter.addCellData(gg, "g");
     vtkWriter.write(prefix + "_binary_out.vtu");
@@ -118,13 +119,13 @@ void run(std::string const& prefix)
     auto gf = reader.getPointData("f");
     auto gg = reader.getCellData("g");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(gf, "f");
     vtkWriter.addCellData(gg, "g");
     vtkWriter.write(prefix + "_compressed_out.vtu");
   }
 
-  if constexpr(std::is_same_v<GridCreator, Vtk::LagrangeGridCreator<GridType>>) {
+  if constexpr(std::is_same_v<GridCreator, LagrangeGridCreator<GridType>>) {
     std::cout << "read '" << prefix << "_order3.vtu'..." << std::endl;
     VtkReader<GridType, GridCreator> reader;
     reader.read(prefix + "_order3.vtu");
@@ -134,7 +135,7 @@ void run(std::string const& prefix)
     auto gf = reader.getPointData("f");
     auto gg = reader.getCellData("g");
 
-    VtkUnstructuredGridWriter<GridView, Vtk::LagrangeDataCollector<GridView,3>> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView, LagrangeDataCollector<GridView,3>> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(gf, "f");
     vtkWriter.addCellData(gg, "g");
     vtkWriter.write(prefix + "_order3_out.vtu");
@@ -144,8 +145,8 @@ void run(std::string const& prefix)
 template <class GridType>
 void run(std::string const& prefix)
 {
-  run<GridType, Vtk::ContinuousGridCreator<GridType>>(prefix + "_continuous");
-  run<GridType, Vtk::LagrangeGridCreator<GridType>>(prefix + "_lagrange");
+  run<GridType, ContinuousGridCreator<GridType>>(prefix + "_continuous");
+  run<GridType, LagrangeGridCreator<GridType>>(prefix + "_lagrange");
 }
 
 int main(int argc, char** argv)

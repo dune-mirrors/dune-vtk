@@ -20,6 +20,7 @@
 int main (int argc, char** argv)
 {
   using namespace Dune;
+  using namespace Dune::Vtk;
   MPIHelper::instance(argc, argv);
 
   auto grid = StructuredGridFactory<GridType>::createCubeGrid({0.0,0.0}, {1.0,2.0}, {2u,4u});
@@ -28,7 +29,7 @@ int main (int argc, char** argv)
   VtkUnstructuredGridWriter writer1(grid->leafGridView());
 
   // 2. construct writer from datacollector
-  Vtk::ContinuousDataCollector dataCollector1(grid->leafGridView());
+  ContinuousDataCollector dataCollector1(grid->leafGridView());
   VtkUnstructuredGridWriter writer2(dataCollector1);
   VtkUnstructuredGridWriter writer3(stackobject_to_shared_ptr(dataCollector1));
 
@@ -40,6 +41,6 @@ int main (int argc, char** argv)
   VtkReader reader1(factory);
 
   // 5. construct reader from grid-creator
-  Vtk::ContinuousGridCreator creator(factory);
+  ContinuousGridCreator creator(factory);
   VtkReader reader2(creator);
 }

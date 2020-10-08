@@ -37,7 +37,7 @@ int main(int argc, char** argv)
   using P1Function = P1VTKFunction<GridView,std::vector<double>>;
   std::shared_ptr<VTKFunction<GridView> const> p1FctWrapped(new P1Function(gridView, p1function, "p1"));
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
+  using Writer = Vtk::VtkUnstructuredGridWriter<GridView>;
   Writer vtkWriter(gridView, Vtk::ASCII);
   vtkWriter.addPointData(p1FctWrapped);
   vtkWriter.write("legacyvtkwriter_ascii_float32.vtu");

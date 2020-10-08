@@ -12,7 +12,7 @@ Please see the [general instructions for building DUNE modules](https://www.dune
 for detailed instructions on how to build the module.
 
 ## Usage
-The VTK writer works similar to the dune-grid `VTKWriter`. It needs to be bound
+The Vtk writer works similar to the dune-grid `VTKWriter`. It needs to be bound
 to a GridView and then data can be added to the points or cells in the grid.
 Points are not necessarily grid vertices, but any coordinates placed inside the
 grid cells, so the data must be provided as GridViewFunction to allow the local
@@ -37,13 +37,13 @@ public:
 ```
 where `Function` is either a `GridViewFunction`, i.e. supports `bind()`, `unbind()`, and `localFunction(Function)`, or is a legacy `VTKFunction` from Dune-Grid. The optional parameters `name`, `numComponents` and `format` may be given for a `GridViewFunction`.
 
-The parameter `Vtk::FormatTypes` is one of `Vtk::ASCII`, `Vtk::BINARY`, or `Vtk::COMPRESSED` and `Vtk::DataTypes` is one of `Vtk::FLOAT32`, or `Vtk::FLOAT64`. The `[Type]` of a VtkWriter is one of `UnstructuredGrid`, `StructuredGrid`, `RectilinearGrid`, `ImageData`, or `Timeseries`, see below for details. A `DataCollector` may be specified to control how point and cell values are extracted from the `GridView` and the bound data. See `dune/vtk/datacollectors/` of a list of poissible types. The default datacollector extracts a connected grid with continuous data, where points are grid vertices.
+The parameter `Vtk::FormatTypes` is one of `Vtk::ASCII`, `Vtk::BINARY`, or `Vtk::COMPRESSED` and `Vtk::DataTypes` is one of `Vtk::FLOAT32`, or `Vtk::FLOAT64`. The `[Type]` of a VtkWriter is one of `UnstructuredGrid`, `StructuredGrid`, `RectilinearGrid`, `ImageData`, or `Timeseries`, see below for details. A `DataCollector` may be specified to control how point and cell values are extracted from the `GridView` and the bound data. See `dune/vtk/datacollectors/` of a list of possible types. The default datacollector extracts a connected grid with continuous data, where points are grid vertices.
 
 See also the `src/` directory for more examples.
 
 ## Comparison with Dune::VTKWriter
 In Dune-Grid there is a VTK writer available, that is a bit different from the
-proposed one. A comparions:
+proposed one. A comparison:
 
 | **Property**       | **Dune-Grid** | **Dune-Vtk** |
 | ------------------ | :-----------: | :----------: |

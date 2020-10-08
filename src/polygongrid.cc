@@ -50,7 +50,7 @@ int main(int argc, char** argv)
   using GridView = typename GridType::LeafGridView;
   GridView gridView = gridPtr->leafGridView();
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
+  using Writer = Vtk::VtkUnstructuredGridWriter<GridView>;
   Writer vtkWriter(gridView, Vtk::ASCII);
 
   std::vector<double> p1function(gridView.size(GridView::dimension), 1.0);

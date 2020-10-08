@@ -61,7 +61,7 @@ void write (std::string prefix, GridView const& gridView)
   auto p1Analytic = makeAnalyticGridViewFunction([&c](auto const& x) { return c.dot(x); }, gridView);
 
   for (auto const& test_case : test_cases) {
-    VtkWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
+    Vtk::VtkWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.addPointData(p1Interpol, "p1");
     vtkWriter.addCellData(p1Interpol, "p0");
     vtkWriter.addPointData(p1Analytic, "q1");

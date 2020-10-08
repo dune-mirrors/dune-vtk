@@ -30,8 +30,8 @@ void write (std::string prefix, GridView const& gridView)
   // write analytic function
   auto p1Analytic = makeAnalyticGridViewFunction([&c](auto const& x) { return c.dot(x); }, gridView);
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
-  PvdWriter<Writer> pvdWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
+  using Writer = Vtk::VtkUnstructuredGridWriter<GridView>;
+  Vtk::PvdWriter<Writer> pvdWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
 
   std::string filename = prefix + "_" + std::to_string(GridView::dimensionworld) + "d_ascii.vtu";
 

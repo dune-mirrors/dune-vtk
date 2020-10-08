@@ -15,6 +15,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class GV, class DC>
 void VtkRectilinearGridWriter<GV,DC>
@@ -164,4 +165,5 @@ void VtkRectilinearGridWriter<GV,DC>
   }
 }
 
+} // end namespace Vtk
 } // end namespace Dune

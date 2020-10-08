@@ -39,49 +39,49 @@ int main(int argc, char** argv)
 
     GridView gridView = grid.leafGridView();
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter1(gridView, Vtk::ASCII);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter1(gridView, Vtk::ASCII);
     vtkWriter1.write("test_ascii_float32.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter2(gridView, Vtk::BINARY);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter2(gridView, Vtk::BINARY);
     vtkWriter2.write("test_binary_float32.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::COMPRESSED, Vtk::FLOAT64);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::COMPRESSED, Vtk::FLOAT64);
     vtkWriter3.write("test_compressed_float64.vtu");
   }
 
   {
     std::cout << "read 'test_ascii_float32.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType>::createGridFromFile("test_ascii_float32.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType>::createGridFromFile("test_ascii_float32.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
     vtkWriter.write("test_ascii_float32_2.vtu");
   }
 
   {
     std::cout << "read 'test_binary_float32.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType>::createGridFromFile("test_binary_float32.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType>::createGridFromFile("test_binary_float32.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
     vtkWriter.write("test_ascii_float32_3.vtu");
   }
 
   {
     std::cout << "read 'test_compressed_float64.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType>::createGridFromFile("test_compressed_float64.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType>::createGridFromFile("test_compressed_float64.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
     vtkWriter.write("test_ascii_float64_3.vtu");
   }
 
   {
     std::cout << "read 'test_ascii_float32.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType,Vtk::DiscontinuousGridCreator<GridType>>::createGridFromFile("test_ascii_float32.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType,Vtk::DiscontinuousGridCreator<GridType>>::createGridFromFile("test_ascii_float32.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(grid.leafGridView(), Vtk::ASCII);
     vtkWriter.write("test_ascii_float32_4.vtu");
   }
 
@@ -90,10 +90,10 @@ int main(int argc, char** argv)
     using GridView3d = typename GridType3d::LeafGridView;
 
     std::cout << "read 'paraview_3d.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType3d>::createGridFromFile("paraview_3d.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType3d>::createGridFromFile("paraview_3d.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView3d> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
+    Vtk::VtkUnstructuredGridWriter<GridView3d> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
     vtkWriter.write("paraview_3d_ascii.vtu");
   }
 
@@ -102,10 +102,10 @@ int main(int argc, char** argv)
     using GridType2d = UGGrid<2>;
     using GridView2d = typename GridType2d::LeafGridView;
     std::cout << "read 'paraview_2d.vtu'..." << std::endl;
-    auto gridPtr = VtkReader<GridType2d>::createGridFromFile("paraview_2d.vtu");
+    auto gridPtr = Vtk::VtkReader<GridType2d>::createGridFromFile("paraview_2d.vtu");
     auto& grid = *gridPtr;
 
-    VtkUnstructuredGridWriter<GridView2d> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
+    Vtk::VtkUnstructuredGridWriter<GridView2d> vtkWriter(grid.leafGridView(), Vtk::ASCII, Vtk::FLOAT64);
     vtkWriter.write("paraview_2d_ascii.vtu");
   }
 }

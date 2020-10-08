@@ -62,7 +62,7 @@ void writer_new (GridView const& gridView)
   Timer t;
   for (auto const& test_case : test_cases_new) {
     t.reset();
-    VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
+    Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.write("benchmark_writer_new_" + std::get<0>(test_case) + ".vtu");
     std::cout << "  time (writer_new_" + std::get<0>(test_case) + ") = " << t.elapsed() << "\n";
   }

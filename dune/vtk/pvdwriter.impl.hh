@@ -7,6 +7,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class W>
 void PvdWriter<W>
@@ -104,4 +105,5 @@ void PvdWriter<W>
   out << "</VTKFile>";
 }
 
+} // end namespace Vtk
 } // end namespace Dune

@@ -15,6 +15,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class GV, class DC>
 void VtkImageDataWriter<GV,DC>
@@ -108,4 +109,5 @@ void VtkImageDataWriter<GV,DC>
   out << "</VTKFile>";
 }
 
+} // end namespace Vtk
 } // end namespace Dune

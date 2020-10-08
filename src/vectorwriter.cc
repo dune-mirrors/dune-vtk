@@ -51,7 +51,7 @@ void write (std::string prefix, GridView const& gridView)
   auto mat_fct = makeAnalyticGridViewFunction(mat, gridView);
 
   for (auto const& test_case : test_cases) {
-    VtkWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
+    Vtk::VtkWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.addPointData(vec_fct, "vec");
     vtkWriter.addPointData(mat_fct, "mat");
     vtkWriter.write(prefix + "_" + std::to_string(GridView::dimensionworld) + "d_" + std::get<0>(test_case) + ".vtu");

@@ -15,6 +15,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
@@ -373,7 +374,7 @@ void VtkUnstructuredGridWriter<GV,DC>
     ? this->writeValuesAppended(out, dataCollector_->template points<float>())
     : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
 
-  // write conncetivity, offsets, and types
+  // write connectivity, offsets, and types
   auto cells = dataCollector_->cells();
   blocks.push_back(this->writeValuesAppended(out, cells.connectivity));
   blocks.push_back(this->writeValuesAppended(out, cells.offsets));
@@ -384,4 +385,5 @@ void VtkUnstructuredGridWriter<GV,DC>
     blocks.push_back(this->writeValuesAppended(out, ids));
 }
 
+} // end namespace Vtk
 } // end namespace Dune

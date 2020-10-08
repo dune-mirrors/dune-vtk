@@ -7,10 +7,12 @@
  * \brief Macro for wrapping error checks and throwing exceptions
  */
 
-namespace Dune {
-
-class VtkError : public Exception {};
-
+namespace Dune
+{
+  namespace Vtk
+  {
+    class VtkError : public Exception {};
+  }
 }
 
 /**
@@ -19,7 +21,7 @@ class VtkError : public Exception {};
 #define VTK_ASSERT_MSG(cond, text)      \
   do {                                  \
     if (!(cond))                        \
-      DUNE_THROW(Dune::VtkError, text); \
+      DUNE_THROW(Dune::Vtk::VtkError, text); \
   } while (false)
 
 
@@ -29,5 +31,5 @@ class VtkError : public Exception {};
 #define VTK_ASSERT(cond)                \
   do {                                  \
     if (!(cond))                        \
-      DUNE_THROW(Dune::VtkError, #cond); \
+      DUNE_THROW(Dune::Vtk::VtkError, #cond); \
   } while (false)

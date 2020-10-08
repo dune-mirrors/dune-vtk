@@ -15,6 +15,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class GV, class DC>
 void VtkStructuredGridWriter<GV,DC>
@@ -124,4 +125,5 @@ void VtkStructuredGridWriter<GV,DC>
     : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
 }
 
+} // end namespace Vtk
 } // end namespace Dune

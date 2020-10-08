@@ -25,6 +25,7 @@
 #include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
 
 using namespace Dune;
+using namespace Dune::Vtk;
 
 #ifndef GRID_PATH
 #define GRID_PATH
@@ -42,8 +43,8 @@ int main(int argc, char** argv)
   // using GridType = Dune::ALUGrid<dim,dow,Dune::simplex,Dune::conforming>;
   using GridType = FoamGrid<dim,dow>;
   using GridView = typename GridType::LeafGridView;
-  using DataCollector = Vtk::LagrangeDataCollector<GridView, order>;
-  using GridCreator = Vtk::LagrangeGridCreator<GridType>;
+  using DataCollector = LagrangeDataCollector<GridView, order>;
+  using GridCreator = LagrangeGridCreator<GridType>;
 
   std::string filename = "triangles_" + std::to_string(dow) + "d_order" + std::to_string(order);
 
@@ -55,7 +56,7 @@ int main(int argc, char** argv)
     auto& grid = *gridPtr;
     grid.globalRefine(2);
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.write(filename + "_out1.vtu");
   }
 
@@ -70,7 +71,7 @@ int main(int argc, char** argv)
     auto&& creator = reader.gridCreator();
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out2.vtu");
   }
@@ -86,7 +87,7 @@ int main(int argc, char** argv)
 
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out3.vtu");
   }

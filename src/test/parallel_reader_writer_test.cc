@@ -88,7 +88,7 @@ void compare (Test& test, Vtk::Path const& dir, Vtk::Path const& name)
 template <class GridView>
 void writer_test (GridView const& gridView, std::string base_name)
 {
-  VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
+  Vtk::VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
   vtkWriter.write(base_name + ".vtu");
 }
 
@@ -118,7 +118,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
 
   // Step 2: read the grid from file1 and write it back to file2
   { GridFactory<Grid> factory;
-    VtkReader<Grid, Creator> reader{factory};
+    Vtk::VtkReader<Grid, Creator> reader{factory};
     reader.read(base_name + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
@@ -134,7 +134,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
 
   // Step 3: read the (parallel) file1 to get the piece filenames
   { GridFactory<Grid> factory;
-    VtkReader<Grid, Creator> reader{factory};
+    Vtk::VtkReader<Grid, Creator> reader{factory};
     reader.read(base_name + "_1" + ext);
 
     std::unique_ptr<Grid> grid{ Hybrid::ifElse(HasParallelGridFactory<Grid>{},
@@ -151,7 +151,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
 
   // Step 4: read the (parallel) file2 to get the piece filenames
   { GridFactory<Grid> factory;
-    VtkReader<Grid, Creator> reader{factory};
+    Vtk::VtkReader<Grid, Creator> reader{factory};
     reader.read(base_name + "_2" + ext, false);
 
     pieces2 = reader.pieces();

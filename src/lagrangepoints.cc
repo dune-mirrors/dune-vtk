@@ -18,6 +18,7 @@
 #include <dune/localfunctions/utility/localfiniteelement.hh>
 
 using namespace Dune;
+using namespace Dune::Vtk;
 
 template <std::size_t dim>
 void write (std::string prefix, index_constant<dim>)
@@ -34,9 +35,9 @@ void write (std::string prefix, index_constant<dim>)
         std::cout << i++ << ") p = " << p.point() << ", key = " << p.localKey() << std::endl;
       }
 
-      using BasisF = LagrangeBasisFactory<Vtk::LagrangePointSet, dim, double, double>;
-      using CoefficientF = LagrangeCoefficientsFactory<Vtk::LagrangePointSet, dim, double>;
-      using InterpolationF = LagrangeInterpolationFactory<Vtk::LagrangePointSet, dim, double>;
+      using BasisF = LagrangeBasisFactory<LagrangePointSet, dim, double, double>;
+      using CoefficientF = LagrangeCoefficientsFactory<LagrangePointSet, dim, double>;
+      using InterpolationF = LagrangeInterpolationFactory<LagrangePointSet, dim, double>;
       GenericLocalFiniteElement<BasisF, CoefficientF, InterpolationF> localFE(GeometryTypes::cube(dim), order);
 
       auto const& localBasis = localFE.localBasis();

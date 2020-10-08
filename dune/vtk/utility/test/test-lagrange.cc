@@ -22,7 +22,7 @@
  * topologies up to 4d are tested. Note, this may lead to prolonged
  * compiler runs.
  *
- * For debugging purpuse the functions and the derivatives can be
+ * For debugging purpose the functions and the derivatives can be
  * printed. You have to define the macro TEST_OUTPUT_FUNCTIONS to
  * activate this function.
  */
@@ -75,8 +75,8 @@ bool test(const Basis &basis, const Points &points, bool verbose)
 template <class Topology>
 bool test(unsigned int order, bool verbose = false)
 {
-  typedef Dune::LagrangeBasisFactory<Dune::Vtk::LagrangePointSet,Topology::dimension,StorageField,ComputeField> BasisFactory;
-  typedef Dune::LagrangeCoefficientsFactory< Dune::Vtk::LagrangePointSet,  Topology::dimension,double > LagrangeCoefficientsFactory;
+  typedef Dune::LagrangeBasisFactory<Dune::Vtk::LagrangePointSet, Topology::dimension, StorageField, ComputeField> BasisFactory;
+  typedef Dune::LagrangeCoefficientsFactory<Dune::Vtk::LagrangePointSet, Topology::dimension, double> LagrangeCoefficientsFactory;
 
   bool ret = true;
 

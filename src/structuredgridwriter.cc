@@ -44,28 +44,28 @@ void write(std::string prefix, GridView const& gridView)
   auto fct2 = makeAnalyticGridViewFunction([&c](auto const& x) -> float { return c.dot(x); }, gridView);
 
   {
-    using Writer = VtkImageDataWriter<GridView>;
+    using Writer = Vtk::VtkImageDataWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "id_ascii_float32.vti");
   }
 
   {
-    using Writer = VtkRectilinearGridWriter<GridView>;
+    using Writer = Vtk::VtkRectilinearGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "rg_ascii_float32.vtr");
   }
 
   {
-    using Writer = VtkStructuredGridWriter<GridView>;
+    using Writer = Vtk::VtkStructuredGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "sg_ascii_float32.vts");
   }
 
   {
-    using Writer = VtkUnstructuredGridWriter<GridView>;
+    using Writer = Vtk::VtkUnstructuredGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "ug_ascii_float32.vts");

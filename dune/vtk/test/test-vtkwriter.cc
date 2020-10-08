@@ -43,35 +43,38 @@ struct Acc
 template <class GridView>
 int testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView const& gridView)
 {
+  using namespace Dune;
+  using namespace Vtk;
+
   enum { dim = GridView :: dimension };
 
-  Dune::VtkWriter<GridView> vtk(gridView);
+  VtkWriter<GridView> vtk(gridView);
 
-  auto f1 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return std::sin(x.two_norm()); },gridView);
+  auto f1 = Functions::makeAnalyticGridViewFunction([](const auto& x) { return std::sin(x.two_norm()); },gridView);
   vtk.addCellData(f1, "scalar-valued lambda");
 
-  auto f2 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return x; },gridView);
+  auto f2 = Functions::makeAnalyticGridViewFunction([](const auto& x) { return x; },gridView);
   vtk.addPointData(f2, "vector-valued lambda");
 
   int result = 0;
 
   // ASCII files
   {
-    vtk.setFormat(Dune::Vtk::ASCII);
+    vtk.setFormat(ASCII);
     std::string name = vtk.write(prefix + "_ascii");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }
 
   // BINARY files
   {
-    vtk.setFormat(Dune::Vtk::BINARY);
+    vtk.setFormat(BINARY);
     std::string name = vtk.write(prefix + "_binary");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }
 
   // COMPRESSED files
   {
-    vtk.setFormat(Dune::Vtk::COMPRESSED);
+    vtk.setFormat(COMPRESSED);
     std::string name = vtk.write(prefix + "_compressed");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }

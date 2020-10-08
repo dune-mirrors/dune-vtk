@@ -19,6 +19,7 @@
 
 using namespace Dune;
 using namespace Dune::Functions;
+using namespace Dune::Vtk;
 
 class TorusMapper
     : public AnalyticalCoordFunction<double, 2, 3, TorusMapper>
@@ -53,7 +54,7 @@ void write (std::string prefix, GridView const& gridView)
 
   auto p1Analytic = makeAnalyticGridViewFunction([&c](auto const& x) { return c.dot(x); }, gridView);
 
-  VtkWriter<GridView> vtkWriter(gridView, Vtk::ASCII, Vtk::FLOAT32);
+  VtkWriter<GridView> vtkWriter(gridView, ASCII, FLOAT32);
   vtkWriter.addPointData(p1Analytic, "q1");
   vtkWriter.addCellData(p1Analytic, "q0");
   vtkWriter.write(prefix + "_ascii.vtu");

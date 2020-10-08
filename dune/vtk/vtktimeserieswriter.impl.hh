@@ -21,6 +21,7 @@
 #include <dune/vtk/utility/string.hh>
 
 namespace Dune {
+namespace Vtk {
 
 template <class W>
 VtkTimeseriesWriter<W>::~VtkTimeseriesWriter ()
@@ -128,4 +129,5 @@ std::string VtkTimeseriesWriter<W>
   return outputFilename;
 }
 
+} // end namespace Vtk
 } // end namespace Dune
