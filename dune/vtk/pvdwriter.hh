@@ -44,7 +44,7 @@ namespace Dune
                         bool writeCollection = true) const;
 
     /// \brief Writes collection of timesteps to .pvd file.
-    // NOTE: requires an aforgoing call to \ref writeTimestep
+    // NOTE: requires an aforegoing call to \ref writeTimestep
     /**
      * \param fn  The filename of the PVD file. May contain directory and any filename extension.
      * \param dir (Ignored) Timestep files are already written and their filenames are
