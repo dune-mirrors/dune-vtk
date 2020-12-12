@@ -95,14 +95,14 @@ namespace Dune
     }
 
     /// Construct the actual grid using the GridCreator
-    /// NOTE: requires an aforgoing call to \ref read()
+    /// NOTE: requires an aforegoing call to \ref read()
     std::unique_ptr<Grid> createGrid () const
     {
       return creator_->createGrid();
     }
 
     /// Construct a grid-function representing the point-data with the given name
-    /// NOTE: requires an aforgoing call to \ref read()
+    /// NOTE: requires an aforegoing call to \ref read()
     GridFunction<Vtk::PointContext> getPointData (std::string const& name) const
     {
       auto const& data = dataArray_.at(name);
@@ -114,7 +114,7 @@ namespace Dune
     }
 
     /// Construct a grid-function representing the cell-data with the given name
-    /// NOTE: requires an aforgoing call to \ref read()
+    /// NOTE: requires an aforegoing call to \ref read()
     GridFunction<Vtk::CellContext> getCellData (std::string const& name) const
     {
       auto const& data = dataArray_.at(name);
@@ -143,7 +143,7 @@ namespace Dune
     void readParallelFileFromStream (std::ifstream& input, int rank, int size, bool create = true);
 
     /// Insert all internal data to the GridCreator
-    /// NOTE: requires an aforgoing call to \ref read()
+    /// NOTE: requires an aforegoing call to \ref read()
     void fillGridCreator (bool insertPieces = true);
 
     /// @}
