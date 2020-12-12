@@ -20,6 +20,11 @@
   #include <dune/grid/uggrid.hh>
   #include <dune/grid/utility/structuredgridfactory.hh>
 #endif
+#if HAVE_DUNE_ALUGRID
+#include <dune/alugrid/grid.hh>
+#include <dune/alugrid/dgf.hh>
+#endif
+
 #include <dune/vtk/vtkwriter.hh>
 
 #include "checkvtkfile.hh"
@@ -115,6 +120,20 @@ int main (int argc, char** argv)
   acc(result, testGrid("yaspgrid_1d", vtkChecker, yaspGrid1));
   acc(result, testGrid("yaspgrid_2d", vtkChecker, yaspGrid2));
   acc(result, testGrid("yaspgrid_3d", vtkChecker, yaspGrid3));
+
+#if HAVE_DUNE_ALUGRID
+  using Grid = Dune::ALUGrid< 2, 2, Dune::simplex, Dune::nonconforming>;
+  std::stringstream dgf;
+  dgf << "DGF" << std::endl;
+  dgf << "Interval" << std::endl;
+  dgf << "0 0" << std::endl;
+  dgf << "1 2" << std::endl;
+  dgf << "2 4" << std::endl;
+  dgf << "#" << std::endl;
+
+  Dune::GridPtr< Grid > aluGrid2a( dgf );
+  acc(result, testGrid("alugrid_simplex_2d", vtkChecker, *aluGrid2a));
+#endif
 
 #if HAVE_UG
   auto ugGrid2a = StructuredGridFactory<UGGrid<2>>::createSimplexGrid({0.0,0.0}, {1.0,2.0}, {2u,4u});
