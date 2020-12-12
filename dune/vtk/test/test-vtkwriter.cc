@@ -16,7 +16,7 @@
 #include <dune/common/parallel/mpihelper.hh>
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/grid/yaspgrid.hh>
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   #include <dune/grid/uggrid.hh>
   #include <dune/grid/utility/structuredgridfactory.hh>
 #endif
@@ -116,7 +116,7 @@ int main (int argc, char** argv)
   acc(result, testGrid("yaspgrid_2d", vtkChecker, yaspGrid2));
   acc(result, testGrid("yaspgrid_3d", vtkChecker, yaspGrid3));
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   auto ugGrid2a = StructuredGridFactory<UGGrid<2>>::createSimplexGrid({0.0,0.0}, {1.0,2.0}, {2u,4u});
   auto ugGrid3a = StructuredGridFactory<UGGrid<3>>::createSimplexGrid({0.0,0.0,0.0}, {1.0,2.0,3.0}, {2u,4u,6u});
 

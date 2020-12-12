@@ -12,7 +12,6 @@
 #include <dune/common/exceptions.hh> // We use exceptions
 #include <dune/common/filledarray.hh>
 
-#include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 
 #include <dune/vtk/writers/vtkunstructuredgridwriter.hh>

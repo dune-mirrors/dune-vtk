@@ -10,7 +10,7 @@
 #include <dune/common/test/testsuite.hh>
 
 #include <dune/grid/yaspgrid.hh>
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   #include <dune/grid/uggrid.hh>
 #endif
 
@@ -107,7 +107,7 @@ int main(int argc, char** argv)
   testGrid("yaspgrid_2d", testSuite, yaspGrid2);
   testGrid("yaspgrid_3d", testSuite, yaspGrid3);
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   auto ugGrid2 = StructuredGridFactory<UGGrid<2>>::createSimplexGrid({0.0,0.0}, {1.0,1.0}, {1u,1u});
   auto ugGrid3 = StructuredGridFactory<UGGrid<3>>::createSimplexGrid({0.0,0.0,0.0}, {1.0,1.0,1.0}, {1u,1u,1u});
 

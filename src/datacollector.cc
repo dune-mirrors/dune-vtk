@@ -19,7 +19,7 @@
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/functions/gridfunctions/discreteglobalbasisfunction.hh>
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
 #include <dune/grid/uggrid.hh>
 #endif
 
@@ -98,7 +98,7 @@ int main(int argc, char** argv)
     write("datacollector_yasp", grid.leafGridView());
   });
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   Hybrid::forEach(StaticIntegralRange<int,4,2>{}, [](auto dim)
   {
     using GridType = UGGrid<dim.value>;
