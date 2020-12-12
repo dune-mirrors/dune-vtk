@@ -13,7 +13,10 @@
 #include <dune/common/filledarray.hh>
 #include <dune/common/timer.hh>
 
+#if HAVE_DUNE_UGGRID
 #include <dune/grid/uggrid.hh>
+#endif
+
 #include <dune/grid/yaspgrid.hh>
 #include <dune/grid/io/file/vtk.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>

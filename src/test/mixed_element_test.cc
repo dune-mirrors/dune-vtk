@@ -13,7 +13,7 @@
 #include <dune/common/filledarray.hh>
 #include <dune/common/test/testsuite.hh>
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
 #include <dune/grid/uggrid.hh>
 #endif
 

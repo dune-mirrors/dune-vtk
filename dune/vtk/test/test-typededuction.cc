@@ -8,7 +8,7 @@
 #include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/vtkwriter.hh>
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   #include <dune/grid/uggrid.hh>
   using GridType = Dune::UGGrid<2>;
 #else

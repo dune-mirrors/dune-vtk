@@ -14,7 +14,7 @@
 #include <dune/common/filledarray.hh>
 #include <dune/common/test/testsuite.hh>
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
 #include <dune/grid/uggrid.hh>
 #endif
 
@@ -142,7 +142,7 @@ int main (int argc, char** argv)
 
   TestSuite test{};
 
-#if HAVE_UG
+#if HAVE_DUNE_UGGRID
   // Test VtkWriter for UGGrid
   Hybrid::forEach(std::make_tuple(int_<2>{}, int_<3>{}), [&test,&mpi](auto dim)
   {

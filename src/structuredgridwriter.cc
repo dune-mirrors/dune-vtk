@@ -17,7 +17,6 @@
 #include <dune/functions/functionspacebases/interpolate.hh>
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/functions/gridfunctions/discreteglobalbasisfunction.hh>
-#include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 
 #include <dune/vtk/writers/vtkimagedatawriter.hh>
