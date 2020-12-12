@@ -60,6 +60,8 @@ namespace Dune
     using GridFunction = typename Vtk::AssociatedGridFunction<GridCreator, FieldType, Context>::type;
 
   public:
+    typedef std::pair< std::string, DataArrayAttributes > NameAndAttributesPairType;
+
     /// Constructor. Creates a new GridCreator with the passed factory
     template <class... Args,
       std::enable_if_t<std::is_constructible<GridCreator, Args...>::value,int> = 0>
@@ -99,6 +101,20 @@ namespace Dune
     std::unique_ptr<Grid> createGrid () const
     {
       return creator_->createGrid();
+    }
+
+    /// Return a vector will all names of available point data sets
+    /// NOTE: requires an aforgoing call to \ref read()
+    std::vector< NameAndAttributesPairType > getPointDataNamesAndAttributes() const
+    {
+      return createDataNamesAndAttributes( pointData_ );
+    }
+
+    /// Return a vector will all names of available cell data sets
+    /// NOTE: requires an aforgoing call to \ref read()
+    std::vector< NameAndAttributesPairType > getCellDataNamesAndAttributes() const
+    {
+      return createDataNamesAndAttributes( cellData_ );
     }
 
     /// Construct a grid-function representing the point-data with the given name
@@ -164,6 +180,23 @@ namespace Dune
 #endif
 
   private:
+    /// Return a vector will all names in given data map
+    /// NOTE: requires an aforgoing call to \ref read()
+    std::vector< NameAndAttributesPairType >
+    createDataNamesAndAttributes( const std::map<std::string, std::vector<FieldType>>& data ) const
+    {
+      std::vector< NameAndAttributesPairType > names;
+      names.reserve( data.size() );
+      for( const auto& item : data )
+      {
+        auto it = dataArray_.find( item.first );
+        assert( it != dataArray_.end() );
+        const DataArrayAttributes& attributes = it->second;
+        names.push_back( NameAndAttributesPairType(item.first, attributes ) );
+      }
+      return names;
+    }
+
     // Read values stored on the cells with name `name`
     Sections readCellData (std::ifstream& /*input*/, std::string /*name*/);
 
