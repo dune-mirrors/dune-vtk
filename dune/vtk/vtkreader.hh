@@ -43,6 +43,7 @@ namespace Dune
     // Type storing information about read data
     struct DataArrayAttributes
     {
+      std::string name;
       Vtk::DataTypes type;
       unsigned int components = 1;
       std::uint64_t offset = 0;
@@ -105,11 +106,11 @@ namespace Dune
     /// NOTE: requires an aforegoing call to \ref read()
     GridFunction<Vtk::PointContext> getPointData (std::string const& name) const
     {
-      auto const& data = dataArray_.at(name);
+      auto const& data = dataArray_.at("PointData." + name);
       VTK_ASSERT_MSG(data.section == POINT_DATA,
         "The data to extract is not point-data. Use `getCellData()` instead!");
 
-      return {*creator_, pointData_.at(name), data.components,
+      return {*creator_, pointData_.at("PointData." + name), data.components,
               vec_types, vec_offsets, vec_connectivity};
     }
 
@@ -117,11 +118,11 @@ namespace Dune
     /// NOTE: requires an aforegoing call to \ref read()
     GridFunction<Vtk::CellContext> getCellData (std::string const& name) const
     {
-      auto const& data = dataArray_.at(name);
+      auto const& data = dataArray_.at("CellData." + name);
       VTK_ASSERT_MSG(data.section == CELL_DATA,
         "The data to extract is not cell-data. Use `getPointData()` instead!");
 
-      return {*creator_, cellData_.at(name), data.components,
+      return {*creator_, cellData_.at("CellData." + name), data.components,
               vec_types, vec_offsets, vec_connectivity};
     }
 
@@ -206,6 +207,9 @@ namespace Dune
       return result;
     }
 
+    // Convert a section into a string
+    std::string toString (Sections s) const;
+
     // Find beginning of appended binary data
     std::uint64_t findAppendedDataPosition (std::ifstream& input) const;
 
@@ -237,10 +241,11 @@ namespace Dune
     std::size_t numberOfPoints_ = 0;  //< Number of vertices in the grid
 
     // offset information for appended data
-    // map Name -> {DataType,NumberOfComponents,Offset}
+    // map: id -> {Name,DataType,NumberOfComponents,Offset}
     std::map<std::string, DataArrayAttributes> dataArray_;
 
     // storage for internal point and cell data
+    // map: id -> vector of data entries per point/cell
     std::map<std::string, std::vector<FieldType>> pointData_;
     std::map<std::string, std::vector<FieldType>> cellData_;
 
