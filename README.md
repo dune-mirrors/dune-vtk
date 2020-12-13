@@ -43,11 +43,11 @@ See also the `src/` directory for more examples.
 
 ## Comparison with Dune::VTKWriter
 In Dune-Grid there is a VTK writer available, that is a bit different from the
-proposed one. A comparions:
+proposed one. A comparison:
 
 | **Property**       | **Dune-Grid** | **Dune-Vtk** |
 | ------------------ | :-----------: | :----------: |
-| VTK version        | 0.1           | 1.0          |
+| VTK version        | 0.1           | 0.1/1.0      |
 | UnstructuredGrid   | **x**         | **x**        |
 | PolyData           | (1d)          | -            |
 | StructuredGrid     | -             | **x**        |

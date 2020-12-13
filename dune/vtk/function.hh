@@ -58,7 +58,7 @@ namespace Dune
         : localFct_(fct)
         , name_(fct->name())
         , ncomps_(fct->ncomps())
-        , type_(type ? *type : Vtk::FLOAT64)
+        , type_(type ? *type : Vtk::FLOAT32)
       {}
 
       /// Construct VtkFunction from dune-functions GridFunction with Signature

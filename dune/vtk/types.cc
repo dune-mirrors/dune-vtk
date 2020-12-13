@@ -39,6 +39,18 @@ std::string to_string (DataTypes type)
   }
 }
 
+std::string to_string (CompressorTypes type)
+{
+  switch (type) {
+    case ZLIB: return "vtkZLibDataCompressor";
+    case LZ4:  return "vtkLZ4DataCompressor";
+    case LZMA: return "vtkLZMADataCompressor";
+    default:
+      DUNE_THROW(RangeError, "CompressorTypes not found.");
+      std::abort();
+  }
+}
+
 GeometryType to_geometry (std::uint8_t cell)
 {
   switch (cell) {

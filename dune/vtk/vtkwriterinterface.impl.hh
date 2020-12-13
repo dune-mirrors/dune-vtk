@@ -17,6 +17,7 @@
 #include <dune/geometry/type.hh>
 
 #include <dune/vtk/utility/enum.hh>
+#include <dune/vtk/utility/errors.hh>
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
@@ -125,19 +126,27 @@ void VtkWriterInterface<GV,DC>
   }
 }
 
+
 template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::writeDataAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   for (auto const& v : pointData_) {
-    blocks.push_back( v.type() == Vtk::FLOAT32
-      ? this->writeValuesAppended(out, dataCollector_->template pointData<float>(v))
-      : this->writeValuesAppended(out, dataCollector_->template pointData<double>(v)));
+    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.type(), headertype_,
+    [&](auto f, auto h) {
+      using F = typename decltype(f)::type;
+      using H = typename decltype(h)::type;
+      blocks.push_back(this->template writeValuesAppended<H>(out, dataCollector_->template pointData<F>(v)));
+    });
   }
+
   for (auto const& v : cellData_) {
-    blocks.push_back( v.type() == Vtk::FLOAT32
-      ? this->writeValuesAppended(out, dataCollector_->template cellData<float>(v))
-      : this->writeValuesAppended(out, dataCollector_->template cellData<double>(v)));
+    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.type(), headertype_,
+    [&](auto f, auto h) {
+      using F = typename decltype(f)::type;
+      using H = typename decltype(h)::type;
+      blocks.push_back(this->template writeValuesAppended<H>(out, dataCollector_->template cellData<F>(v)));
+    });
   }
 }
 
@@ -146,7 +155,7 @@ template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::writeAppended (std::ofstream& out, std::vector<pos_type> const& offsets) const
 {
-  if (is_a(format_, Vtk::APPENDED)) {
+  if (is_a(format_, Vtk::FormatTypes::APPENDED)) {
     out << "<AppendedData encoding=\"raw\">\n_";
     std::vector<std::uint64_t> blocks;
     writeGridAppended(out, blocks);
@@ -197,11 +206,11 @@ void VtkWriterInterface<GV,DC>
   out << "<VTKFile"
       << " type=\"" << type << "\""
       << " version=\"1.0\""
-      << " header_type=\"UInt64\"";
+      << " header_type=\"" << to_string(headertype_) << "\"";
   if (format_ != Vtk::ASCII)
     out << " byte_order=\"" << getEndian() << "\"";
-  if (format_ == Vtk::COMPRESSED)
-    out << " compressor=\"vtkZLibDataCompressor\"";
+  if (compressor_ != Vtk::NONE)
+    out << " compressor=\"" << to_string(compressor_) << "\"";
   out << ">\n";
 }
 
@@ -218,10 +227,8 @@ std::uint64_t writeValuesToBuffer (std::size_t max_num_values, unsigned char* bu
   return bs;
 }
 
-
-template <class OStream>
-std::uint64_t writeCompressed (unsigned char const* buffer, unsigned char* buffer_out,
-                               std::uint64_t bs, std::uint64_t cbs, int level, OStream& outb)
+inline std::uint64_t compressBuffer_zlib (unsigned char const* buffer, unsigned char* buffer_out,
+                                          std::uint64_t bs, std::uint64_t cbs, int level)
 {
 #if HAVE_VTK_ZLIB
   uLongf uncompressed_space = uLongf(bs);
@@ -233,8 +240,6 @@ std::uint64_t writeCompressed (unsigned char const* buffer, unsigned char* buffe
   if (compress2(out, &compressed_space, in, uncompressed_space, level) != Z_OK) {
     std::cerr << "Zlib error while compressing data.\n";
     std::abort();
-  } else {
-    outb.write((char*)out, compressed_space);
   }
 
   return compressed_space;
@@ -245,55 +250,97 @@ std::uint64_t writeCompressed (unsigned char const* buffer, unsigned char* buffe
 #endif
 }
 
+inline std::uint64_t compressBuffer_lz4 (unsigned char const* /* buffer */, unsigned char* /* buffer_out */,
+                                         std::uint64_t /* bs */, std::uint64_t /* cbs */, int /* level */)
+{
+#if HAVE_VTK_LZ4
+  std::cerr << "LZ4 Compression not yet implemented" << std::endl;
+  std::abort();
+  return 0;
+#else
+  std::cerr << "LZ4 Compression not supported. Provide the LZ4 package to CMake." << std::endl;
+  std::abort();
+  return 0;
+#endif
+}
+
+inline std::uint64_t compressBuffer_lzma (unsigned char const* /* buffer */, unsigned char* /* buffer_out */,
+                                          std::uint64_t /* bs */, std::uint64_t /* cbs */, int /* level */)
+{
+#if HAVE_VTK_LZMA
+  std::cerr << "LZMA Compression not yet implemented" << std::endl;
+  std::abort();
+  return 0;
+#else
+  std::cerr << "LZMA Compression not supported. Provide the LZMA package to CMake." << std::endl;
+  std::abort();
+  return 0;
+#endif
+}
+
 } // end namespace Impl
 
 template <class GV, class DC>
-  template <class T>
+  template <class HeaderType, class FloatType>
 std::uint64_t VtkWriterInterface<GV,DC>
-  ::writeValuesAppended (std::ofstream& out, std::vector<T> const& values) const
+  ::writeValuesAppended (std::ofstream& out, std::vector<FloatType> const& values) const
 {
   assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
   pos_type begin_pos = out.tellp();
 
-  std::uint64_t size = values.size() * sizeof(T);
+  HeaderType size = values.size() * sizeof(FloatType);
 
-  std::uint64_t num_full_blocks = size / block_size;
-  std::uint64_t last_block_size = size % block_size;
-  std::uint64_t num_blocks = num_full_blocks + (last_block_size > 0 ? 1 : 0);
+  HeaderType num_full_blocks = size / block_size;
+  HeaderType last_block_size = size % block_size;
+  HeaderType num_blocks = num_full_blocks + (last_block_size > 0 ? 1 : 0);
 
   // write block-size(s)
-  std::uint64_t zero = 0;
-  if (format_ == Vtk::COMPRESSED) {
-    out.write((char*)&num_blocks, sizeof(std::uint64_t));
-    out.write((char*)&block_size, sizeof(std::uint64_t));
-    out.write((char*)&last_block_size, sizeof(std::uint64_t));
-    for (std::uint64_t i = 0; i < num_blocks; ++i)
-      out.write((char*)&zero, sizeof(std::uint64_t));
+  HeaderType zero = 0;
+  if (compressor_ != Vtk::NONE) {
+    out.write((char*)&num_blocks, sizeof(HeaderType));
+    out.write((char*)&block_size, sizeof(HeaderType));
+    out.write((char*)&last_block_size, sizeof(HeaderType));
+    for (HeaderType i = 0; i < num_blocks; ++i)
+      out.write((char*)&zero, sizeof(HeaderType));
   } else {
-    out.write((char*)&size, sizeof(std::uint64_t));
+    out.write((char*)&size, sizeof(HeaderType));
   }
 
-  std::uint64_t compressed_block_size = block_size + (block_size + 999)/1000 + 12;
+  HeaderType compressed_block_size = block_size + (block_size + 999)/1000 + 12;
   std::vector<unsigned char> buffer(block_size);
   std::vector<unsigned char> buffer_out;
-  std::size_t num_values = block_size / sizeof(T);
+  if (compressor_ != Vtk::NONE)
+    buffer_out.resize(std::size_t(compressed_block_size));
 
-  std::vector<std::uint64_t> cbs(std::size_t(num_blocks), 0); // compressed block sizes
+  std::size_t num_values = block_size / sizeof(FloatType);
+
+  std::vector<HeaderType> cbs(std::size_t(num_blocks), 0); // compressed block sizes
   for (std::size_t i = 0; i < std::size_t(num_blocks); ++i) {
-    std::uint64_t bs = Impl::writeValuesToBuffer<T>(num_values, buffer.data(), values, i*num_values);
+    HeaderType bs = Impl::writeValuesToBuffer<FloatType>(num_values, buffer.data(), values, i*num_values);
 
-    if (format_ == Vtk::COMPRESSED) {
-      buffer_out.resize(std::size_t(compressed_block_size));
-      cbs[i] = Impl::writeCompressed(buffer.data(), buffer_out.data(), bs,
-                                     compressed_block_size, compression_level, out);
-    } else
-      out.write((char*)buffer.data(), bs);
+    switch (compressor_) {
+      case Vtk::NONE:
+        out.write((char*)buffer.data(), bs);
+        break;
+      case Vtk::ZLIB:
+        cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
+        out.write((char*)buffer_out.data(), cbs[i]);
+        break;
+      case Vtk::LZ4:
+        cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
+        out.write((char*)buffer_out.data(), cbs[i]);
+        break;
+      case Vtk::LZMA:
+        cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
+        out.write((char*)buffer_out.data(), cbs[i]);
+        break;
+    }
   }
 
   pos_type end_pos = out.tellp();
-  if (format_ == Vtk::COMPRESSED) {
-    out.seekp(begin_pos + std::streamoff(3*sizeof(std::uint64_t)));
-    out.write((char*)cbs.data(), std::streamsize(num_blocks*sizeof(std::uint64_t)));
+  if (compressor_ != Vtk::NONE) {
+    out.seekp(begin_pos + std::streamoff(3*sizeof(HeaderType)));
+    out.write((char*)cbs.data(), std::streamsize(num_blocks*sizeof(HeaderType)));
     out.seekp(end_pos);
   }
 
@@ -309,8 +356,8 @@ std::string VtkWriterInterface<GV,DC>
   auto vector = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.ncomps() == 3; });
   auto tensor = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.ncomps() == 9; });
   return (scalar != data.end() ? " Scalars=\"" + scalar->name() + "\"" : "")
-        + (vector != data.end() ? " Vectors=\"" + vector->name() + "\"" : "")
-        + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");
+       + (vector != data.end() ? " Vectors=\"" + vector->name() + "\"" : "")
+       + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");
 }
 
 } // end namespace Dune

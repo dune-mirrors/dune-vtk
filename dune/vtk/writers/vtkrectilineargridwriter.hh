@@ -57,6 +57,7 @@ namespace Dune
     using Super::dataCollector_;
     using Super::format_;
     using Super::datatype_;
+    using Super::headertype_;
 
     // attached data
     using Super::pointData_;

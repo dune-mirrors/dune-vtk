@@ -333,6 +333,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   }
 }
 
+
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writePointIds (std::ofstream& out,
@@ -362,26 +363,32 @@ void VtkUnstructuredGridWriter<GV,DC>
   }
 }
 
+
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
 
-  // write points
-  blocks.push_back( datatype_ == Vtk::FLOAT32
-    ? this->writeValuesAppended(out, dataCollector_->template points<float>())
-    : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
+  Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,
+  [&](auto f, auto h) {
+    using F = typename decltype(f)::type;
+    using H = typename decltype(h)::type;
 
-  // write conncetivity, offsets, and types
-  auto cells = dataCollector_->cells();
-  blocks.push_back(this->writeValuesAppended(out, cells.connectivity));
-  blocks.push_back(this->writeValuesAppended(out, cells.offsets));
-  blocks.push_back(this->writeValuesAppended(out, cells.types));
+    // write points
+    blocks.push_back(this->template writeValuesAppended<H>(out, dataCollector_->template points<F>()));
 
-  auto ids = dataCollector_->pointIds();
-  if (!ids.empty())
-    blocks.push_back(this->writeValuesAppended(out, ids));
+    // write connectivity, offsets, and types
+    auto cells = dataCollector_->cells();
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.connectivity));
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.offsets));
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.types));
+
+    // optionally, write global point IDs
+    auto ids = dataCollector_->pointIds();
+    if (!ids.empty())
+      blocks.push_back(this->template writeValuesAppended<H>(out, ids));
+  });
 }
 
 } // end namespace Dune

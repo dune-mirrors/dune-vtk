@@ -119,9 +119,12 @@ void VtkStructuredGridWriter<GV,DC>
   assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
 
   // write points
-  blocks.push_back( datatype_ == Vtk::FLOAT32
-    ? this->writeValuesAppended(out, dataCollector_->template points<float>())
-    : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
+  Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,
+  [&](auto f, auto h) {
+    using F = typename decltype(f)::type;
+    using H = typename decltype(h)::type;
+    blocks.push_back(this->template writeValuesAppended<H>(out, dataCollector_->template points<F>()));
+  });
 }
 
 } // end namespace Dune

@@ -151,17 +151,15 @@ void VtkRectilinearGridWriter<GV,DC>
   assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
 
   // write coordinates along axis
-  if (datatype_ == Vtk::FLOAT32) {
-    auto coordinates = dataCollector_->template coordinates<float>();
-    blocks.push_back(this->writeValuesAppended(out, coordinates[0]));
-    blocks.push_back(this->writeValuesAppended(out, coordinates[1]));
-    blocks.push_back(this->writeValuesAppended(out, coordinates[2]));
-  } else {
-    auto coordinates = dataCollector_->template coordinates<double>();
-    blocks.push_back(this->writeValuesAppended(out, coordinates[0]));
-    blocks.push_back(this->writeValuesAppended(out, coordinates[1]));
-    blocks.push_back(this->writeValuesAppended(out, coordinates[2]));
-  }
+  Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,
+  [&](auto f, auto h) {
+    using F = typename decltype(f)::type;
+    using H = typename decltype(h)::type;
+    auto coordinates = dataCollector_->template coordinates<F>();
+    blocks.push_back(this->template writeValuesAppended<H>(out, coordinates[0]));
+    blocks.push_back(this->template writeValuesAppended<H>(out, coordinates[1]));
+    blocks.push_back(this->template writeValuesAppended<H>(out, coordinates[2]));
+  });
 }
 
 } // end namespace Dune
