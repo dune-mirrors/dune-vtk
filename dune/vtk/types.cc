@@ -1,6 +1,7 @@
 #include "types.hh"
 
 #include <iostream>
+#include <map>
 
 #include <dune/common/exceptions.hh>
 
@@ -19,6 +20,22 @@ std::string to_string (FormatTypes type)
       std::abort();
   }
 }
+
+FormatTypes formatTypeOf (Dune::VTK::OutputType o)
+{
+  switch (o) {
+    case Dune::VTK::ascii:          return Vtk::ASCII;
+ // case Dune::VTK::base64:         return Vtk::BASE64;
+    case Dune::VTK::appendedraw:    return Vtk::BINARY;
+ // case Dune::VTK::appendedbase64: return Vtk::APPENDED_BASE64;
+ // case Dune::VTK::binarycompressed:   return Vtk::COMPRESSED;
+ // case Dune::VTK::compressedappended: return Vtk::APPENDED_COMPRESSED;
+    default:
+      DUNE_THROW(RangeError, "OutputType not supported.");
+      std::abort();
+  }
+}
+
 
 std::string to_string (DataTypes type)
 {
@@ -39,6 +56,39 @@ std::string to_string (DataTypes type)
   }
 }
 
+Vtk::DataTypes dataTypeOf (Dune::VTK::Precision p)
+{
+  switch (p) {
+    case Dune::VTK::Precision::int32:    return Vtk::INT32;
+    case Dune::VTK::Precision::uint8:    return Vtk::UINT8;
+    case Dune::VTK::Precision::uint32:   return Vtk::UINT32;
+    case Dune::VTK::Precision::float32:  return Vtk::FLOAT32;
+    case Dune::VTK::Precision::float64:  return Vtk::FLOAT64;
+    default:
+      DUNE_THROW(RangeError, "Precision not supported.");
+      std::abort();
+  }
+}
+
+Vtk::DataTypes dataTypeOf (std::string s)
+{
+  static const std::map<std::string, Vtk::DataTypes> to_datatype{
+    {"Int8",    INT8},
+    {"UInt8",   UINT8},
+    {"Int16",   INT16},
+    {"UInt16",  UINT16},
+    {"Int32",   INT32},
+    {"UInt32",  UINT32},
+    {"Int64",   INT64},
+    {"UInt64",  UINT64},
+    {"Float32", FLOAT32},
+    {"Float64", FLOAT64}
+  };
+  auto it = to_datatype.find(s);
+  return it != to_datatype.end() ? it->second : Vtk::UNKNOWN;
+}
+
+
 std::string to_string (CompressorTypes type)
 {
   switch (type) {
@@ -50,6 +100,7 @@ std::string to_string (CompressorTypes type)
       std::abort();
   }
 }
+
 
 GeometryType to_geometry (std::uint8_t cell)
 {
@@ -82,21 +133,6 @@ GeometryType to_geometry (std::uint8_t cell)
       std::abort();
   }
 }
-
-
-std::map<std::string, DataTypes> Map::to_datatype = {
-  {"Int8",    INT8},
-  {"UInt8",   UINT8},
-  {"Int16",   INT16},
-  {"UInt16",  UINT16},
-  {"Int32",   INT32},
-  {"UInt32",  UINT32},
-  {"Int64",   INT64},
-  {"UInt64",  UINT64},
-  {"Float32", FLOAT32},
-  {"Float64", FLOAT64}
-};
-
 
 
 CellType::CellType (GeometryType const& t, CellParametrization parametrization)

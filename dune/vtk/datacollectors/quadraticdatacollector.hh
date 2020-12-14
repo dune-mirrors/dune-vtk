@@ -113,7 +113,7 @@ namespace Dune
       template <class T, class GlobalFunction>
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
-        std::vector<T> data(this->numPoints() * fct.ncomps());
+        std::vector<T> data(this->numPoints() * fct.numComponents());
         auto const& indexSet = gridView_.indexSet();
         auto localFct = localFunction(fct);
         for (auto const& e : elements(gridView_, partition)) {
@@ -122,14 +122,14 @@ namespace Dune
           auto refElem = referenceElement(e.geometry());
           for (unsigned int j = 0; j < e.subEntities(dim); ++j) {
             int k = cellType.permutation(j);
-            std::size_t idx = fct.ncomps() * indexSet.subIndex(e, k, dim);
-            for (int comp = 0; comp < fct.ncomps(); ++comp)
+            std::size_t idx = fct.numComponents() * indexSet.subIndex(e, k, dim);
+            for (int comp = 0; comp < fct.numComponents(); ++comp)
               data[idx + comp] = T(localFct.evaluate(comp, refElem.position(k, dim)));
           }
           for (unsigned int j = 0; j < e.subEntities(dim-1); ++j) {
             int k = cellType.permutation(e.subEntities(dim) + j);
-            std::size_t idx = fct.ncomps() * (indexSet.subIndex(e, k, dim-1) + gridView_.size(dim));
-            for (int comp = 0; comp < fct.ncomps(); ++comp)
+            std::size_t idx = fct.numComponents() * (indexSet.subIndex(e, k, dim-1) + gridView_.size(dim));
+            for (int comp = 0; comp < fct.numComponents(); ++comp)
               data[idx + comp] = T(localFct.evaluate(comp, refElem.position(k, dim-1)));
           }
           localFct.unbind();

@@ -8,6 +8,7 @@
 #include <dune/common/ftraits.hh>
 #include <dune/common/typelist.hh>
 #include <dune/geometry/type.hh>
+#include <dune/grid/io/file/vtk/common.hh>
 #include <dune/vtk/utility/errors.hh>
 
 namespace Dune
@@ -22,6 +23,10 @@ namespace Dune
     };
     std::string to_string (FormatTypes);
 
+    /// Map the dune-grid OutputType to FormatTypes
+    FormatTypes formatTypeOf(Dune::VTK::OutputType);
+
+
     enum DataTypes {
       UNKNOWN = 0,
       INT8, UINT8,
@@ -33,72 +38,30 @@ namespace Dune
     };
     std::string to_string (DataTypes);
 
-    enum CompressorTypes {
-      NONE = 0,
-      ZLIB,
-      LZ4,
-      LZMA
-    };
-    std::string to_string (CompressorTypes);
+    // Map a dune-grid Precision type to DataTypes
+    Vtk::DataTypes dataTypeOf (Dune::VTK::Precision);
 
-    enum CellParametrization {
-      LINEAR,
-      QUADRATIC,
-      LAGRANGE
-    };
+    // Map a string to DataTypes
+    Vtk::DataTypes dataTypeOf (std::string);
 
-    enum CellTypes : std::uint8_t {
-      // Linear VTK cell types
-      VERTEX         = 1,
-      /* POLY_VERTEX    = 2, // not supported */
-      LINE           = 3,
-      /* POLY_LINE      = 4, // not supported */
-      TRIANGLE       = 5,
-      /* TRIANGLE_STRIP = 6, // not supported */
-      POLYGON        = 7,
-      /* PIXEL          = 8, // not supported */
-      QUAD           = 9,
-      TETRA          = 10,
-      /* VOXEL          = 11, // not supported */
-      HEXAHEDRON     = 12,
-      WEDGE          = 13,
-      PYRAMID        = 14,
-      // Quadratic VTK cell types
-      QUADRATIC_EDGE       = 21,
-      QUADRATIC_TRIANGLE   = 22,
-      QUADRATIC_QUAD       = 23,
-      QUADRATIC_TETRA      = 24,
-      QUADRATIC_HEXAHEDRON = 25,
-      // Arbitrary order Lagrange elements
-      LAGRANGE_CURVE = 68,
-      LAGRANGE_TRIANGLE = 69,
-      LAGRANGE_QUADRILATERAL = 70,
-      LAGRANGE_TETRAHEDRON = 71,
-      LAGRANGE_HEXAHEDRON = 72,
-      LAGRANGE_WEDGE = 73,
-      LAGRANGE_PYRAMID = 74,
-    };
-    GeometryType to_geometry (std::uint8_t);
-
-    struct Map
+    // Map the field_type of T to DataTypes
+    template <class T>
+    Vtk::DataTypes dataTypeOf ()
     {
-      static std::map<std::string, DataTypes> to_datatype; // String -> DataTypes
-
-      static constexpr DataTypes typeImpl (MetaType<std::int8_t>)   { return INT8; }
-      static constexpr DataTypes typeImpl (MetaType<std::uint8_t>)  { return UINT8; }
-      static constexpr DataTypes typeImpl (MetaType<std::int16_t>)  { return INT16; }
-      static constexpr DataTypes typeImpl (MetaType<std::uint16_t>) { return UINT16; }
-      static constexpr DataTypes typeImpl (MetaType<std::int32_t>)  { return INT32; }
-      static constexpr DataTypes typeImpl (MetaType<std::uint32_t>) { return UINT32; }
-      static constexpr DataTypes typeImpl (MetaType<std::int64_t>)  { return INT64; }
-      static constexpr DataTypes typeImpl (MetaType<std::uint64_t>) { return UINT64; }
-      static constexpr DataTypes typeImpl (MetaType<float>)       { return FLOAT32; }
-      static constexpr DataTypes typeImpl (MetaType<double>)      { return FLOAT64; }
-      static constexpr DataTypes typeImpl (MetaType<long double>) { return FLOAT64; }
-
-      template <class T>
-      static constexpr DataTypes type () { return typeImpl(MetaType<typename FieldTraits<T>::field_type>{}); }
-    };
+      using F = typename FieldTraits<T>::field_type;
+      if constexpr (std::is_same_v<F, std::int8_t>)   { return Vtk::INT8; }
+      if constexpr (std::is_same_v<F, std::uint8_t>)  { return Vtk::UINT8; }
+      if constexpr (std::is_same_v<F, std::int16_t>)  { return Vtk::INT16; }
+      if constexpr (std::is_same_v<F, std::uint16_t>) { return Vtk::UINT16; }
+      if constexpr (std::is_same_v<F, std::int32_t>)  { return Vtk::INT32; }
+      if constexpr (std::is_same_v<F, std::uint32_t>) { return Vtk::UINT32; }
+      if constexpr (std::is_same_v<F, std::int64_t>)  { return Vtk::INT64; }
+      if constexpr (std::is_same_v<F, std::uint64_t>) { return Vtk::UINT64; }
+      if constexpr (std::is_same_v<F, float>)         { return Vtk::FLOAT32; }
+      if constexpr (std::is_same_v<F, double>)        { return Vtk::FLOAT64; }
+      if constexpr (std::is_same_v<F, long double>)   { return Vtk::FLOAT64; }
+      return Vtk::UNKNOWN;
+    }
 
     template <class> struct NoConstraint : std::true_type {};
 
@@ -153,6 +116,56 @@ namespace Dune
     }
 
 
+    enum CompressorTypes {
+      NONE = 0,
+      ZLIB,
+      LZ4,
+      LZMA
+    };
+    std::string to_string (CompressorTypes);
+
+
+    enum CellParametrization {
+      LINEAR,
+      QUADRATIC,
+      LAGRANGE
+    };
+
+
+    enum CellTypes : std::uint8_t {
+      // Linear VTK cell types
+      VERTEX         = 1,
+      /* POLY_VERTEX    = 2, // not supported */
+      LINE           = 3,
+      /* POLY_LINE      = 4, // not supported */
+      TRIANGLE       = 5,
+      /* TRIANGLE_STRIP = 6, // not supported */
+      POLYGON        = 7,
+      /* PIXEL          = 8, // not supported */
+      QUAD           = 9,
+      TETRA          = 10,
+      /* VOXEL          = 11, // not supported */
+      HEXAHEDRON     = 12,
+      WEDGE          = 13,
+      PYRAMID        = 14,
+      // Quadratic VTK cell types
+      QUADRATIC_EDGE       = 21,
+      QUADRATIC_TRIANGLE   = 22,
+      QUADRATIC_QUAD       = 23,
+      QUADRATIC_TETRA      = 24,
+      QUADRATIC_HEXAHEDRON = 25,
+      // Arbitrary order Lagrange elements
+      LAGRANGE_CURVE = 68,
+      LAGRANGE_TRIANGLE = 69,
+      LAGRANGE_QUADRILATERAL = 70,
+      LAGRANGE_TETRAHEDRON = 71,
+      LAGRANGE_HEXAHEDRON = 72,
+      LAGRANGE_WEDGE = 73,
+      LAGRANGE_PYRAMID = 74,
+    };
+    GeometryType to_geometry (std::uint8_t);
+
+
     /// Mapping of Dune geometry types to VTK cell types
     class CellType
     {
@@ -186,9 +199,10 @@ namespace Dune
     class FieldInfo
     {
     public:
-      FieldInfo (std::string name, int ncomps)
+      FieldInfo (std::string name, int ncomps = 1, Vtk::DataTypes type = Vtk::FLOAT32)
         : name_(std::move(name))
         , ncomps_(ncomps)
+        , dataType_(type)
       {}
 
       /// The name of the data field
@@ -198,14 +212,21 @@ namespace Dune
       }
 
       /// The number of components in the data field.
-      int ncomps () const
+      int numComponents () const
       {
         return ncomps_;
+      }
+
+      /// Return the data tpe of the data field.
+      Vtk::DataTypes dataType () const
+      {
+        return dataType_;
       }
 
     private:
       std::string name_;
       int ncomps_;
+      Vtk::DataTypes dataType_;
     };
 
   } // end namespace Vtk

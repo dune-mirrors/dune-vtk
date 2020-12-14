@@ -77,8 +77,8 @@ void VtkImageDataWriter<GV,DC>
   for (auto const& v : pointData_) {
     out << "<PDataArray"
         << " Name=\"" << v.name() << "\""
-        << " type=\"" << to_string(v.type()) << "\""
-        << " NumberOfComponents=\"" << v.ncomps() << "\""
+        << " type=\"" << to_string(v.dataType()) << "\""
+        << " NumberOfComponents=\"" << v.numComponents() << "\""
         << " />\n";
   }
   out << "</PPointData>\n";
@@ -88,8 +88,8 @@ void VtkImageDataWriter<GV,DC>
   for (auto const& v : cellData_) {
     out << "<PDataArray"
         << " Name=\"" << v.name() << "\""
-        << " type=\"" <<  to_string(v.type()) << "\""
-        << " NumberOfComponents=\"" << v.ncomps() << "\""
+        << " type=\"" <<  to_string(v.dataType()) << "\""
+        << " NumberOfComponents=\"" << v.numComponents() << "\""
         << " />\n";
   }
   out << "</PCellData>\n";

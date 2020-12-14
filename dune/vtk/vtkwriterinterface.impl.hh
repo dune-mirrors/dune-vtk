@@ -83,8 +83,8 @@ void VtkWriterInterface<GV,DC>
                VtkFunction const& fct, PositionTypes type,
                std::optional<std::size_t> timestep) const
 {
-  out << "<DataArray Name=\"" << fct.name() << "\" type=\"" << to_string(fct.type()) << "\""
-      << " NumberOfComponents=\"" << fct.ncomps() << "\" format=\"" << (format_ == Vtk::FormatTypes::ASCII ? "ascii\"" : "appended\"");
+  out << "<DataArray Name=\"" << fct.name() << "\" type=\"" << to_string(fct.dataType()) << "\""
+      << " NumberOfComponents=\"" << fct.numComponents() << "\" format=\"" << (format_ == Vtk::FormatTypes::ASCII ? "ascii\"" : "appended\"");
   if (timestep)
     out << " TimeStep=\"" << *timestep << "\"";
 
@@ -132,7 +132,7 @@ void VtkWriterInterface<GV,DC>
   ::writeDataAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   for (auto const& v : pointData_) {
-    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.type(), headertype_,
+    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.dataType(), headertype_,
     [&](auto f, auto h) {
       using F = typename decltype(f)::type;
       using H = typename decltype(h)::type;
@@ -141,7 +141,7 @@ void VtkWriterInterface<GV,DC>
   }
 
   for (auto const& v : cellData_) {
-    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.type(), headertype_,
+    Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(v.dataType(), headertype_,
     [&](auto f, auto h) {
       using F = typename decltype(f)::type;
       using H = typename decltype(h)::type;
@@ -352,9 +352,9 @@ template <class GV, class DC>
 std::string VtkWriterInterface<GV,DC>
   ::getNames (std::vector<VtkFunction> const& data) const
 {
-  auto scalar = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.ncomps() == 1; });
-  auto vector = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.ncomps() == 3; });
-  auto tensor = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.ncomps() == 9; });
+  auto scalar = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 1; });
+  auto vector = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 3; });
+  auto tensor = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 9; });
   return (scalar != data.end() ? " Scalars=\"" + scalar->name() + "\"" : "")
        + (vector != data.end() ? " Vectors=\"" + vector->name() + "\"" : "")
        + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");

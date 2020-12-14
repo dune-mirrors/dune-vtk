@@ -21,7 +21,7 @@ namespace Dune
 
     public:
       /// Constructor. Stores a shared pointer to the passed Dune::VTKFunction
-      VTKLocalFunctionWrapper (std::shared_ptr<VTKFunction<GridView> const> const& fct)
+      explicit VTKLocalFunctionWrapper (std::shared_ptr<VTKFunction<GridView> const> const& fct)
         : fct_(fct)
       {}
 
