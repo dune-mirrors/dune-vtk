@@ -8,6 +8,7 @@
 #include <dune/common/ftraits.hh>
 #include <dune/common/typelist.hh>
 #include <dune/geometry/type.hh>
+#include <dune/vtk/utility/errors.hh>
 
 namespace Dune
 {
