@@ -78,6 +78,7 @@ Vtk::RangeTypes rangeTypeOf (int ncomps)
 std::string to_string (Vtk::DataTypes type)
 {
   switch (type) {
+    case Vtk::DataTypes::UNKNOWN: return "unknown";
     case Vtk::DataTypes::INT8:    return "Int8";
     case Vtk::DataTypes::UINT8:   return "UInt8";
     case Vtk::DataTypes::INT16:   return "Int16";

@@ -1,0 +1,55 @@
+// -*- tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
+// vi: set et ts=4 sw=2 sts=2:
+
+#ifndef DUNE_PYTHON_VTK_WRITER_HH
+#define DUNE_PYTHON_VTK_WRITER_HH
+
+#include <dune/vtk/vtkwriter.hh>
+
+#include <dune/python/pybind11/pybind11.h>
+
+namespace Dune
+{
+
+  namespace Vtk
+  {
+
+    // registerVTKWriter
+    // -----------------
+
+    template< class Writer, class... options >
+    inline static void registerVtkWriter ( pybind11::handle scope,
+                                           pybind11::class_< Writer, options... > cls )
+    {
+      using GridView = typename Writer::GridView;
+      using VirtualizedGF = Dune::Vtk::Function<GridView>;
+
+      cls.def( pybind11::init( [] ( GridView &grid )
+        { return new Writer( grid ); } ),
+        pybind11::keep_alive< 1, 2 >() );
+
+      cls.def( "write",
+          [] ( Writer &writer, const std::string &name) {
+            writer.write( name );
+          },
+          pybind11::arg("name") );
+
+      cls.def( "write",
+          [] ( Writer &writer, const std::string &name, int number ) {
+            std::stringstream s; s << name << std::setw(5) << std::setfill('0') << number;
+            writer.write( s.str());
+          },
+          pybind11::arg("name"),
+          pybind11::arg("number") );
+      cls.def( "addPointData",
+          [] ( Writer &writer, VirtualizedGF &f) {
+            writer.addPointData(f);
+          },
+          pybind11::arg("f") );
+    }
+
+  } // namespace Python
+
+} // namespace Dune
+
+#endif // #ifndef DUNE_PYTHON_GRID_VTK_HH
