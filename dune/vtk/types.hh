@@ -15,16 +15,33 @@ namespace Dune
 {
   namespace Vtk
   {
+    /// Type used for representing the output format
     enum FormatTypes {
       ASCII      = 1<<0,
       BINARY     = 1<<1,
       COMPRESSED = 1<<2,
       APPENDED = BINARY | COMPRESSED
     };
-    std::string to_string (FormatTypes);
+    std::string to_string (Vtk::FormatTypes);
 
     /// Map the dune-grid OutputType to FormatTypes
-    FormatTypes formatTypeOf(Dune::VTK::OutputType);
+    Vtk::FormatTypes formatTypeOf(Dune::VTK::OutputType);
+
+
+    /// Type used to determine whether to limit output components to e.g. 3 (vector), or 9 (tensor)
+    enum class RangeTypes {
+      UNSPECIFIED,  //< The output components are not restricted
+      AUTO,         //< Detect the category automatically from number of components
+      SCALAR,       //< Use exactly 1 component
+      VECTOR,       //< Use exactly 3 components
+      TENSOR        //< Use exactly 9 components
+    };
+
+    // Map a dune-grid FieldInfo::Type to ValueTypes
+    Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type);
+
+    // Map a number of components to a corresponding value type
+    Vtk::RangeTypes rangeTypeOf (int ncomps);
 
 
     enum DataTypes {
@@ -36,7 +53,7 @@ namespace Dune
       FLOAT32 = 32,
       FLOAT64 = 64
     };
-    std::string to_string (DataTypes);
+    std::string to_string (Vtk::DataTypes);
 
     // Map a dune-grid Precision type to DataTypes
     Vtk::DataTypes dataTypeOf (Dune::VTK::Precision);
@@ -49,18 +66,18 @@ namespace Dune
     Vtk::DataTypes dataTypeOf ()
     {
       using F = typename FieldTraits<T>::field_type;
-      if constexpr (std::is_same_v<F, std::int8_t>)   { return Vtk::INT8; }
-      if constexpr (std::is_same_v<F, std::uint8_t>)  { return Vtk::UINT8; }
-      if constexpr (std::is_same_v<F, std::int16_t>)  { return Vtk::INT16; }
-      if constexpr (std::is_same_v<F, std::uint16_t>) { return Vtk::UINT16; }
-      if constexpr (std::is_same_v<F, std::int32_t>)  { return Vtk::INT32; }
-      if constexpr (std::is_same_v<F, std::uint32_t>) { return Vtk::UINT32; }
-      if constexpr (std::is_same_v<F, std::int64_t>)  { return Vtk::INT64; }
-      if constexpr (std::is_same_v<F, std::uint64_t>) { return Vtk::UINT64; }
-      if constexpr (std::is_same_v<F, float>)         { return Vtk::FLOAT32; }
-      if constexpr (std::is_same_v<F, double>)        { return Vtk::FLOAT64; }
-      if constexpr (std::is_same_v<F, long double>)   { return Vtk::FLOAT64; }
-      return Vtk::UNKNOWN;
+      if constexpr (std::is_same_v<F, std::int8_t>)   { return Vtk::DataTypes::INT8; }
+      if constexpr (std::is_same_v<F, std::uint8_t>)  { return Vtk::DataTypes::UINT8; }
+      if constexpr (std::is_same_v<F, std::int16_t>)  { return Vtk::DataTypes::INT16; }
+      if constexpr (std::is_same_v<F, std::uint16_t>) { return Vtk::DataTypes::UINT16; }
+      if constexpr (std::is_same_v<F, std::int32_t>)  { return Vtk::DataTypes::INT32; }
+      if constexpr (std::is_same_v<F, std::uint32_t>) { return Vtk::DataTypes::UINT32; }
+      if constexpr (std::is_same_v<F, std::int64_t>)  { return Vtk::DataTypes::INT64; }
+      if constexpr (std::is_same_v<F, std::uint64_t>) { return Vtk::DataTypes::UINT64; }
+      if constexpr (std::is_same_v<F, float>)         { return Vtk::DataTypes::FLOAT32; }
+      if constexpr (std::is_same_v<F, double>)        { return Vtk::DataTypes::FLOAT64; }
+      if constexpr (std::is_same_v<F, long double>)   { return Vtk::DataTypes::FLOAT64; }
+      return Vtk::DataTypes::UNKNOWN;
     }
 
     template <class> struct NoConstraint : std::true_type {};
@@ -199,10 +216,18 @@ namespace Dune
     class FieldInfo
     {
     public:
-      FieldInfo (std::string name, int ncomps = 1, Vtk::DataTypes type = Vtk::FLOAT32)
+      explicit FieldInfo (std::string name, int ncomps = 1,
+                          Vtk::RangeTypes rangeType = Vtk::RangeTypes::AUTO,
+                          Vtk::DataTypes dataType = Vtk::DataTypes::FLOAT32)
         : name_(std::move(name))
         , ncomps_(ncomps)
-        , dataType_(type)
+        , rangeType_(rangeType == Vtk::RangeTypes::AUTO ? rangeTypeOf(ncomps) : rangeType)
+        , dataType_(dataType)
+      {}
+
+      // Construct from dune-grid FieldInfo
+      FieldInfo (Dune::VTK::FieldInfo info)
+        : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()), dataTypeOf(info.precision()))
       {}
 
       /// The name of the data field
@@ -212,9 +237,15 @@ namespace Dune
       }
 
       /// The number of components in the data field.
-      int numComponents () const
+      int size () const
       {
         return ncomps_;
+      }
+
+      /// Return the category of the stored range
+      Vtk::RangeTypes rangeType () const
+      {
+        return rangeType_;
       }
 
       /// Return the data tpe of the data field.
@@ -226,6 +257,7 @@ namespace Dune
     private:
       std::string name_;
       int ncomps_;
+      Vtk::RangeTypes rangeType_;
       Vtk::DataTypes dataType_;
     };
 
