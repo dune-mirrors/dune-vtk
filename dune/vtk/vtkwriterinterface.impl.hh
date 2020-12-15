@@ -352,9 +352,9 @@ template <class GV, class DC>
 std::string VtkWriterInterface<GV,DC>
   ::getNames (std::vector<VtkFunction> const& data) const
 {
-  auto scalar = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 1; });
-  auto vector = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 3; });
-  auto tensor = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.numComponents() == 9; });
+  auto scalar = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.rangeType() == Vtk::RangeTypes::SCALAR; });
+  auto vector = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.rangeType() == Vtk::RangeTypes::VECTOR; });
+  auto tensor = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.rangeType() == Vtk::RangeTypes::TENSOR; });
   return (scalar != data.end() ? " Scalars=\"" + scalar->name() + "\"" : "")
        + (vector != data.end() ? " Vectors=\"" + vector->name() + "\"" : "")
        + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");

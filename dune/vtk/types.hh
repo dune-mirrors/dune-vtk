@@ -9,6 +9,7 @@
 #include <dune/common/typelist.hh>
 #include <dune/geometry/type.hh>
 #include <dune/grid/io/file/vtk/common.hh>
+#include <dune/vtk/utility/arguments.hh>
 #include <dune/vtk/utility/errors.hh>
 
 namespace Dune
@@ -36,6 +37,7 @@ namespace Dune
       VECTOR,       //< Use exactly 3 components
       TENSOR        //< Use exactly 9 components
     };
+    std::string to_string (Vtk::RangeTypes);
 
     // Map a dune-grid FieldInfo::Type to ValueTypes
     Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type);
@@ -216,14 +218,16 @@ namespace Dune
     class FieldInfo
     {
     public:
-      explicit FieldInfo (std::string name, int ncomps = 1,
-                          Vtk::RangeTypes rangeType = Vtk::RangeTypes::AUTO,
-                          Vtk::DataTypes dataType = Vtk::DataTypes::FLOAT32)
+      template <class... Args>
+      explicit FieldInfo (std::string name, Args... args)
         : name_(std::move(name))
-        , ncomps_(ncomps)
-        , rangeType_(rangeType == Vtk::RangeTypes::AUTO ? rangeTypeOf(ncomps) : rangeType)
-        , dataType_(dataType)
-      {}
+        , ncomps_(getArg<int,unsigned int,long,unsigned long>(args..., 1))
+        , rangeType_(getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::AUTO))
+        , dataType_(getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT32))
+      {
+        if (rangeType_ == Vtk::RangeTypes::AUTO)
+          rangeType_ = rangeTypeOf(ncomps_);
+      }
 
       // Construct from dune-grid FieldInfo
       FieldInfo (Dune::VTK::FieldInfo info)

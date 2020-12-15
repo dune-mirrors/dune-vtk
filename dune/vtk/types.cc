@@ -36,6 +36,21 @@ Vtk::FormatTypes formatTypeOf (Dune::VTK::OutputType o)
   }
 }
 
+
+std::string to_string (Vtk::RangeTypes type)
+{
+  switch (type) {
+    case Vtk::RangeTypes::UNSPECIFIED:  return "unspecified";
+    case Vtk::RangeTypes::AUTO:         return "auto";
+    case Vtk::RangeTypes::SCALAR:       return "scalar";
+    case Vtk::RangeTypes::VECTOR:       return "vector";
+    case Vtk::RangeTypes::TENSOR:       return "tensor";
+    default:
+      DUNE_THROW(RangeError, "RangeType not found.");
+      std::abort();
+  }
+}
+
 // Map a dune-grid FieldInfo::Type to ValueTypes
 Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type t)
 {

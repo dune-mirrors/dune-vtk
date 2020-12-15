@@ -3,6 +3,7 @@ dune_add_library("filesystem" OBJECT
 
 #install headers
 install(FILES
+  arguments.hh
   enum.hh
   errors.hh
   filesystem.hh
