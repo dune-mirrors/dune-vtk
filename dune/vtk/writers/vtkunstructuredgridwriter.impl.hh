@@ -115,7 +115,7 @@ void VtkUnstructuredGridWriter<GV,DC>
                                std::vector<std::pair<double, std::string>> const& timesteps,
                                std::vector<std::uint64_t> const& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED));
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED));
 
   std::vector<std::vector<pos_type>> offsets(timesteps.size()); // pos => offset
   this->writeHeader(out, "UnstructuredGrid");
@@ -283,7 +283,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   ::writeCells (std::ofstream& out, std::vector<pos_type>& offsets,
                 std::optional<std::size_t> timestep) const
 {
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     auto cells = dataCollector_->cells();
     out << "<DataArray type=\"Int64\" Name=\"connectivity\" format=\"ascii\"";
     if (timestep)
@@ -306,7 +306,7 @@ void VtkUnstructuredGridWriter<GV,DC>
     this->writeValuesAscii(out, cells.types);
     out << "</DataArray>\n";
   }
-  else { // Vtk::APPENDED format
+  else { // Vtk::FormatTypes::APPENDED format
     out << "<DataArray type=\"Int64\" Name=\"connectivity\" format=\"appended\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -344,7 +344,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   if (ids.empty())
     return;
 
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     out << "<DataArray type=\"UInt64\" Name=\"global_point_ids\" format=\"ascii\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -352,7 +352,7 @@ void VtkUnstructuredGridWriter<GV,DC>
     this->writeValuesAscii(out, ids);
     out << "</DataArray>\n";
   }
-  else { // Vtk::APPENDED format
+  else { // Vtk::FormatTypes::APPENDED format
     out << "<DataArray type=\"UInt64\" Name=\"global_point_ids\" format=\"appended\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -368,7 +368,7 @@ template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
 
   Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,
   [&](auto f, auto h) {

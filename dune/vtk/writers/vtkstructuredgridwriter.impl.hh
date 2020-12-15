@@ -116,7 +116,7 @@ template <class GV, class DC>
 void VtkStructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
 
   // write points
   Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,

@@ -42,11 +42,11 @@ template <class Grid, class Creator, class Field>
 void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& input, bool fillCreator)
 {
   clear();
-  compressor_ = Vtk::NONE;
-  Vtk::DataTypes header_type = Vtk::UINT32;
+  compressor_ = Vtk::CompressorTypes::NONE;
+  Vtk::DataTypes header_type = Vtk::DataTypes::UINT32;
   std::string data_id = "";
   std::string data_format = "";
-  Vtk::DataTypes data_type = Vtk::UNKNOWN;
+  Vtk::DataTypes data_type = Vtk::DataTypes::UNKNOWN;
   unsigned int data_components = 0;
   std::uint64_t data_offset = 0;
 
@@ -64,16 +64,16 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
         VTK_ASSERT_MSG(attr["byte_order"] == "LittleEndian", "LittleEndian byte order supported");
 
       if (attr["header_type"] == "UInt32")
-        header_type = Vtk::UINT32;
+        header_type = Vtk::DataTypes::UINT32;
       else if (attr["header_type"] == "UInt64")
-        header_type = Vtk::UINT64;
+        header_type = Vtk::DataTypes::UINT64;
 
       if (attr["compressor"] == "vtkZLibDataCompressor")
-        compressor_ = Vtk::ZLIB;
+        compressor_ = Vtk::CompressorTypes::ZLIB;
       else if (attr["compressor"] == "vtkLZ4DataCompressor")
-        compressor_ = Vtk::LZ4;
+        compressor_ = Vtk::CompressorTypes::LZ4;
       else if (attr["compressor"] == "vtkLZMADataCompressor")
-        compressor_ = Vtk::LZMA;
+        compressor_ = Vtk::CompressorTypes::LZMA;
 
       section = VTK_FILE;
     }
@@ -133,9 +133,9 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
       // determine FormatType
       data_format = Vtk::to_lower(attr["format"]);
       if (data_format == "appended") {
-        format_ = compressor_ != Vtk::NONE ? Vtk::COMPRESSED : Vtk::BINARY;
+        format_ = compressor_ != Vtk::CompressorTypes::NONE ? Vtk::FormatTypes::COMPRESSED : Vtk::FormatTypes::BINARY;
       } else {
-        format_ = Vtk::ASCII;
+        format_ = Vtk::FormatTypes::ASCII;
       }
 
       // Offset makes sense in appended mode only
@@ -249,8 +249,8 @@ void VtkReader<Grid,Creator,Field>::readParallelFileFromStream (std::ifstream& i
 {
   clear();
 
-  [[maybe_unused]] Vtk::DataTypes header_type = Vtk::UINT32;
-  compressor_ = Vtk::NONE;
+  [[maybe_unused]] Vtk::DataTypes header_type = Vtk::DataTypes::UINT32;
+  compressor_ = Vtk::CompressorTypes::NONE;
 
   Sections section = NO_SECTION;
   for (std::string line; std::getline(input, line); ) {
@@ -268,16 +268,16 @@ void VtkReader<Grid,Creator,Field>::readParallelFileFromStream (std::ifstream& i
         VTK_ASSERT_MSG(attr["byte_order"] == "LittleEndian", "LittleEndian byte order supported");
 
       if (attr["header_type"] == "UInt32")
-        header_type = Vtk::UINT32;
+        header_type = Vtk::DataTypes::UINT32;
       else if (attr["header_type"] == "UInt64")
-        header_type = Vtk::UINT64;
+        header_type = Vtk::DataTypes::UINT64;
 
       if (attr["compressor"] == "vtkZLibDataCompressor")
-        compressor_ = Vtk::ZLIB;
+        compressor_ = Vtk::CompressorTypes::ZLIB;
       else if (attr["compressor"] == "vtkLZ4DataCompressor")
-        compressor_ = Vtk::LZ4;
+        compressor_ = Vtk::CompressorTypes::LZ4;
       else if (attr["compressor"] == "vtkLZMADataCompressor")
-        compressor_ = Vtk::LZMA;
+        compressor_ = Vtk::CompressorTypes::LZMA;
 
       section = VTK_FILE;
     }
@@ -511,7 +511,7 @@ void VtkReader<Grid,Creator,Field>::readCellsAppended (MetaType<HeaderType>, std
   auto offsets_data = dataArray_["Cells.offsets"];
   auto connectivity_data = dataArray_["Cells.connectivity"];
 
-  VTK_ASSERT(types_data.type == Vtk::UINT8);
+  VTK_ASSERT(types_data.type == Vtk::DataTypes::UINT8);
   readAppended(input, vec_types, HeaderType(types_data.offset));
   VTK_ASSERT(vec_types.size() == numberOfCells_);
 
@@ -539,7 +539,7 @@ void VtkReader<Grid,Creator,Field>::readCellsAppended (MetaType<HeaderType>, std
 
   if (dataArray_.count("Cells.global_point_ids") > 0) {
     auto point_id_data = dataArray_["Cells.global_point_ids"];
-    VTK_ASSERT(point_id_data.type == Vtk::UINT64);
+    VTK_ASSERT(point_id_data.type == Vtk::DataTypes::UINT64);
     readAppended(input, vec_point_ids, HeaderType(point_id_data.offset));
     VTK_ASSERT(vec_point_ids.size() == numberOfPoints_);
   }
@@ -625,7 +625,7 @@ void VtkReader<Grid,Creator,Field>::readAppended (std::ifstream& input, std::vec
   std::vector<HeaderType> cbs; // compressed block sizes
 
   // read total size / block-size(s)
-  if (compressor_ != Vtk::NONE) {
+  if (compressor_ != Vtk::CompressorTypes::NONE) {
     input.read((char*)&num_blocks, sizeof(HeaderType));
     input.read((char*)&block_size, sizeof(HeaderType));
     input.read((char*)&last_block_size, sizeof(HeaderType));
@@ -644,7 +644,7 @@ void VtkReader<Grid,Creator,Field>::readAppended (std::ifstream& input, std::vec
   VTK_ASSERT(size > 0 && (size % sizeof(FloatType)) == 0);
   values.resize(size / sizeof(FloatType));
 
-  if (compressor_ != Vtk::NONE) {
+  if (compressor_ != Vtk::CompressorTypes::NONE) {
     // upper bound for compressed block-size
     HeaderType compressed_block_size = block_size + (block_size + 999)/1000 + 12;
     // number of values in the full blocks
@@ -655,13 +655,13 @@ void VtkReader<Grid,Creator,Field>::readAppended (std::ifstream& input, std::vec
       HeaderType bs = i < std::size_t(num_blocks-1) ? block_size : last_block_size;
 
       switch (compressor_) {
-        case Vtk::ZLIB:
+        case Vtk::CompressorTypes::ZLIB:
           read_compressed_zlib(values.data() + i*num_values, buffer_in.data(), bs, cbs[i], input);
           break;
-        case Vtk::LZ4:
+        case Vtk::CompressorTypes::LZ4:
           read_compressed_lz4(values.data() + i*num_values, buffer_in.data(), bs, cbs[i], input);
           break;
-        case Vtk::LZMA:
+        case Vtk::CompressorTypes::LZMA:
           read_compressed_lzma(values.data() + i*num_values, buffer_in.data(), bs, cbs[i], input);
           break;
         default:

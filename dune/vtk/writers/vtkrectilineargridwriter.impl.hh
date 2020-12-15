@@ -119,7 +119,7 @@ void VtkRectilinearGridWriter<GV,DC>
                       std::optional<std::size_t> timestep) const
 {
   std::string names = "xyz";
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     auto coordinates = dataCollector_->template coordinates<double>();
     for (std::size_t d = 0; d < 3; ++d) {
       out << "<DataArray type=\"" << to_string(datatype_) << "\" Name=\"" << names[d] << "\" format=\"ascii\"";
@@ -130,7 +130,7 @@ void VtkRectilinearGridWriter<GV,DC>
       out << "</DataArray>\n";
     }
   }
-  else { // Vtk::APPENDED format
+  else { // Vtk::FormatTypes::APPENDED format
     for (std::size_t j = 0; j < 3; ++j) {
       out << "<DataArray type=\"" << to_string(datatype_) << "\" Name=\"" << names[j] << "\" format=\"appended\"";
       if (timestep)
@@ -148,7 +148,7 @@ template <class GV, class DC>
 void VtkRectilinearGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
 
   // write coordinates along axis
   Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,

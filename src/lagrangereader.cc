@@ -55,7 +55,7 @@ int main(int argc, char** argv)
     auto& grid = *gridPtr;
     grid.globalRefine(2);
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.write(filename + "_out1.vtu");
   }
 
@@ -70,7 +70,7 @@ int main(int argc, char** argv)
     auto&& creator = reader.gridCreator();
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out2.vtu");
   }
@@ -86,7 +86,7 @@ int main(int argc, char** argv)
 
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::ASCII);
+    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out3.vtu");
   }

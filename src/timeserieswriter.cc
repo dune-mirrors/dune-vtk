@@ -29,7 +29,7 @@ void write (std::string prefix, GridView const& gridView)
   auto p1Analytic = makeAnalyticGridViewFunction([&c,&shift](auto const& x) -> float { return c.dot(x) + shift; }, gridView);
 
   using Writer = VtkUnstructuredGridWriter<GridView>;
-  VtkTimeseriesWriter<Writer> seriesWriter(gridView, Vtk::BINARY, Vtk::FLOAT32);
+  VtkTimeseriesWriter<Writer> seriesWriter(gridView, Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32);
   seriesWriter.addPointData(p1Analytic, "q1");
   seriesWriter.addCellData(p1Analytic, "q0");
   std::string filename = prefix + "_" + std::to_string(GridView::dimensionworld) + "d_binary32.vtu";
@@ -39,7 +39,7 @@ void write (std::string prefix, GridView const& gridView)
   }
   seriesWriter.write(filename);
 
-  Writer vtkWriter(gridView, Vtk::BINARY, Vtk::FLOAT32);
+  Writer vtkWriter(gridView, Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32);
   vtkWriter.addPointData(p1Analytic, "q1");
   vtkWriter.addCellData(p1Analytic, "q0");
   vtkWriter.write(filename);

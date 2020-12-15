@@ -67,17 +67,17 @@ namespace Dune
   // deduction guides
   template <class GridView,
     class = std::void_t<typename GridView::IndexSet>>
-  VtkRectilinearGridWriter(GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+  VtkRectilinearGridWriter(GridView const&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
     -> VtkRectilinearGridWriter<GridView, Vtk::StructuredDataCollector<GridView>>;
 
   template <class DataCollector,
     class = std::void_t<typename DataCollector::GridView>>
-  VtkRectilinearGridWriter(DataCollector&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+  VtkRectilinearGridWriter(DataCollector&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
     -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
 
   template <class DataCollector,
     class = std::void_t<typename DataCollector::GridView>>
-  VtkRectilinearGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+  VtkRectilinearGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
     -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
 
 } // end namespace Dune

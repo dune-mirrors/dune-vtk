@@ -52,7 +52,7 @@ std::string VtkWriterInterface<GV,DC>
     assert(serial_out.is_open());
 
     serial_out.imbue(std::locale::classic());
-    serial_out << std::setprecision(datatype_ == Vtk::FLOAT32
+    serial_out << std::setprecision(datatype_ == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::max_digits10
       : std::numeric_limits<double>::max_digits10);
 
@@ -66,7 +66,7 @@ std::string VtkWriterInterface<GV,DC>
     assert(parallel_out.is_open());
 
     parallel_out.imbue(std::locale::classic());
-    parallel_out << std::setprecision(datatype_ == Vtk::FLOAT32
+    parallel_out << std::setprecision(datatype_ == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::max_digits10
       : std::numeric_limits<double>::max_digits10);
 
@@ -84,11 +84,11 @@ void VtkWriterInterface<GV,DC>
                std::optional<std::size_t> timestep) const
 {
   out << "<DataArray Name=\"" << fct.name() << "\" type=\"" << to_string(fct.type()) << "\""
-      << " NumberOfComponents=\"" << fct.ncomps() << "\" format=\"" << (format_ == Vtk::ASCII ? "ascii\"" : "appended\"");
+      << " NumberOfComponents=\"" << fct.ncomps() << "\" format=\"" << (format_ == Vtk::FormatTypes::ASCII ? "ascii\"" : "appended\"");
   if (timestep)
     out << " TimeStep=\"" << *timestep << "\"";
 
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     out << ">\n";
     if (type == POINT_DATA)
       writeValuesAscii(out, dataCollector_->template pointData<double>(fct));
@@ -110,11 +110,11 @@ void VtkWriterInterface<GV,DC>
                 std::optional<std::size_t> timestep) const
 {
   out << "<DataArray type=\"" << to_string(datatype_) << "\""
-      << " NumberOfComponents=\"3\" format=\"" << (format_ == Vtk::ASCII ? "ascii\"" : "appended\"");
+      << " NumberOfComponents=\"3\" format=\"" << (format_ == Vtk::FormatTypes::ASCII ? "ascii\"" : "appended\"");
   if (timestep)
     out << " TimeStep=\"" << *timestep << "\"";
 
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     out << ">\n";
     writeValuesAscii(out, dataCollector_->template points<double>());
     out << "</DataArray>\n";
@@ -191,7 +191,7 @@ template <class GV, class DC>
 void VtkWriterInterface<GV,DC>
   ::writeValuesAscii (std::ofstream& out, std::vector<T> const& values) const
 {
-  assert(is_a(format_, Vtk::ASCII) && "Function should by called only in ascii mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::ASCII) && "Function should by called only in ascii mode!\n");
   std::size_t i = 0;
   for (auto const& v : values)
     out << Impl::printable(v) << (++i % 6 != 0 ? ' ' : '\n');
@@ -207,9 +207,9 @@ void VtkWriterInterface<GV,DC>
       << " type=\"" << type << "\""
       << " version=\"1.0\""
       << " header_type=\"" << to_string(headertype_) << "\"";
-  if (format_ != Vtk::ASCII)
+  if (format_ != Vtk::FormatTypes::ASCII)
     out << " byte_order=\"" << getEndian() << "\"";
-  if (compressor_ != Vtk::NONE)
+  if (compressor_ != Vtk::CompressorTypes::NONE)
     out << " compressor=\"" << to_string(compressor_) << "\"";
   out << ">\n";
 }
@@ -285,7 +285,7 @@ template <class GV, class DC>
 std::uint64_t VtkWriterInterface<GV,DC>
   ::writeValuesAppended (std::ofstream& out, std::vector<FloatType> const& values) const
 {
-  assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
   pos_type begin_pos = out.tellp();
 
   HeaderType size = values.size() * sizeof(FloatType);
@@ -296,7 +296,7 @@ std::uint64_t VtkWriterInterface<GV,DC>
 
   // write block-size(s)
   HeaderType zero = 0;
-  if (compressor_ != Vtk::NONE) {
+  if (compressor_ != Vtk::CompressorTypes::NONE) {
     out.write((char*)&num_blocks, sizeof(HeaderType));
     out.write((char*)&block_size, sizeof(HeaderType));
     out.write((char*)&last_block_size, sizeof(HeaderType));
@@ -309,7 +309,7 @@ std::uint64_t VtkWriterInterface<GV,DC>
   HeaderType compressed_block_size = block_size + (block_size + 999)/1000 + 12;
   std::vector<unsigned char> buffer(block_size);
   std::vector<unsigned char> buffer_out;
-  if (compressor_ != Vtk::NONE)
+  if (compressor_ != Vtk::CompressorTypes::NONE)
     buffer_out.resize(std::size_t(compressed_block_size));
 
   std::size_t num_values = block_size / sizeof(FloatType);
@@ -319,18 +319,18 @@ std::uint64_t VtkWriterInterface<GV,DC>
     HeaderType bs = Impl::writeValuesToBuffer<FloatType>(num_values, buffer.data(), values, i*num_values);
 
     switch (compressor_) {
-      case Vtk::NONE:
+      case Vtk::CompressorTypes::NONE:
         out.write((char*)buffer.data(), bs);
         break;
-      case Vtk::ZLIB:
+      case Vtk::CompressorTypes::ZLIB:
         cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
         out.write((char*)buffer_out.data(), cbs[i]);
         break;
-      case Vtk::LZ4:
+      case Vtk::CompressorTypes::LZ4:
         cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
         out.write((char*)buffer_out.data(), cbs[i]);
         break;
-      case Vtk::LZMA:
+      case Vtk::CompressorTypes::LZMA:
         cbs[i] = Impl::compressBuffer_zlib(buffer.data(), buffer_out.data(), bs, compressed_block_size, compression_level);
         out.write((char*)buffer_out.data(), cbs[i]);
         break;
@@ -338,7 +338,7 @@ std::uint64_t VtkWriterInterface<GV,DC>
   }
 
   pos_type end_pos = out.tellp();
-  if (compressor_ != Vtk::NONE) {
+  if (compressor_ != Vtk::CompressorTypes::NONE) {
     out.seekp(begin_pos + std::streamoff(3*sizeof(HeaderType)));
     out.write((char*)cbs.data(), std::streamsize(num_blocks*sizeof(HeaderType)));
     out.seekp(end_pos);

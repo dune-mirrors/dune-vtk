@@ -49,9 +49,9 @@ namespace Dune
      * the passed gridView.
      *
      * \param gridView  Implementation of Dune::GridView
-     * \param format    Format of the VTK file, either Vtk::BINARY, Vtk::ASCII, or Vtk::COMPRESSED
-     * \param datatype  Data type of a single component of the point coordinates [Vtk::FLOAT32]
-     * \param headertype  Integer type used in binary data headers [Vtk::UINT32]
+     * \param format    Format of the VTK file, either Vtk::FormatTypes::BINARY, Vtk::FormatTypes::ASCII, or Vtk::COMPRESSED
+     * \param datatype  Data type of a single component of the point coordinates [Vtk::DataTypes::FLOAT32]
+     * \param headertype  Integer type used in binary data headers [Vtk::DataTypes::UINT32]
      **/
     VtkWriterInterface (GridView const& gridView,
                         Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,

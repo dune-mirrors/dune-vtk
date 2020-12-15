@@ -57,14 +57,14 @@ int testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView con
 
   // ASCII files
   {
-    vtk.setFormat(Dune::Vtk::ASCII);
+    vtk.setFormat(Dune::Vtk::FormatTypes::ASCII);
     std::string name = vtk.write(prefix + "_ascii");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }
 
   // BINARY files
   {
-    vtk.setFormat(Dune::Vtk::BINARY);
+    vtk.setFormat(Dune::Vtk::FormatTypes::BINARY);
     std::string name = vtk.write(prefix + "_binary");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }

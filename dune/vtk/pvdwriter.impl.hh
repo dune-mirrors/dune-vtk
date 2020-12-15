@@ -39,7 +39,7 @@ void PvdWriter<W>
     assert(out.is_open());
 
     out.imbue(std::locale::classic());
-    out << std::setprecision(datatype_ == Vtk::FLOAT32
+    out << std::setprecision(datatype_ == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::max_digits10
       : std::numeric_limits<double>::max_digits10);
 
@@ -66,7 +66,7 @@ std::string PvdWriter<W>
     assert(out.is_open());
 
     out.imbue(std::locale::classic());
-    out << std::setprecision(datatype_ == Vtk::FLOAT32
+    out << std::setprecision(datatype_ == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::max_digits10
       : std::numeric_limits<double>::max_digits10);
 
@@ -85,7 +85,7 @@ void PvdWriter<W>
   out << "<VTKFile"
       << " type=\"Collection\""
       << " version=\"0.1\""
-      << (format_ != Vtk::ASCII ? " byte_order=\"" + vtkWriter_.getEndian() + "\"" : "")
+      << (format_ != Vtk::FormatTypes::ASCII ? " byte_order=\"" + vtkWriter_.getEndian() + "\"" : "")
       << (format_ == Vtk::COMPRESSED ? " compressor=\"vtkZLibDataCompressor\"" : "")
       << ">\n";
 
