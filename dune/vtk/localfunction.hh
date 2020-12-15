@@ -3,7 +3,7 @@
 #include <memory>
 #include <type_traits>
 
-#include <dune/common/std/type_traits.hh>
+#include <dune/common/typetraits.hh>
 
 #include "localfunctioninterface.hh"
 #include "legacyvtkfunction.hh"
@@ -28,21 +28,52 @@ namespace Dune
       template <class LF, class E>
       using HasBind = decltype(std::declval<LF>().bind(std::declval<E>()));
 
+    private:
+      struct RangeProxy
+      {
+        using value_type = double;
+        using field_type = double;
+
+        RangeProxy (LocalFunctionInterface<GridView> const& localFct,
+                    std::vector<int> const& components,
+                    LocalCoordinate const& local)
+          : localFct_(localFct)
+          , components_(components)
+          , local_(local)
+        {}
+
+        std::size_t size () const
+        {
+          return components_.size();
+        }
+
+        double operator[] (std::size_t i) const
+        {
+          return i < size() ? localFct_.evaluate(components_[i], local_) : 0.0;
+        }
+
+      private:
+        LocalFunctionInterface<GridView> const& localFct_;
+        std::vector<int> const& components_;
+        LocalCoordinate local_;
+      };
+
     public:
       /// Construct the Vtk::LocalFunction from any function object that has a bind(element) method.
       template <class LF,
         disableCopyMove<Self, LF> = 0,
         class = void_t<HasBind<LF,Entity>> >
-      LocalFunction (LF&& lf)
+      explicit LocalFunction (LF&& lf)
         : localFct_(std::make_shared<LocalFunctionWrapper<GridView,LF>>(std::forward<LF>(lf)))
       {}
 
       /// Construct a Vtk::LocalFunction from a legacy VTKFunction
-      LocalFunction (std::shared_ptr<VTKFunction<GridView> const> const& lf)
+      explicit LocalFunction (std::shared_ptr<VTKFunction<GridView> const> const& lf)
         : localFct_(std::make_shared<VTKLocalFunctionWrapper<GridView>>(lf))
       {}
 
-      /// Allow the default construction of a Vtk::LocalFunction
+      /// Allow the default construction of a Vtk::LocalFunction. After construction, the
+      /// LocalFunction is in an invalid state.
       LocalFunction () = default;
 
       /// Bind the function to the grid entity
@@ -59,15 +90,28 @@ namespace Dune
         localFct_->unbind();
       }
 
-      /// Evaluate the `comp` component of the Range value at local coordinate `xi`
-      double evaluate (int comp, LocalCoordinate const& xi) const
+      /// Return a proxy object to access the components of the range vector
+      RangeProxy operator() (LocalCoordinate const& xi) const
       {
         assert(bool(localFct_));
-        return localFct_->evaluate(comp, xi);
+        return {*localFct_, components_, xi};
+      }
+
+      /// Evaluate the `c`th component of the Range value at local coordinate `xi`
+      double evaluate (int c, LocalCoordinate const& xi) const
+      {
+        assert(bool(localFct_));
+        return c < components_.size() ? localFct_->evaluate(components_[c], xi) : 0.0;
+      }
+
+      void setComponents (std::vector<int> components)
+      {
+        components_ = std::move(components);
       }
 
     private:
       std::shared_ptr<LocalFunctionInterface<GridView>> localFct_ = nullptr;
+      std::vector<int> components_;
     };
 
   } // end namespace Vtk

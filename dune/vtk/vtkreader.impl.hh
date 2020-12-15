@@ -117,7 +117,7 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
       bool closed = false;
       auto attr = parseXml(line, closed);
 
-      data_type = Vtk::Map::to_datatype[attr["type"]];
+      data_type = Vtk::dataTypeOf(attr["type"]);
 
       // Use Section.Name as id
       data_id = toString(section) + "." + attr["Name"];

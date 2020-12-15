@@ -97,6 +97,9 @@ namespace Dune
      * assignable to the function wrapper \ref Vtk::Function. Additional argument
      * for output datatype and number of components can be passed. See \ref Vtk::Function
      * Constructor for possible arguments.
+     *
+     * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
+     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
      **/
     template <class Function, class... Args>
     VtkWriterInterface& addPointData (Function&& fct, Args&&... args)
@@ -111,6 +114,9 @@ namespace Dune
      * The global function must be assignable to the function wrapper \ref Vtk::Function.
      * Additional argument for output datatype and number of components can be passed.
      * See \ref Vtk::Function Constructor for possible arguments.
+     *
+     * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
+     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
      **/
     template <class Function, class... Args>
     VtkWriterInterface& addCellData (Function&& fct, Args&&... args)

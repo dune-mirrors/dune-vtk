@@ -119,7 +119,7 @@ namespace Dune
       template <class T, class GlobalFunction>
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
-        std::vector<T> data(numPoints_ * fct.ncomps());
+        std::vector<T> data(numPoints_ * fct.numComponents());
         auto const& indexSet = gridView_.indexSet();
         auto localFct = localFunction(fct);
         for (auto const& e : elements(gridView_, partition)) {
@@ -127,8 +127,8 @@ namespace Dune
           Vtk::CellType cellType{e.type()};
           auto refElem = referenceElement(e.geometry());
           for (unsigned int j = 0; j < e.subEntities(dim); ++j) {
-            std::size_t idx = fct.ncomps() * indexMap_[indexSet.subIndex(e,cellType.permutation(j),dim)];
-            for (int comp = 0; comp < fct.ncomps(); ++comp)
+            std::size_t idx = fct.numComponents() * indexMap_[indexSet.subIndex(e,cellType.permutation(j),dim)];
+            for (int comp = 0; comp < fct.numComponents(); ++comp)
               data[idx + comp] = T(localFct.evaluate(comp, refElem.position(cellType.permutation(j),dim)));
           }
           localFct.unbind();

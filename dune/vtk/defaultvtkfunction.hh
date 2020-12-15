@@ -21,14 +21,11 @@ namespace Dune
       using Entity = typename Interface::Entity;
       using LocalCoordinate = typename Interface::LocalCoordinate;
 
-      template <class F, class D>
-      using Range = std::decay_t<decltype(std::declval<F>()(std::declval<D>()))>;
-
     public:
       /// Constructor. Stores a copy of the passed `localFct` in a local variable.
       template <class LocalFct,
         disableCopyMove<Self, LocalFct> = 0>
-      LocalFunctionWrapper (LocalFct&& localFct)
+      explicit LocalFunctionWrapper (LocalFct&& localFct)
         : localFct_(std::forward<LocalFct>(localFct))
       {}
 
@@ -67,22 +64,22 @@ namespace Dune
         return comp < N ? vec[comp] : 0.0;
       }
 
-    // Evaluate a component of a vector valued data
-    template <class T,
-      std::enable_if_t<IsIndexable<T,int>::value, int> = 0>
-    double evaluateImpl (int comp, T const& value) const
-    {
-      return value[comp];
-    }
+      // Evaluate a component of a vector valued data
+      template <class T,
+        std::enable_if_t<IsIndexable<T,int>::value, int> = 0>
+      double evaluateImpl (int comp, T const& value) const
+      {
+        return value[comp];
+      }
 
-    // Return the scalar values
-    template <class T,
-      std::enable_if_t<not IsIndexable<T,int>::value, int> = 0>
-    double evaluateImpl (int comp, T const& value) const
-    {
-      assert(comp == 0);
-      return value;
-    }
+      // Return the scalar values
+      template <class T,
+        std::enable_if_t<not IsIndexable<T,int>::value, int> = 0>
+      double evaluateImpl (int comp, T const& value) const
+      {
+        assert(comp == 0);
+        return value;
+      }
 
     private:
       LocalFunction localFct_;

@@ -1,43 +1,130 @@
 #include "types.hh"
 
 #include <iostream>
+#include <map>
 
 #include <dune/common/exceptions.hh>
 
 namespace Dune {
 namespace Vtk {
 
-std::string to_string (FormatTypes type)
+std::string to_string (Vtk::FormatTypes type)
 {
   switch (type) {
-    case ASCII:      return "ascii";
-    case BINARY:     return "binary";
-    case COMPRESSED: return "compressed";
-    case APPENDED:   return "appended";
+    case Vtk::FormatTypes::ASCII:      return "ascii";
+    case Vtk::FormatTypes::BINARY:     return "binary";
+    case Vtk::FormatTypes::COMPRESSED: return "compressed";
+    case Vtk::FormatTypes::APPENDED:   return "appended";
     default:
       DUNE_THROW(RangeError, "FormatType not found.");
       std::abort();
   }
 }
 
-std::string to_string (DataTypes type)
+Vtk::FormatTypes formatTypeOf (Dune::VTK::OutputType o)
+{
+  switch (o) {
+    case Dune::VTK::ascii:          return Vtk::FormatTypes::ASCII;
+ // case Dune::VTK::base64:         return Vtk::FormatTypes::BASE64;
+    case Dune::VTK::appendedraw:    return Vtk::FormatTypes::BINARY;
+ // case Dune::VTK::appendedbase64: return Vtk::FormatTypes::BASE64;
+ // case Dune::VTK::binarycompressed:   return Vtk::FormatTypes::COMPRESSED;
+ // case Dune::VTK::compressedappended: return Vtk::FormatTypes::COMPRESSED;
+    default:
+      DUNE_THROW(RangeError, "OutputType not supported.");
+      std::abort();
+  }
+}
+
+
+std::string to_string (Vtk::RangeTypes type)
 {
   switch (type) {
-    case INT8:    return "Int8";
-    case UINT8:   return "UInt8";
-    case INT16:   return "Int16";
-    case UINT16:  return "UInt16";
-    case INT32:   return "Int32";
-    case UINT32:  return "UInt32";
-    case INT64:   return "Int64";
-    case UINT64:  return "UInt64";
-    case FLOAT32: return "Float32";
-    case FLOAT64: return "Float64";
+    case Vtk::RangeTypes::UNSPECIFIED:  return "unspecified";
+    case Vtk::RangeTypes::AUTO:         return "auto";
+    case Vtk::RangeTypes::SCALAR:       return "scalar";
+    case Vtk::RangeTypes::VECTOR:       return "vector";
+    case Vtk::RangeTypes::TENSOR:       return "tensor";
+    default:
+      DUNE_THROW(RangeError, "RangeType not found.");
+      std::abort();
+  }
+}
+
+// Map a dune-grid FieldInfo::Type to ValueTypes
+Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type t)
+{
+  switch (t) {
+    case Dune::VTK::FieldInfo::Type::scalar: return Vtk::RangeTypes::UNSPECIFIED;
+    case Dune::VTK::FieldInfo::Type::vector: return Vtk::RangeTypes::VECTOR;
+    case Dune::VTK::FieldInfo::Type::tensor: return Vtk::RangeTypes::TENSOR;
+    default:
+      DUNE_THROW(RangeError, "FieldInfo::Type not supported.");
+      std::abort();
+  }
+}
+
+// Map a number of components to a corresponding value type
+Vtk::RangeTypes rangeTypeOf (int ncomps)
+{
+  return ncomps > 9 ? Vtk::RangeTypes::UNSPECIFIED :
+         ncomps > 3 ? Vtk::RangeTypes::TENSOR :
+         ncomps > 1 ? Vtk::RangeTypes::VECTOR :
+                      Vtk::RangeTypes::SCALAR;
+}
+
+
+std::string to_string (Vtk::DataTypes type)
+{
+  switch (type) {
+    case Vtk::DataTypes::INT8:    return "Int8";
+    case Vtk::DataTypes::UINT8:   return "UInt8";
+    case Vtk::DataTypes::INT16:   return "Int16";
+    case Vtk::DataTypes::UINT16:  return "UInt16";
+    case Vtk::DataTypes::INT32:   return "Int32";
+    case Vtk::DataTypes::UINT32:  return "UInt32";
+    case Vtk::DataTypes::INT64:   return "Int64";
+    case Vtk::DataTypes::UINT64:  return "UInt64";
+    case Vtk::DataTypes::FLOAT32: return "Float32";
+    case Vtk::DataTypes::FLOAT64: return "Float64";
     default:
       DUNE_THROW(RangeError, "DataType not found.");
       std::abort();
   }
 }
+
+Vtk::DataTypes dataTypeOf (Dune::VTK::Precision p)
+{
+  switch (p) {
+    case Dune::VTK::Precision::int32:    return Vtk::DataTypes::INT32;
+    case Dune::VTK::Precision::uint8:    return Vtk::DataTypes::UINT8;
+    case Dune::VTK::Precision::uint32:   return Vtk::DataTypes::UINT32;
+    case Dune::VTK::Precision::float32:  return Vtk::DataTypes::FLOAT32;
+    case Dune::VTK::Precision::float64:  return Vtk::DataTypes::FLOAT64;
+    default:
+      DUNE_THROW(RangeError, "Precision not supported.");
+      std::abort();
+  }
+}
+
+Vtk::DataTypes dataTypeOf (std::string s)
+{
+  static const std::map<std::string, Vtk::DataTypes> to_datatype{
+    {"Int8",    Vtk::DataTypes::INT8},
+    {"UInt8",   Vtk::DataTypes::UINT8},
+    {"Int16",   Vtk::DataTypes::INT16},
+    {"UInt16",  Vtk::DataTypes::UINT16},
+    {"Int32",   Vtk::DataTypes::INT32},
+    {"UInt32",  Vtk::DataTypes::UINT32},
+    {"Int64",   Vtk::DataTypes::INT64},
+    {"UInt64",  Vtk::DataTypes::UINT64},
+    {"Float32", Vtk::DataTypes::FLOAT32},
+    {"Float64", Vtk::DataTypes::FLOAT64}
+  };
+  auto it = to_datatype.find(s);
+  return it != to_datatype.end() ? it->second : Vtk::DataTypes::UNKNOWN;
+}
+
 
 std::string to_string (CompressorTypes type)
 {
@@ -50,6 +137,7 @@ std::string to_string (CompressorTypes type)
       std::abort();
   }
 }
+
 
 GeometryType to_geometry (std::uint8_t cell)
 {
@@ -82,21 +170,6 @@ GeometryType to_geometry (std::uint8_t cell)
       std::abort();
   }
 }
-
-
-std::map<std::string, DataTypes> Map::to_datatype = {
-  {"Int8",    INT8},
-  {"UInt8",   UINT8},
-  {"Int16",   INT16},
-  {"UInt16",  UINT16},
-  {"Int32",   INT32},
-  {"UInt32",  UINT32},
-  {"Int64",   INT64},
-  {"UInt64",  UINT64},
-  {"Float32", FLOAT32},
-  {"Float64", FLOAT64}
-};
-
 
 
 CellType::CellType (GeometryType const& t, CellParametrization parametrization)

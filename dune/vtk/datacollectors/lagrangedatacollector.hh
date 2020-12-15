@@ -154,7 +154,7 @@ namespace Dune
       template <class T, class GlobalFunction>
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
-        int nComps = fct.ncomps();
+        int nComps = fct.numComponents();
         std::vector<T> data(this->numPoints() * nComps);
         auto const& indexSet = gridView_.indexSet();
 
