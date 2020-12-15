@@ -33,6 +33,13 @@ namespace Dune
     };
     std::string to_string (DataTypes);
 
+    enum CompressorTypes {
+      NONE = 0,
+      ZLIB,
+      LZ4,
+      LZMA
+    };
+
     enum CellParametrization {
       LINEAR,
       QUADRATIC,

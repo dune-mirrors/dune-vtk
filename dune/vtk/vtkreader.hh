@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <dune/common/shared_ptr.hh>
+#include <dune/common/typelist.hh>
 #include <dune/common/typeutilities.hh>
 
 #include <dune/vtk/filereader.hh>
@@ -165,35 +166,35 @@ namespace Dune
 #endif
 
   private:
-    // Read values stored on the cells with name `name`
-    Sections readCellData (std::ifstream& /*input*/, std::string /*name*/);
+    // Read values stored on the cells with ID `id`
+    Sections readCellData (std::ifstream& input, std::string id);
 
-    template <class T>
-    void readCellDataAppended (std::ifstream& /*input*/, std::string /*name*/);
+    template <class F, class H>
+    void readCellDataAppended (MetaType<F>, MetaType<H>, std::ifstream& input, std::string id);
 
-    // Read values stored on the points with name `name`
-    Sections readPointData (std::ifstream& /*input*/, std::string /*name*/);
+    // Read values stored on the points with ID `id`
+    Sections readPointData (std::ifstream& input, std::string id);
 
-    template <class T>
-    void readPointDataAppended (std::ifstream& /*input*/, std::string /*name*/);
+    template <class F, class H>
+    void readPointDataAppended (MetaType<F>, MetaType<H>, std::ifstream& input, std::string id);
 
 
     // Read vertex coordinates from `input` stream and store in into `factory`
-    Sections readPoints (std::ifstream& input, std::string name);
+    Sections readPoints (std::ifstream& input, std::string id);
 
-    template <class T>
-    void readPointsAppended (std::ifstream& input);
+    template <class F, class H>
+    void readPointsAppended (MetaType<F>, MetaType<H>, std::ifstream& input);
 
 
     // Read cell type, cell offsets and connectivity from `input` stream
-    Sections readCells (std::ifstream& input, std::string name);
+    Sections readCells (std::ifstream& input, std::string id);
 
-    void readCellsAppended (std::ifstream& input);
-
+    template <class H>
+    void readCellsAppended (MetaType<H>, std::ifstream& input);
 
     // Read data from appended section in vtk file, starting from `offset`
-    template <class T>
-    void readAppended (std::ifstream& input, std::vector<T>& values, std::uint64_t offset);
+    template <class FloatType, class HeaderType>
+    void readAppended (std::ifstream& input, std::vector<FloatType>& values, HeaderType offset);
 
     // Test whether line belongs to section
     bool isSection (std::string line,
@@ -229,6 +230,9 @@ namespace Dune
 
     /// Data format, i.e. ASCII, BINARY or COMPRESSED. Read from xml attributes.
     Vtk::FormatTypes format_;
+
+    /// Type of compression algorithm used for binary data
+    Vtk::CompressorTypes compressor_;
 
     // Temporary data to construct the grid elements
     std::vector<GlobalCoordinate> vec_points;
