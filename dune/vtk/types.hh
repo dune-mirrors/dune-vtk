@@ -92,22 +92,23 @@ namespace Dune
       static constexpr DataTypes type () { return typeImpl(MetaType<typename FieldTraits<T>::field_type>{}); }
     };
 
+    template <class> struct NoConstraint : std::true_type {};
 
     /// Map a given enum DataType to a type passed to Caller as \ref MetaType
-    template <class Caller>
+    template <template <class> class C = NoConstraint, class Caller>
     void mapDataTypes (Vtk::DataTypes t, Caller caller)
     {
       switch (t) {
-        case INT8:    caller(MetaType<std::int8_t>{});   break;
-        case UINT8:   caller(MetaType<std::uint8_t>{});  break;
-        case INT16:   caller(MetaType<std::int16_t>{});  break;
-        case UINT16:  caller(MetaType<std::uint16_t>{}); break;
-        case INT32:   caller(MetaType<std::int32_t>{});  break;
-        case UINT32:  caller(MetaType<std::uint32_t>{}); break;
-        case INT64:   caller(MetaType<std::int64_t>{});  break;
-        case UINT64:  caller(MetaType<std::uint64_t>{}); break;
-        case FLOAT32: caller(MetaType<float>{});         break;
-        case FLOAT64: caller(MetaType<double>{});        break;
+        case INT8:    if constexpr(C<std::int8_t>::value)   caller(MetaType<std::int8_t>{});   break;
+        case UINT8:   if constexpr(C<std::uint8_t>::value)  caller(MetaType<std::uint8_t>{});  break;
+        case INT16:   if constexpr(C<std::int16_t>::value)  caller(MetaType<std::int16_t>{});  break;
+        case UINT16:  if constexpr(C<std::uint16_t>::value) caller(MetaType<std::uint16_t>{}); break;
+        case INT32:   if constexpr(C<std::int32_t>::value)  caller(MetaType<std::int32_t>{});  break;
+        case UINT32:  if constexpr(C<std::uint32_t>::value) caller(MetaType<std::uint32_t>{}); break;
+        case INT64:   if constexpr(C<std::int64_t>::value)  caller(MetaType<std::int64_t>{});  break;
+        case UINT64:  if constexpr(C<std::uint64_t>::value) caller(MetaType<std::uint64_t>{}); break;
+        case FLOAT32: if constexpr(C<float>::value)         caller(MetaType<float>{});         break;
+        case FLOAT64: if constexpr(C<double>::value)        caller(MetaType<double>{});        break;
         default:
           VTK_ASSERT_MSG(false, "Unsupported type " + to_string(t));
           break;
@@ -115,23 +116,28 @@ namespace Dune
     }
 
     /// Map two DataTypes as type parameters to the Caller
-    template <class Caller>
+    template <template <class> class Constraint1 = NoConstraint,
+              template <class> class Constraint2 = NoConstraint,
+              class Caller>
     void mapDataTypes (Vtk::DataTypes t1, Vtk::DataTypes t2, Caller caller)
     {
-      mapDataTypes(t1, [&](auto type1) {
-        mapDataTypes(t2, [&](auto type2) {
+      mapDataTypes<Constraint1>(t1, [&](auto type1) {
+        mapDataTypes<Constraint2>(t2, [&](auto type2) {
           caller(type1, type2);
         });
       });
     }
 
     /// Map three DataTypes as type parameters to the Caller
-    template <class Caller>
+    template <template <class> class Constraint1 = NoConstraint,
+              template <class> class Constraint2 = NoConstraint,
+              template <class> class Constraint3 = NoConstraint,
+              class Caller>
     void mapDataTypes (Vtk::DataTypes t1, Vtk::DataTypes t2, Vtk::DataTypes t3, Caller caller)
     {
-      mapDataTypes(t1, [&](auto type1) {
-        mapDataTypes(t2, [&](auto type2) {
-          mapDataTypes(t3, [&](auto type3) {
+      mapDataTypes<Constraint1>(t1, [&](auto type1) {
+        mapDataTypes<Constraint2>(t2, [&](auto type2) {
+          mapDataTypes<Constraint3>(t3, [&](auto type3) {
             caller(type1, type2, type3);
           });
         });
