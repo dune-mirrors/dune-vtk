@@ -115,7 +115,7 @@ void VtkUnstructuredGridWriter<GV,DC>
                                std::vector<std::pair<double, std::string>> const& timesteps,
                                std::vector<std::uint64_t> const& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED));
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED));
 
   std::vector<std::vector<pos_type>> offsets(timesteps.size()); // pos => offset
   this->writeHeader(out, "UnstructuredGrid");
@@ -283,7 +283,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   ::writeCells (std::ofstream& out, std::vector<pos_type>& offsets,
                 std::optional<std::size_t> timestep) const
 {
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     auto cells = dataCollector_->cells();
     out << "<DataArray type=\"Int64\" Name=\"connectivity\" format=\"ascii\"";
     if (timestep)
@@ -306,7 +306,7 @@ void VtkUnstructuredGridWriter<GV,DC>
     this->writeValuesAscii(out, cells.types);
     out << "</DataArray>\n";
   }
-  else { // Vtk::APPENDED format
+  else { // Vtk::FormatTypes::APPENDED format
     out << "<DataArray type=\"Int64\" Name=\"connectivity\" format=\"appended\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -333,6 +333,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   }
 }
 
+
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writePointIds (std::ofstream& out,
@@ -343,7 +344,7 @@ void VtkUnstructuredGridWriter<GV,DC>
   if (ids.empty())
     return;
 
-  if (format_ == Vtk::ASCII) {
+  if (format_ == Vtk::FormatTypes::ASCII) {
     out << "<DataArray type=\"UInt64\" Name=\"global_point_ids\" format=\"ascii\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -351,7 +352,7 @@ void VtkUnstructuredGridWriter<GV,DC>
     this->writeValuesAscii(out, ids);
     out << "</DataArray>\n";
   }
-  else { // Vtk::APPENDED format
+  else { // Vtk::FormatTypes::APPENDED format
     out << "<DataArray type=\"UInt64\" Name=\"global_point_ids\" format=\"appended\"";
     if (timestep)
       out << " TimeStep=\"" << *timestep << "\"";
@@ -362,26 +363,32 @@ void VtkUnstructuredGridWriter<GV,DC>
   }
 }
 
+
 template <class GV, class DC>
 void VtkUnstructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
-  assert(is_a(format_, Vtk::APPENDED) && "Function should by called only in appended mode!\n");
+  assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
 
-  // write points
-  blocks.push_back( datatype_ == Vtk::FLOAT32
-    ? this->writeValuesAppended(out, dataCollector_->template points<float>())
-    : this->writeValuesAppended(out, dataCollector_->template points<double>()) );
+  Vtk::mapDataTypes<std::is_floating_point, std::is_integral>(datatype_, headertype_,
+  [&](auto f, auto h) {
+    using F = typename decltype(f)::type;
+    using H = typename decltype(h)::type;
 
-  // write conncetivity, offsets, and types
-  auto cells = dataCollector_->cells();
-  blocks.push_back(this->writeValuesAppended(out, cells.connectivity));
-  blocks.push_back(this->writeValuesAppended(out, cells.offsets));
-  blocks.push_back(this->writeValuesAppended(out, cells.types));
+    // write points
+    blocks.push_back(this->template writeValuesAppended<H>(out, dataCollector_->template points<F>()));
 
-  auto ids = dataCollector_->pointIds();
-  if (!ids.empty())
-    blocks.push_back(this->writeValuesAppended(out, ids));
+    // write connectivity, offsets, and types
+    auto cells = dataCollector_->cells();
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.connectivity));
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.offsets));
+    blocks.push_back(this->template writeValuesAppended<H>(out, cells.types));
+
+    // optionally, write global point IDs
+    auto ids = dataCollector_->pointIds();
+    if (!ids.empty())
+      blocks.push_back(this->template writeValuesAppended<H>(out, ids));
+  });
 }
 
 } // end namespace Dune

@@ -49,30 +49,35 @@ namespace Dune
      * the passed gridView.
      *
      * \param gridView  Implementation of Dune::GridView
-     * \param format    Format of the VTK file, either Vtk::BINARY, Vtk::ASCII, or Vtk::COMPRESSED
-     * \param datatype  Output datatype used for coordinates and other global floating point values
+     * \param format    Format of the VTK file, either Vtk::FormatTypes::BINARY, Vtk::FormatTypes::ASCII, or Vtk::COMPRESSED
+     * \param datatype  Data type of a single component of the point coordinates [Vtk::DataTypes::FLOAT32]
+     * \param headertype  Integer type used in binary data headers [Vtk::DataTypes::UINT32]
      **/
     VtkWriterInterface (GridView const& gridView,
-                        Vtk::FormatTypes format = Vtk::BINARY,
-                        Vtk::DataTypes datatype = Vtk::FLOAT32)
-      : VtkWriterInterface(std::make_shared<DataCollector>(gridView), format, datatype)
+                        Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,
+                        Vtk::DataTypes datatype = Vtk::DataTypes::FLOAT32,
+                        Vtk::DataTypes headertype = Vtk::DataTypes::UINT32)
+      : VtkWriterInterface(std::make_shared<DataCollector>(gridView), format, datatype, headertype)
     {}
 
     /// \brief Constructor, wraps the passed DataCollector in a non-destroying shared_ptr
     VtkWriterInterface (DataCollector& dataCollector,
-                        Vtk::FormatTypes format = Vtk::BINARY,
-                        Vtk::DataTypes datatype = Vtk::FLOAT32)
-      : VtkWriterInterface(stackobject_to_shared_ptr(dataCollector), format, datatype)
+                        Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,
+                        Vtk::DataTypes datatype = Vtk::DataTypes::FLOAT32,
+                        Vtk::DataTypes headertype = Vtk::DataTypes::UINT32)
+      : VtkWriterInterface(stackobject_to_shared_ptr(dataCollector), format, datatype, headertype)
     {}
 
     /// \brief Constructor, stores the passed DataCollector
     VtkWriterInterface (std::shared_ptr<DataCollector> dataCollector,
-                        Vtk::FormatTypes format = Vtk::BINARY,
-                        Vtk::DataTypes datatype = Vtk::FLOAT32)
+                        Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,
+                        Vtk::DataTypes datatype = Vtk::DataTypes::FLOAT32,
+                        Vtk::DataTypes headertype = Vtk::DataTypes::UINT32)
       : dataCollector_(std::move(dataCollector))
     {
       setFormat(format);
       setDatatype(datatype);
+      setHeadertype(headertype);
     }
 
 
@@ -120,18 +125,41 @@ namespace Dune
     {
       format_ = format;
 
-#if !HAVE_VTK_ZLIB
-      if (format_ == Vtk::COMPRESSED) {
+      if (format_ == Vtk::FormatTypes::COMPRESSED) {
+#if HAVE_VTK_ZLIB
+        compressor_ = Vtk::CompressorTypes::ZLIB;
+#else
         std::cout << "Dune is compiled without compression. Falling back to BINARY VTK output!\n";
-        format_ = Vtk::BINARY;
-      }
+        format_ = Vtk::FormatTypes::BINARY;
 #endif
+      } else {
+        compressor_ = Vtk::CompressorTypes::NONE;
+      }
+
     }
 
-    // Sets the global datatype used for coordinates and other global float values
+    /// Sets the global datatype used for coordinates and other global float values
     void setDatatype (Vtk::DataTypes datatype)
     {
       datatype_ = datatype;
+    }
+
+    /// Sets the integer type used in binary data headers
+    void setHeadertype (Vtk::DataTypes datatype)
+    {
+      headertype_ = datatype;
+    }
+
+    /// Sets the compressor type used in binary data headers, Additionally a compression
+    /// level can be passed with level = -1 means: default compression level. Level must be in [0-9]
+    void setCompressor (Vtk::CompressorTypes compressor, int level = -1)
+    {
+      compressor_ = compressor;
+      compression_level = level;
+      VTK_ASSERT(level >= -1 && level <= 9);
+
+      if (compressor_ != Vtk::CompressorTypes::NONE)
+        format_ = Vtk::FormatTypes::COMPRESSED;
     }
 
   private:
@@ -174,8 +202,8 @@ namespace Dune
 
     // Write the `values` in blocks (possibly compressed) to the output
     // stream `out`. Return the written block size.
-    template <class T>
-    std::uint64_t writeValuesAppended (std::ofstream& out, std::vector<T> const& values) const;
+    template <class HeaderType, class FloatType>
+    std::uint64_t writeValuesAppended (std::ofstream& out, std::vector<FloatType> const& values) const;
 
     // Write the `values` in a space and newline separated list of ascii representations.
     // The precision is controlled by the datatype and numerical_limits::digits10.
@@ -224,6 +252,8 @@ namespace Dune
 
     Vtk::FormatTypes format_;
     Vtk::DataTypes datatype_;
+    Vtk::DataTypes headertype_;
+    Vtk::CompressorTypes compressor_ = Vtk::CompressorTypes::NONE;
 
     // attached data
     std::vector<VtkFunction> pointData_;

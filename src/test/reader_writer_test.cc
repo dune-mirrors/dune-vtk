@@ -71,12 +71,12 @@ bool compare_files (std::string const& fn1, std::string const& fn2)
 
 using TestCases = std::set<std::tuple<std::string,Vtk::FormatTypes,Vtk::DataTypes>>;
 static TestCases test_cases = {
-  {"ascii32", Vtk::ASCII, Vtk::FLOAT32},
-  {"bin32", Vtk::BINARY, Vtk::FLOAT32},
-  {"zlib32", Vtk::COMPRESSED, Vtk::FLOAT32},
-  {"ascii64", Vtk::ASCII, Vtk::FLOAT64},
-  {"bin64", Vtk::BINARY, Vtk::FLOAT64},
-  {"zlib64", Vtk::COMPRESSED, Vtk::FLOAT64},
+  {"ascii32", Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32},
+  {"bin32", Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32},
+  {"zlib32", Vtk::COMPRESSED, Vtk::DataTypes::FLOAT32},
+  {"ascii64", Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT64},
+  {"bin64", Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT64},
+  {"zlib64", Vtk::COMPRESSED, Vtk::DataTypes::FLOAT64},
 };
 
 template <class Test>

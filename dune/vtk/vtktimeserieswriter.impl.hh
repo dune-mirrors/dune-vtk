@@ -104,7 +104,7 @@ std::string VtkTimeseriesWriter<W>
     assert(serial_out.is_open());
 
     serial_out.imbue(std::locale::classic());
-    serial_out << std::setprecision(vtkWriter_.getDatatype() == Vtk::FLOAT32
+    serial_out << std::setprecision(vtkWriter_.getDatatype() == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::digits10+2
       : std::numeric_limits<double>::digits10+2);
 
@@ -118,7 +118,7 @@ std::string VtkTimeseriesWriter<W>
     assert(parallel_out.is_open());
 
     parallel_out.imbue(std::locale::classic());
-    parallel_out << std::setprecision(vtkWriter_.getDatatype() == Vtk::FLOAT32
+    parallel_out << std::setprecision(vtkWriter_.getDatatype() == Vtk::DataTypes::FLOAT32
       ? std::numeric_limits<float>::digits10+2
       : std::numeric_limits<double>::digits10+2);
 

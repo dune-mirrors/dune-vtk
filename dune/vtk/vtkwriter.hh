@@ -47,7 +47,7 @@ namespace Dune
   // deduction guide
   template <class GridView,
     class = std::void_t<typename GridView::IndexSet>>
-  VtkWriter (GridView const&, Vtk::FormatTypes = Vtk::BINARY, Vtk::DataTypes = Vtk::FLOAT32)
+  VtkWriter (GridView const&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
     -> VtkWriter<GridView>;
 
 

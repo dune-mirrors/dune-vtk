@@ -39,6 +39,7 @@ namespace Dune
       LZ4,
       LZMA
     };
+    std::string to_string (CompressorTypes);
 
     enum CellParametrization {
       LINEAR,

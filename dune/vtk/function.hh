@@ -51,14 +51,14 @@ namespace Dune
       /// Constructor VtkFunction from legacy VTKFunction
       /**
       * \param fct   The VTKFunction to wrap
-      * \param type  The VTK datatype how to write the function values to the output [Vtk::FLOAT64]
+      * \param type  The VTK datatype how to write the function values to the output [Vtk::DataTypes::FLOAT64]
       **/
       Function (std::shared_ptr<VTKFunction<GridView> const> const& fct,
                   std::optional<Vtk::DataTypes> type = {})
         : localFct_(fct)
         , name_(fct->name())
         , ncomps_(fct->ncomps())
-        , type_(type ? *type : Vtk::FLOAT64)
+        , type_(type ? *type : Vtk::DataTypes::FLOAT32)
       {}
 
       /// Construct VtkFunction from dune-functions GridFunction with Signature
@@ -124,7 +124,7 @@ namespace Dune
       Vtk::LocalFunction<GridView> localFct_;
       std::string name_;
       int ncomps_ = 1;
-      Vtk::DataTypes type_ = Vtk::FLOAT32;
+      Vtk::DataTypes type_ = Vtk::DataTypes::FLOAT32;
     };
 
   } // end namespace Vtk

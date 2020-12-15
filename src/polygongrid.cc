@@ -51,7 +51,7 @@ int main(int argc, char** argv)
   GridView gridView = gridPtr->leafGridView();
 
   using Writer = VtkUnstructuredGridWriter<GridView>;
-  Writer vtkWriter(gridView, Vtk::ASCII);
+  Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII);
 
   std::vector<double> p1function(gridView.size(GridView::dimension), 1.0);
   using P1Function = P1VTKFunction<GridView,std::vector<double>>;
