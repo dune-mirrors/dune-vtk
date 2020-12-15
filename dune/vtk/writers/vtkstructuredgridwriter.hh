@@ -22,8 +22,6 @@ namespace Dune
   class VtkStructuredGridWriter
       : public VtkWriterInterface<GridView, DataCollector>
   {
-    static constexpr int dimension = GridView::dimension;
-
     using Super = VtkWriterInterface<GridView, DataCollector>;
     using pos_type = typename Super::pos_type;
 
