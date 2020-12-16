@@ -7,6 +7,7 @@
 #include <dune/vtk/vtkwriter.hh>
 
 #include <dune/python/pybind11/pybind11.h>
+#include <dune/python/pybind11/stl.h>
 
 namespace Dune
 {
@@ -33,7 +34,6 @@ namespace Dune
             writer.write( name );
           },
           pybind11::arg("name") );
-
       cls.def( "write",
           [] ( Writer &writer, const std::string &name, int number ) {
             std::stringstream s; s << name << std::setw(5) << std::setfill('0') << number;
@@ -41,11 +41,59 @@ namespace Dune
           },
           pybind11::arg("name"),
           pybind11::arg("number") );
+
       cls.def( "addPointData",
-          [] ( Writer &writer, VirtualizedGF &f) {
+          [] ( Writer &writer, VirtualizedGF &f,
+               RangeTypes range, DataTypes data
+             ) {
             writer.addPointData(f);
           },
-          pybind11::arg("f") );
+          pybind11::arg("f"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addPointData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::string &name,
+               RangeTypes range, DataTypes data
+             ) {
+            f.setName(name);
+            writer.addPointData(f);
+          },
+          pybind11::arg("f"), pybind11::arg("name"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addPointData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::string &name, 
+               std::vector<int> &components,
+               RangeTypes range, DataTypes data
+             ) {
+            f.setName(name);
+            f.setComponents(components);
+            writer.addPointData(f);
+          },
+          pybind11::arg("f"), pybind11::arg("name"),
+          pybind11::arg("components"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addPointData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               FieldInfo &info) {
+            f.setFieldInfo(info);
+            writer.addPointData(f);
+          },
+          pybind11::arg("f"), pybind11::arg("info") );
+      cls.def( "addPointData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::vector<int> &components, FieldInfo &info ) {
+            f.setFieldInfo(info);
+            f.setComponents(components);
+            writer.addPointData(f);
+          },
+          pybind11::arg("f"), pybind11::arg("components"), pybind11::arg("info") );
     }
 
   } // namespace Python

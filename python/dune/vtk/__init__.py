@@ -1,6 +1,8 @@
 import hashlib
 from dune.generator.generator import SimpleGenerator
 
+from ._vtk import *
+
 generator = SimpleGenerator("VtkWriter", "Dune::Vtk")
 
 def load(includes, typeName, *args):
@@ -22,4 +24,5 @@ def vtkUnstructuredGridWriter(grid):
     typeName = "Dune::VtkUnstructuredGridWriter<" + grid._typeName + ">"
     includes = grid._includes + ["dune/vtk/writers/vtkunstructuredgridwriter.hh"]
 
-    return load(includes, typeName).VtkWriter(grid)
+    Writer = load(includes, typeName).VtkWriter
+    return Writer(grid)
