@@ -52,11 +52,7 @@ template <class GridView>
 void write (std::string prefix, GridView const& gridView)
 {
   std::cout << prefix << "..." << std::endl;
-#if ! DUNE_VERSION_NEWER(DUNE_FUNCTIONS, 2, 6)
-  using namespace BasisBuilder;
-#else
   using namespace BasisFactory;
-#endif
   auto basis = makeBasis(gridView, lagrange<1>());
 
   FieldVector<double,GridView::dimensionworld> c;

@@ -52,7 +52,6 @@ namespace Dune
           : factory_(factory)
           , values_(values)
           , comp_(comp)
-          , cache_()
         {}
 
         void bind (LocalContext const& element)
@@ -94,9 +93,9 @@ namespace Dune
         Factory const& factory_;
         std::vector<Field> const& values_;
         unsigned int comp_;
-        LFECache cache_;
 
         // Local Finite-Element
+        LFECache cache_;
         LFE const* lfe_ = nullptr;
 
         // cache of local values

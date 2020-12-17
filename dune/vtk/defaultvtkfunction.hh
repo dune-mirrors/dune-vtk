@@ -4,6 +4,7 @@
 
 #include <dune/common/fmatrix.hh>
 #include <dune/common/fvector.hh>
+#include <dune/common/typetraits.hh>
 
 #include "localfunctioninterface.hh"
 
@@ -66,7 +67,7 @@ namespace Dune
 
       // Evaluate a component of a vector valued data
       template <class T,
-        std::enable_if_t<IsIndexable<T,int>::value, int> = 0>
+        std::enable_if_t<Dune::is_indexable<T,int>::value, int> = 0>
       double evaluateImpl (int comp, T const& value) const
       {
         return value[comp];
@@ -74,7 +75,7 @@ namespace Dune
 
       // Return the scalar values
       template <class T,
-        std::enable_if_t<not IsIndexable<T,int>::value, int> = 0>
+        std::enable_if_t<not Dune::is_indexable<T,int>::value, int> = 0>
       double evaluateImpl (int comp, T const& value) const
       {
         assert(comp == 0);

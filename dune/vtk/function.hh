@@ -158,11 +158,7 @@ namespace Dune
         , name_(fct->name())
       {
         setComponents(fct->ncomps());
-#if DUNE_VERSION_LT(DUNE_GRID,2,7)
-        setDataType(Vtk::DataTypes::FLOAT64);
-#else
         setDataType(dataTypeOf(fct->precision()));
-#endif
         setRangeType(rangeTypeOf(fct->ncomps()));
       }
 
