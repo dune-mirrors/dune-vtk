@@ -6,9 +6,9 @@
 #include <dune/common/typetraits.hh>
 #include <dune/common/version.hh>
 
-#include "localfunction.hh"
-#include "types.hh"
-#include "utility/arguments.hh"
+#include <dune/vtk/localfunction.hh>
+#include <dune/vtk/types.hh>
+#include <dune/vtk/utility/arguments.hh>
 
 namespace Dune
 {
@@ -25,14 +25,18 @@ namespace Dune
     template <class GridView>
     class Function
     {
-      template <class F>
-      using LocalFunction = decltype(localFunction(std::declval<F>()));
-
-      template <class LF, class E>
-      using HasBind = decltype(std::declval<std::decay_t<LF>&>().bind(std::declval<E>()));
-
       using Element = typename GridView::template Codim<0>::Entity;
       using LocalDomain = typename Element::Geometry::LocalCoordinate;
+
+      template <class GF>
+      using IsGridFunction = decltype(localFunction(std::declval<GF>()));
+
+      template <class LocalFunction, class LF = std::decay_t<LocalFunction>>
+      using IsLocalFunction = decltype((
+        std::declval<LF&>().bind(std::declval<Element>()),
+        std::declval<LF&>().unbind(),
+        std::declval<LF>()(std::declval<LocalDomain>()),
+      0));
 
       template <class F, class D>
       using Range = std::decay_t<std::result_of_t<F(D)>>;
@@ -71,15 +75,14 @@ namespace Dune
       * NOTE: Stores the localFunction by value.
       **/
       template <class LF, class... Args,
-        class = void_t<HasBind<LF,Element>>,
-        class R = Range<LF,LocalDomain> >
-      Function (LF&& localFct, std::string name, std::vector<int> components, Args const&... args)
+        class = IsLocalFunction<LF>>
+      Function (LF&& localFct, std::string name, std::vector<int> components, Args&&... args)
         : localFct_(std::forward<LF>(localFct))
         , name_(std::move(name))
       {
         setComponents(std::move(components));
-        setRangeType(getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::AUTO), components_.size());
-        setDataType(getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT32));
+        setRangeType(getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::UNSPECIFIED), components_.size());
+        setDataType(getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT64));
       }
 
       /// (2) Construct from a LocalFunction directly
@@ -94,25 +97,37 @@ namespace Dune
       * NOTE: Stores the localFunction by value.
       **/
       template <class LF, class... Args,
-        class = void_t<HasBind<LF,Element>>,
-        class R = Range<LF,LocalDomain> >
-      Function (LF&& localFct, std::string name, Args const&... args)
-        : Function(std::forward<LF>(localFct), std::move(name),
-                   allComponents(getArg<int,unsigned int,long,unsigned long>(args..., sizeOf<R>())),
-                   getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::AUTO),
-                   getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT32))
+        class = IsLocalFunction<LF>>
+      Function (LF&& localFct, std::string name, int ncomps, Args&&... args)
+        : Function(std::forward<LF>(localFct), std::move(name), allComponents(ncomps),
+                   std::forward<Args>(args)...)
       {}
 
-      /// (3) Construct from a Vtk::Function
+      /// (3) Construct from a LocalFunction directly.
+      /**
+       * Same as Constructor (1) or (2) but deduces the number of components from
+       * the static range type of the local-function. This defaults to 1 of no
+       * static size information could be extracted.
+       **/
+      template <class LF, class... Args,
+        class = IsLocalFunction<LF>,
+        class R = Range<LF,LocalDomain> >
+      Function (LF&& localFct, std::string name, Args&&... args)
+        : Function(std::forward<LF>(localFct), std::move(name), sizeOf<R>(),
+                   std::forward<Args>(args)...)
+      {}
+
+      /// (4) Construct from a Vtk::Function
       template <class... Args>
-      Function (Function<GridView> const& fct, std::string name, Args const&... args)
-        : Function(fct.localFct_, std::move(name),
+      explicit Function (Function<GridView> const& fct, Args&&... args)
+        : Function(fct.localFct_,
+                   getArg<std::string, char const*>(args..., fct.name_),
                    getArg<int,unsigned int,long,unsigned long,std::vector<int>>(args..., fct.components_),
                    getArg<Vtk::RangeTypes>(args..., fct.rangeType_),
                    getArg<Vtk::DataTypes>(args..., fct.dataType_))
       {}
 
-      /// (4) Construct from a GridFunction
+      /// (5) Construct from a GridFunction
       /**
       * \param fct   A Grid(View)-function, providing a `localFunction(fct)`
       * \param name  The name to use as identification in the VTK file
@@ -121,37 +136,37 @@ namespace Dune
       *
       * NOTE: Stores the localFunction(fct) by value.
       */
-      template <class F, class... Args,
-        disableCopyMove<Function, F> = 0,
-        class = void_t<LocalFunction<F>> >
-      Function (F&& fct, std::string name, Args&&... args)
-        : Function(localFunction(std::forward<F>(fct)), std::move(name), std::forward<Args>(args)...)
+      template <class GF, class... Args,
+        disableCopyMove<Function, GF> = 0,
+        class = IsGridFunction<GF> >
+      Function (GF&& fct, std::string name, Args&&... args)
+        : Function(localFunction(std::forward<GF>(fct)), std::move(name), std::forward<Args>(args)...)
       {}
 
-      /// (5) Constructor that forwards the number of components and data type to the other constructor
+      /// (6) Constructor that forwards the number of components and data type to the other constructor
       template <class F>
-      Function (F&& fct, Vtk::FieldInfo info)
+      Function (F&& fct, Vtk::FieldInfo info, ...)
         : Function(std::forward<F>(fct), info.name(), info.size(), info.rangeType(), info.dataType())
       {}
 
-      /// (6) Construct from legacy VTKFunction
+      /// (7) Construct from legacy VTKFunction
       /**
       * \param fct  The Dune::VTKFunction to wrap
       **/
-      explicit Function (std::shared_ptr<VTKFunction<GridView> const> const& fct)
+      explicit Function (std::shared_ptr<VTKFunction<GridView> const> const& fct, ...)
         : localFct_(fct)
         , name_(fct->name())
       {
         setComponents(fct->ncomps());
 #if DUNE_VERSION_LT(DUNE_GRID,2,7)
-        setDataType(Vtk::DataTypes::FLOAT32);
+        setDataType(Vtk::DataTypes::FLOAT64);
 #else
         setDataType(dataTypeOf(fct->precision()));
 #endif
         setRangeType(rangeTypeOf(fct->ncomps()));
       }
 
-      /// (7) Default constructor. After construction, the function is an an invalid state.
+      /// (8) Default constructor. After construction, the function is an an invalid state.
       Function () = default;
 
       /// Create a LocalFunction
@@ -232,7 +247,7 @@ namespace Dune
       Vtk::LocalFunction<GridView> localFct_;
       std::string name_;
       std::vector<int> components_;
-      Vtk::DataTypes dataType_ = Vtk::DataTypes::FLOAT32;
+      Vtk::DataTypes dataType_ = Vtk::DataTypes::FLOAT64;
       Vtk::RangeTypes rangeType_ = Vtk::RangeTypes::UNSPECIFIED;
     };
 

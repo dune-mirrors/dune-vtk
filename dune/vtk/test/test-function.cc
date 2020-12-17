@@ -76,12 +76,14 @@ int main (int argc, char** argv)
   writer.addPointData(Vtk::Function<GridView>{f3, "vector3", 3}); // calls copy-constructor of Vtk::Function
   writer.addPointData(Vtk::Function<GridView>{f3, "vector3", 3}, "vector4", 3); // calls grid-function constructor
 
-  writer.addPointData(Vtk::Function<GridView>{f3, "vector5", {0,1}});
-  writer.addPointData(Vtk::Function<GridView>{f3, "vector5"}, "vector6", std::vector{0}, Vtk::RangeTypes::VECTOR);
+  writer.addPointData(Vtk::Function<GridView>{f3, "vector5a", {0,1}});
+  writer.addPointData(Vtk::Function<GridView>{f3, "vector5"}, "vector5b", std::vector{0}, Vtk::RangeTypes::VECTOR);
 
   // 6. pass argument to FieldInfo and Function in any order
   writer.addPointData(f3, Dune::Vtk::FieldInfo{"vector6", Vtk::DataTypes::FLOAT32, Vtk::RangeTypes::VECTOR, 3});
   writer.addPointData(f3, "vector7", Vtk::DataTypes::FLOAT32, Vtk::RangeTypes::UNSPECIFIED, 3u);
+
+  writer.addPointData(f3, "vector8", std::vector{0,1});
 
   // test default constructible
   Vtk::Function<GridView> func0;
@@ -90,39 +92,38 @@ int main (int argc, char** argv)
   Vtk::Function<GridView> func1{f1};
   VTK_ASSERT(func1.numComponents() == 1);
   VTK_ASSERT(func1.rangeType() == Vtk::RangeTypes::SCALAR);
-  VTK_ASSERT(func1.dataType() == Vtk::DataTypes::FLOAT32);
-  writer.addPointData(func1);
+  writer.addPointData(func1, "p2");
 
   // test constructible by local-function
-  Vtk::Function<GridView> func2{f2, "f2"};
+  Vtk::Function<GridView> func2{f2, "func2"};
   VTK_ASSERT(func2.numComponents() == 1);
-  VTK_ASSERT(func2.rangeType() == Vtk::RangeTypes::SCALAR);
-  VTK_ASSERT(func2.dataType() == Vtk::DataTypes::FLOAT32);
+  VTK_ASSERT(func2.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
+  VTK_ASSERT(func2.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func2);
 
-  Vtk::Function<GridView> func3{f3, "f3", 3};
+  Vtk::Function<GridView> func3{f3, "func3", 3};
   VTK_ASSERT(func3.numComponents() == 3);
-  VTK_ASSERT(func3.rangeType() == Vtk::RangeTypes::VECTOR);
-  VTK_ASSERT(func3.dataType() == Vtk::DataTypes::FLOAT32);
+  VTK_ASSERT(func3.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
+  VTK_ASSERT(func3.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func3);
 
   // test constructible with component vector
-  Vtk::Function<GridView> func4a{f3, "f4a", 1};
+  Vtk::Function<GridView> func4a{f3, "func4a", 1};
   VTK_ASSERT(func4a.numComponents() == 1);
-  VTK_ASSERT(func4a.rangeType() == Vtk::RangeTypes::SCALAR);
-  VTK_ASSERT(func4a.dataType() == Vtk::DataTypes::FLOAT32);
+  VTK_ASSERT(func4a.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
+  VTK_ASSERT(func4a.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func4a);
 
-  Vtk::Function<GridView> func4b{f3, "f4b", {1}}; // == func4a
+  Vtk::Function<GridView> func4b{f3, "func4b", {1}}; // == func4a
   VTK_ASSERT(func4b.numComponents() == 1);
-  VTK_ASSERT(func4b.rangeType() == Vtk::RangeTypes::SCALAR);
-  VTK_ASSERT(func4b.dataType() == Vtk::DataTypes::FLOAT32);
+  VTK_ASSERT(func4b.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
+  VTK_ASSERT(func4b.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func4b);
 
-  Vtk::Function<GridView> func4c{f3, "f4c", std::vector{1}};
+  Vtk::Function<GridView> func4c{f3, "func4c", std::vector{1}};
   VTK_ASSERT(func4c.numComponents() == 1);
-  VTK_ASSERT(func4c.rangeType() == Vtk::RangeTypes::SCALAR);
-  VTK_ASSERT(func4c.dataType() == Vtk::DataTypes::FLOAT32);
+  VTK_ASSERT(func4c.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
+  VTK_ASSERT(func4c.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func4c);
 
   // Test copy-constructible
@@ -141,13 +142,13 @@ int main (int argc, char** argv)
   VTK_ASSERT(func7.numComponents() == func3.numComponents());
   VTK_ASSERT(func7.rangeType() == func3.rangeType());
   VTK_ASSERT(func7.dataType() == func3.dataType());
-  writer.addPointData(func7, "f7");
+  writer.addPointData(func7, "func7");
 
   auto func8 = std::move(func6);
   VTK_ASSERT(func8.numComponents() == func3.numComponents());
   VTK_ASSERT(func8.rangeType() == func3.rangeType());
   VTK_ASSERT(func8.dataType() == func3.dataType());
-  writer.addPointData(func8, "f8");
+  writer.addPointData(func8, "func8");
 
   // test template-argument deduction
   Vtk::Function func9a{func8};
@@ -155,22 +156,22 @@ int main (int argc, char** argv)
   VTK_ASSERT(func9a.rangeType() == func8.rangeType());
   VTK_ASSERT(func9a.dataType() == func8.dataType());
 
-  Vtk::Function func9b{func8, "f9"};
+  Vtk::Function func9b{func8, "func9"};
   VTK_ASSERT(func9b.numComponents() == func8.numComponents());
   VTK_ASSERT(func9b.rangeType() == func8.rangeType());
   VTK_ASSERT(func9b.dataType() == func8.dataType());
 
-  Vtk::Function func9c{func8, "f9", 2};
-  VTK_ASSERT(func9c.numComponents() == 3);
+  Vtk::Function func9c{func8, "func9", 2};
+  VTK_ASSERT(func9c.numComponents() == 2);
   VTK_ASSERT(func9c.rangeType() == func8.rangeType());
   VTK_ASSERT(func9c.dataType() == func8.dataType());
 
-  Vtk::Function func9d{func8, "f9", std::vector{0}};
-  VTK_ASSERT(func9d.numComponents() == 3);
+  Vtk::Function func9d{func8, "func9", std::vector{0}};
+  VTK_ASSERT(func9d.numComponents() == 1);
   VTK_ASSERT(func9d.rangeType() == func8.rangeType());
   VTK_ASSERT(func9d.dataType() == func8.dataType());
 
-  Vtk::Function func9e{func8, "f9", Vtk::RangeTypes::SCALAR};
+  Vtk::Function func9e{func8, "func9", Vtk::RangeTypes::SCALAR};
   VTK_ASSERT(func9e.numComponents() == 1);
   VTK_ASSERT(func9e.rangeType() == Vtk::RangeTypes::SCALAR);
   VTK_ASSERT(func9e.dataType() == func8.dataType());

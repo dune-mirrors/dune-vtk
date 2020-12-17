@@ -105,7 +105,8 @@ namespace Dune
     template <class Function, class... Args>
     VtkWriterInterface& addPointData (Function&& fct, Args&&... args)
     {
-      pointData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...);
+      pointData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
+                              datatype_, Vtk::RangeTypes::AUTO);
       return *this;
     }
 
@@ -122,7 +123,8 @@ namespace Dune
     template <class Function, class... Args>
     VtkWriterInterface& addCellData (Function&& fct, Args&&... args)
     {
-      cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...);
+      cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
+                             datatype_, Vtk::RangeTypes::AUTO);
       return *this;
     }
 
