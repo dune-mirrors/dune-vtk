@@ -93,6 +93,7 @@ std::string to_string (Vtk::DataTypes type)
   }
 }
 
+#if DUNE_VERSION_GTE(DUNE_GRID,2,7)
 Vtk::DataTypes dataTypeOf (Dune::VTK::Precision p)
 {
   switch (p) {
@@ -106,6 +107,7 @@ Vtk::DataTypes dataTypeOf (Dune::VTK::Precision p)
       std::abort();
   }
 }
+#endif
 
 Vtk::DataTypes dataTypeOf (std::string s)
 {

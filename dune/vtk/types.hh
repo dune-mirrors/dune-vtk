@@ -231,7 +231,11 @@ namespace Dune
 
       // Construct from dune-grid FieldInfo
       FieldInfo (Dune::VTK::FieldInfo info)
+#if DUNE_VERSION_LT(DUNE_GRID,2,7)
+        : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()))
+#else
         : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()), dataTypeOf(info.precision()))
+#endif
       {}
 
       /// The name of the data field
