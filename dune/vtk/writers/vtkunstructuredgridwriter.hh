@@ -24,8 +24,6 @@ namespace Dune
   {
     template <class> friend class VtkTimeseriesWriter;
 
-    static constexpr int dimension = GridView::dimension;
-
     using Super = VtkWriterInterface<GridView, DataCollector>;
     using pos_type = typename Super::pos_type;
 

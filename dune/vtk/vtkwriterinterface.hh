@@ -16,21 +16,22 @@ namespace Dune
 {
   /// Interface for file writers for the Vtk XML file formats
   /**
-   * \tparam GridView       Model of Dune::GridView
-   * \tparam DataCollector  Model of \ref DataCollectorInterface
+   * \tparam GV  Model of Dune::GridView
+   * \tparam DC  Model of \ref DataCollectorInterface
    **/
-  template <class GridView, class DataCollector>
+  template <class GV, class DC>
   class VtkWriterInterface
       : public Vtk::FileWriter
   {
     template <class> friend class TimeseriesWriter;
     template <class> friend class PvdWriter;
 
-  protected:
-    static constexpr int dimension = GridView::dimension;
+  public:
+    using GridView = GV;
+    using DataCollector = DC;
 
+  protected:
     using VtkFunction = Dune::Vtk::Function<GridView>;
-    using Communicator = CollectiveCommunication<typename MPIHelper::MPICommunicator>;
     using pos_type = typename std::ostream::pos_type;
 
     enum PositionTypes {

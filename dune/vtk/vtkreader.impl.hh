@@ -35,6 +35,7 @@ void VtkReader<Grid,Creator,Field>::read (std::string const& filename, bool fill
   } else {
     DUNE_THROW(Dune::VtkError, "File has unknown file-extension '" << ext << "'. Allowed are only '.vtu' and '.pvtu'.");
   }
+  read_ = true;
 }
 
 
@@ -807,6 +808,7 @@ void VtkReader<Grid,Creator,Field>::clear ()
   numberOfCells_ = 0;
   numberOfPoints_ = 0;
   offset0_ = 0;
+  read_ = false;
 }
 
 } // end namespace Dune
