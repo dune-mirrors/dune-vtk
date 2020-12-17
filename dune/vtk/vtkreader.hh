@@ -139,7 +139,7 @@ namespace Dune
       std::vector<DataArrayAttributes> attributes;
       attributes.reserve(pointData_.size());
       for (auto const& da : dataArray_) {
-        if (da.second.section == POINT_DATA);
+        if (da.second.section == POINT_DATA)
           attributes.push_back(da.second);
       }
       return attributes;
@@ -166,7 +166,7 @@ namespace Dune
       std::vector<DataArrayAttributes> attributes;
       attributes.reserve(cellData_.size());
       for (auto const& da : dataArray_) {
-        if (da.second.section == CELL_DATA);
+        if (da.second.section == CELL_DATA)
           attributes.push_back(da.second);
       }
       return attributes;
