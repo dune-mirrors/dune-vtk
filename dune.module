@@ -5,7 +5,15 @@
 #Name of the module
 Module: dune-vtk
 Version: 0.2
+
+#meta data
+Author: Simon Praetorius
 Maintainer: simon.praetorius@tu-dresden.de
+Description: File reader and writer for the VTK Format
+URL: https://gitlab.dune-project.org/extensions/dune-vtk
+
 #depending on
 Depends: dune-grid (>= 2.7) dune-localfunctions (>= 2.7)
 Suggests: dune-functions dune-spgrid dune-polygongrid dune-alugrid dune-foamgrid dune-uggrid
+Python-Requires:
+Whitespace-Hook: Yes

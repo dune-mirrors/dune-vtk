@@ -25,8 +25,6 @@ namespace Dune
   {
     template <class> friend class TimeseriesWriter;
     template <class> friend class PvdWriter;
-  public:
-    using GridView = GV;
 
   public:
     using GridView = GV;

@@ -25,12 +25,20 @@ namespace Dune
       using GridView = typename Writer::GridView;
       using VirtualizedGF = Dune::Vtk::Function<GridView>;
 
-      cls.def( pybind11::init( [] ( GridView &grid )
-        { return new Writer( grid ); } ),
-        pybind11::keep_alive< 1, 2 >() );
+      cls.def( pybind11::init( [] ( GridView &grid,
+               Vtk::FormatTypes format,
+               Vtk::DataTypes datatype,
+               Vtk::DataTypes headertype,
+               pybind11::kwargs kwargs) {
+        return new Writer( grid, format, datatype, headertype ); 
+        }), pybind11::arg("grid"),
+            pybind11::arg("format") = Vtk::FormatTypes::BINARY,
+            pybind11::arg("datatype") = Vtk::DataTypes::FLOAT32,
+            pybind11::arg("headertype") = Vtk::DataTypes::UINT32,
+            pybind11::keep_alive< 1, 2 >());
 
       cls.def( "write",
-          [] ( Writer &writer, const std::string &name) {
+          [] ( Writer &writer, const std::string &name ) {
             writer.write( name );
           },
           pybind11::arg("name") );
@@ -46,8 +54,11 @@ namespace Dune
           [] ( Writer &writer, VirtualizedGF &f,
                RangeTypes range, DataTypes data
              ) {
+            f.setRangeType(range);
+            f.setDataType(data);
             writer.addPointData(f);
           },
+          pybind11::keep_alive< 1, 2 >(),
           pybind11::arg("f"),
           pybind11::arg("range")=RangeTypes::AUTO,
           pybind11::arg("data")=DataTypes::FLOAT32
@@ -58,8 +69,11 @@ namespace Dune
                RangeTypes range, DataTypes data
              ) {
             f.setName(name);
+            f.setRangeType(range);
+            f.setDataType(data);
             writer.addPointData(f);
           },
+          pybind11::keep_alive< 1, 2 >(),
           pybind11::arg("f"), pybind11::arg("name"),
           pybind11::arg("range")=RangeTypes::AUTO,
           pybind11::arg("data")=DataTypes::FLOAT32
@@ -71,9 +85,12 @@ namespace Dune
                RangeTypes range, DataTypes data
              ) {
             f.setName(name);
+            f.setRangeType(range);
+            f.setDataType(data);
             f.setComponents(components);
             writer.addPointData(f);
           },
+          pybind11::keep_alive< 1, 2 >(),
           pybind11::arg("f"), pybind11::arg("name"),
           pybind11::arg("components"),
           pybind11::arg("range")=RangeTypes::AUTO,
@@ -85,6 +102,7 @@ namespace Dune
             f.setFieldInfo(info);
             writer.addPointData(f);
           },
+          pybind11::keep_alive< 1, 2 >(),
           pybind11::arg("f"), pybind11::arg("info") );
       cls.def( "addPointData",
           [] ( Writer &writer, VirtualizedGF &f,
@@ -93,11 +111,76 @@ namespace Dune
             f.setComponents(components);
             writer.addPointData(f);
           },
+          pybind11::keep_alive< 1, 2 >(),
+          pybind11::arg("f"), pybind11::arg("components"), pybind11::arg("info") );
+
+      cls.def( "addCellData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               RangeTypes range, DataTypes data
+             ) {
+            f.setRangeType(range);
+            f.setDataType(data);
+            writer.addCellData(f);
+          },
+          pybind11::keep_alive< 1, 2 >(),
+          pybind11::arg("f"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addCellData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::string &name,
+               RangeTypes range, DataTypes data
+             ) {
+            f.setName(name);
+            f.setRangeType(range);
+            f.setDataType(data);
+            writer.addCellData(f);
+          },
+          pybind11::keep_alive< 1, 2 >(),
+          pybind11::arg("f"), pybind11::arg("name"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addCellData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::string &name, 
+               std::vector<int> &components,
+               RangeTypes range, DataTypes data
+             ) {
+            f.setName(name);
+            f.setRangeType(range);
+            f.setDataType(data);
+            f.setComponents(components);
+            writer.addCellData(f);
+          },
+          pybind11::keep_alive< 1, 2 >(),
+          pybind11::arg("f"), pybind11::arg("name"),
+          pybind11::arg("components"),
+          pybind11::arg("range")=RangeTypes::AUTO,
+          pybind11::arg("data")=DataTypes::FLOAT32
+        );
+      cls.def( "addCellData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               FieldInfo &info) {
+            f.setFieldInfo(info);
+            writer.addCellData(f);
+          },
+          pybind11::keep_alive< 1, 2 >(),
+          pybind11::arg("f"), pybind11::arg("info") );
+      cls.def( "addCellData",
+          [] ( Writer &writer, VirtualizedGF &f,
+               std::vector<int> &components, FieldInfo &info ) {
+            f.setFieldInfo(info);
+            f.setComponents(components);
+            writer.addCellData(f);
+          },
+          pybind11::keep_alive< 1, 2 >(),
           pybind11::arg("f"), pybind11::arg("components"), pybind11::arg("info") );
     }
 
-  } // namespace Python
+  } // namespace Vtk
 
 } // namespace Dune
 
-#endif // #ifndef DUNE_PYTHON_GRID_VTK_HH
+#endif // DUNE_PYTHON_VTK_WRITER_HH
