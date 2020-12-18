@@ -1,9 +1,10 @@
-#include "types.hh"
+#include <config.h>
 
 #include <iostream>
 #include <map>
 
 #include <dune/common/exceptions.hh>
+#include <dune/vtk/types.hh>
 
 namespace Dune {
 namespace Vtk {
@@ -93,7 +94,7 @@ std::string to_string (Vtk::DataTypes type)
   }
 }
 
-#if DUNE_VERSION_GTE(DUNE_GRID,2,7)
+#if ! DUNE_VERSION_LT(DUNE_GRID,2,7)
 Vtk::DataTypes dataTypeOf (Dune::VTK::Precision p)
 {
   switch (p) {

@@ -58,7 +58,7 @@ namespace Dune
     };
     std::string to_string (Vtk::DataTypes);
 
-#if DUNE_VERSION_GTE(DUNE_GRID,2,7)
+#if ! DUNE_VERSION_LT(DUNE_GRID,2,7)
     // Map a dune-grid Precision type to DataTypes
     Vtk::DataTypes dataTypeOf (Dune::VTK::Precision);
 #endif
