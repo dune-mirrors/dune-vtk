@@ -58,10 +58,8 @@ namespace Dune
     };
     std::string to_string (Vtk::DataTypes);
 
-#if ! DUNE_VERSION_LT(DUNE_GRID,2,7)
     // Map a dune-grid Precision type to DataTypes
     Vtk::DataTypes dataTypeOf (Dune::VTK::Precision);
-#endif
 
     // Map a string to DataTypes
     Vtk::DataTypes dataTypeOf (std::string);
@@ -234,11 +232,7 @@ namespace Dune
 
       // Construct from dune-grid FieldInfo
       FieldInfo (Dune::VTK::FieldInfo info)
-#if DUNE_VERSION_LT(DUNE_GRID,2,7)
-        : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()))
-#else
         : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()), dataTypeOf(info.precision()))
-#endif
       {}
 
       /// The name of the data field

@@ -70,7 +70,7 @@ namespace Dune
       /// Construct the actual grid using the GridFactory
       std::unique_ptr<Grid> createGrid () const
       {
-        return factory_->createGrid();
+        return std::unique_ptr<Grid>(factory_->createGrid());
       }
 
       /// Return the associated GridFactory
