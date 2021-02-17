@@ -180,7 +180,7 @@ namespace Dune
         // "Barycentric index" is a set of 4 integers, each running from 0 to
         // <Order>. It is the index of a point in the tetrahedron in barycentric
         // coordinates.
-        static void barycentricIndex (std::size_t p, std::array<int,4>& bindex, int order);
+        static void barycentricIndex (int p, std::array<int,4>& bindex, int order);
 
         // Construct the point set in the heyhedral element
         // 1. build equispaced points with index tuple (i,j,k)
