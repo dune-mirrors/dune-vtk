@@ -330,7 +330,7 @@ void LagrangePointSetBuilder<K,3>::buildTetra (std::size_t nPoints, int order, P
 // <Order>. It is the index of a point in the tetrahedron in barycentric
 // coordinates.
 template <class K>
-void LagrangePointSetBuilder<K,3>::barycentricIndex (std::size_t p, std::array<int,4>& bindex, int order)
+void LagrangePointSetBuilder<K,3>::barycentricIndex (int p, std::array<int,4>& bindex, int order)
 {
   const int nVertexDOFs = 4;
   const int nEdgeDOFs = 6 * (order-1);

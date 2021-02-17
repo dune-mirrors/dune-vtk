@@ -2,6 +2,7 @@
 install(FILES
   continuousdatacollector.hh
   discontinuousdatacollector.hh
+  lagrangedatacollector.hh
   quadraticdatacollector.hh
   spdatacollector.hh
   structureddatacollector.hh
