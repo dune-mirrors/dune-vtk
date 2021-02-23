@@ -169,7 +169,6 @@ GeometryType to_geometry (std::uint8_t cell)
     case Vtk::CellType::LAGRANGE_TETRAHEDRON:  return GeometryTypes::tetrahedron;
     case Vtk::CellType::LAGRANGE_HEXAHEDRON:   return GeometryTypes::hexahedron;
     case Vtk::CellType::LAGRANGE_WEDGE:        return GeometryTypes::prism;
-
     default:
       DUNE_THROW(RangeError, "CellType does not map to GeometryType.");
       std::abort();

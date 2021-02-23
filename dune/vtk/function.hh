@@ -6,6 +6,7 @@
 #include <dune/common/typetraits.hh>
 #include <dune/common/version.hh>
 
+#include <dune/vtk/fieldinfo.hh>
 #include <dune/vtk/localfunction.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/utility/arguments.hh>
@@ -56,100 +57,36 @@ namespace Dune
 
       static std::vector<int> allComponents(int n)
       {
+        assert(n > 0);
         std::vector<int> components(n);
         std::iota(components.begin(), components.end(), 0);
         return components;
       }
 
+      struct _internal {};
+
+
     public:
-      /// (1) Construct from a LocalFunction directly
-      /**
-      * \param localFct    A local-function, providing a `bind(Element)` and an `operator()(LocalDomain)`
-      * \param name        The name to use as identification in the VTK file
-      * \param components  A vector of component indices to extract from the range type
-      * \param category    The \ref Vtk::RangeTypes category for the range. [Vtk::RangeTypes::AUTO]
-      * \param dataType    The \ref Vtk::DataTypes used in the output. [Vtk::DataTypes::FLOAT32]
-      *
-      * The arguments `category` and `dataType` can be passed in any order.
-      *
-      * NOTE: Stores the localFunction by value.
-      **/
-      template <class LF, class... Args,
-        class = IsLocalFunction<LF>>
-      Function (LF&& localFct, std::string name, std::vector<int> components, Args&&... args)
-        : localFct_(std::forward<LF>(localFct))
-        , name_(std::move(name))
-      {
-        setComponents(std::move(components));
-        setRangeType(getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::UNSPECIFIED), components_.size());
-        setDataType(getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT64));
-      }
 
-      /// (2) Construct from a LocalFunction directly
-      /**
-      * \param localFct   A local-function, providing a `bind(Element)` and an `operator()(LocalDomain)`
-      * \param name    The name to use as identification in the VTK file
-      * \param ncomps  Number of components of the pointwise data. Is extracted
-      *                from the range type of the GridFunction if not given.
-      *
-      * Forwards all the other parmeters to the constructor (1)
-      *
-      * NOTE: Stores the localFunction by value.
-      **/
-      template <class LF, class... Args,
-        class = IsLocalFunction<LF>>
-      Function (LF&& localFct, std::string name, int ncomps, Args&&... args)
-        : Function(std::forward<LF>(localFct), std::move(name), allComponents(ncomps),
-                   std::forward<Args>(args)...)
+      /// (1) Constructor. Extract the name, size and other properties from the VtkInfo argument
+      template <class F>
+      Function (F&& fct, Vtk::FieldInfo info)
+        : Function(std::forward<F>(fct), info.name, info.size, info.shape, info.precision)
       {}
 
-      /// (3) Construct from a LocalFunction directly.
-      /**
-       * Same as Constructor (1) or (2) but deduces the number of components from
-       * the static range type of the local-function. This defaults to 1 of no
-       * static size information could be extracted.
-       **/
-      template <class LF, class... Args,
-        class = IsLocalFunction<LF>,
-        class R = Range<LF,LocalDomain> >
-      Function (LF&& localFct, std::string name, Args&&... args)
-        : Function(std::forward<LF>(localFct), std::move(name), sizeOf<R>(),
-                   std::forward<Args>(args)...)
-      {}
-
-      /// (4) Construct from a Vtk::Function
-      template <class... Args>
-      explicit Function (Function<GridView> const& fct, Args&&... args)
-        : Function(fct.localFct_,
-                   getArg<std::string, char const*>(args..., fct.name_),
-                   getArg<int,unsigned int,long,unsigned long,std::vector<int>>(args..., fct.components_),
-                   getArg<Vtk::RangeTypes>(args..., fct.rangeType_),
-                   getArg<Vtk::DataTypes>(args..., fct.dataType_))
-      {}
-
-      /// (5) Construct from a GridFunction
+      /// (2) Construct from a GridFunction
       /**
       * \param fct   A Grid(View)-function, providing a `localFunction(fct)`
-      * \param name  The name to use as identification in the VTK file
-      *
-      * Forwards all other arguments to the constructor (1) or (2).
-      *
-      * NOTE: Stores the localFunction(fct) by value.
+      * \param args... Additional arguments, like name, size, shape and precision
       */
-      template <class GF, class... Args,
-        disableCopyMove<Function, GF> = 0,
-        class = IsGridFunction<GF> >
-      Function (GF&& fct, std::string name, Args&&... args)
-        : Function(localFunction(std::forward<GF>(fct)), std::move(name), std::forward<Args>(args)...)
+      template <class F, class... Args,
+        disableCopyMove<Function, F> = 0,
+        class = IsGridFunction<F>>
+      explicit Function (F&& fct, Args&&... args)
+        : Function(_internal{}, localFunction(std::forward<F>(fct)), std::forward<Args>(args)...)
       {}
 
-      /// (6) Constructor that forwards the number of components and data type to the other constructor
-      template <class F>
-      Function (F&& fct, Vtk::FieldInfo info, ...)
-        : Function(std::forward<F>(fct), info.name(), info.size(), info.rangeType(), info.dataType())
-      {}
-
-      /// (6) Automatically extract name and num components from GridFunction if available
+      /// (3) Automatically extract name and num components from GridFunction if available
       template <class F, class... Args,
         disableCopyMove<Function, F> = 0,
         class = decltype(localFunction(std::declval<F>())),
@@ -161,8 +98,7 @@ namespace Dune
                    Vtk::RangeTypes::UNSPECIFIED, fct.dataType())
       {}
 
-
-      /// (7) Construct from legacy VTKFunction
+      /// (4) Construct from legacy VTKFunction
       /**
       * \param fct  The Dune::VTKFunction to wrap
       **/
@@ -175,8 +111,64 @@ namespace Dune
         setRangeType(rangeTypeOf(fct->ncomps()));
       }
 
-      /// (8) Default constructor. After construction, the function is an an invalid state.
+      /// (5) Construct from a Vtk::Function. Either extract the parameters from the Function, or
+      /// replace it with one of the additional arguments.
+      template <class... Args>
+      explicit Function (Function<GridView> const& fct, Args&&... args)
+        : Function(_internal{}, fct.localFct_,
+                   getArg<std::string, char const*>(args..., fct.name_),
+                   getArg<int,unsigned int,long,unsigned long,std::vector<int>>(args..., fct.components_),
+                   getArg<Vtk::RangeTypes>(args..., fct.rangeType_),
+                   getArg<Vtk::DataTypes>(args..., fct.dataType_))
+      {}
+
+      /// (6) Construct from grid-function and legacy VTK::FieldInfo
+      template <class F>
+      Function (F&& fct, Dune::VTK::FieldInfo info)
+        : Function(std::forward<F>(fct), info.name(), info.size(), rangeTypeOf(info.type()), dataTypeOf(info.precision()))
+      {}
+
+      /// (7) Default constructor. After construction, the function is an an invalid state.
       Function () = default;
+
+
+    private:
+
+      /// Construct from a LocalFunction directly
+      /**
+      * \param localFct    A local-function, providing a `bind(Element)` and an `operator()(LocalDomain)`
+      * \param name        The name to use as identification in the VTK file
+      * \param components  A vector of component indices to extract from the range type
+      * \param rangeType   The \ref Vtk::RangeTypes category for the range. [Vtk::RangeTypes::UNSPECIFIED]
+      * \param dataType    The \ref Vtk::DataTypes used in the output. [Vtk::DataTypes::FLOAT64]
+      *
+      * The arguments `rangeType` and `dataType` can be passed in any order.
+      *
+      * NOTE: Stores the localFunction by value.
+      **/
+      template <class LF>
+      Function (_internal, LF&& localFct, std::string name, std::vector<int> components,
+                Vtk::RangeTypes shape = Vtk::RangeTypes::UNSPECIFIED,
+                Vtk::DataTypes precision = Vtk::DataTypes::FLOAT64)
+        : localFct_(std::forward<LF>(localFct))
+        , name_(std::move(name))
+      {
+        setComponents(std::move(components));
+        setRangeType(shape, components_.size());
+        setDataType(precision);
+      }
+
+      // If no size is given, extract the number of components from the range
+      template <class LF, class... Args,
+        class R = Range<LF,LocalDomain> >
+      Function (_internal, LF&& localFct, std::string name, int size = sizeOf<R>(),
+                Vtk::RangeTypes shape = Vtk::RangeTypes::UNSPECIFIED,
+                Vtk::DataTypes precision = Vtk::DataTypes::FLOAT64)
+        : Function(_internal{}, std::forward<LF>(localFct), std::move(name), allComponents(size), shape, precision)
+      {}
+
+
+    public:
 
       /// Create a LocalFunction
       friend Vtk::LocalFunction<GridView> localFunction (Function const& self)
@@ -223,33 +215,33 @@ namespace Dune
         return dataType_;
       }
 
-      /// Set the data-type for the components
-      void setDataType (Vtk::DataTypes type)
+      /// Set the precision for the components
+      void setDataType (Vtk::DataTypes precision)
       {
-        dataType_ = type;
+        dataType_ = precision;
       }
 
-      /// The category of the range, SCALAR, VECTOR, TENSOR, or UNSPECIFIED
+      /// The shape of the range, SCALAR, VECTOR, TENSOR, or UNSPECIFIED
       Vtk::RangeTypes rangeType () const
       {
         return rangeType_;
       }
 
-      /// Set the category of the range, SCALAR, VECTOR, TENSOR, or UNSPECIFIED
-      void setRangeType (Vtk::RangeTypes type, std::size_t ncomp = 1)
+      /// Set the shape of the range, SCALAR, VECTOR, TENSOR, or UNSPECIFIED
+      void setRangeType (Vtk::RangeTypes shape, int size = 1)
       {
-        rangeType_ = type;
-        if (type == Vtk::RangeTypes::AUTO)
-          rangeType_ = rangeTypeOf(ncomp);
+        rangeType_ = shape;
+        if (shape == Vtk::RangeTypes::AUTO)
+          rangeType_ = rangeTypeOf(size);
       }
 
       /// Set all the parameters from a FieldInfo object
       void setFieldInfo (Vtk::FieldInfo info)
       {
-        setName(info.name());
-        setComponents(info.size());
-        setRangeType(info.rangeType());
-        setDataType(info.dataType());
+        setName(info.name);
+        setComponents(info.size);
+        setRangeType(info.shape);
+        setDataType(info.precision);
       }
 
     private:

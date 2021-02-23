@@ -50,7 +50,7 @@ namespace Dune
      * the passed gridView.
      *
      * \param gridView  Implementation of Dune::GridView
-     * \param format    Format of the VTK file, either Vtk::FormatTypes::BINARY, Vtk::FormatTypes::ASCII, or Vtk::COMPRESSED
+     * \param format    Format of the VTK file, either Vtk::FormatTypes::BINARY, Vtk::FormatTypes::ASCII, or Vtk::FormatTypes::COMPRESSED
      * \param datatype  Data type of a single component of the point coordinates [Vtk::DataTypes::FLOAT32]
      * \param headertype  Integer type used in binary data headers [Vtk::DataTypes::UINT32]
      **/
@@ -100,13 +100,19 @@ namespace Dune
      * Constructor for possible arguments.
      *
      * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
-     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
+     *
+     * **Additional Parameters**:
+     * - `name`:    The name of the DataArray in the file.
+     * - `size`:    The number of components in the range of the function per point to write [auto-detect]
+     * - `shape`:   The shape of the range, either SCALAR, VECTOR, TENSOR, UNSPECIFIED, or AUTO [AUTO]
+     * - `precision`:  Output precision for the data, either FLOAT32, or FLOAT64 [FLOAT32]
+     *
+     * Alternatively, one could directly pass `Vtk::FieldInfo` to specify the parameters.
      **/
-    template <class Function, class... Args>
-    VtkWriterInterface& addPointData (Function&& fct, Args&&... args)
+    template <class Fct, class... Args>
+    VtkWriterInterface& addPointData (Fct&& fct, Args&&... args)
     {
-      pointData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
-                              datatype_, Vtk::RangeTypes::AUTO);
+      pointData_.emplace_back(std::forward<Fct>(fct), std::forward<Args>(args)...);
       return *this;
     }
 
@@ -118,13 +124,19 @@ namespace Dune
      * See \ref Vtk::Function Constructor for possible arguments.
      *
      * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
-     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
+     *
+     * **Additional Parameters**:
+     * - `name`:    The name of the DataArray in the file.
+     * - `size`:    The number of components in the range of the function per point to write [auto-detect]
+     * - `shape`:   The shape of the range, either SCALAR, VECTOR, TENSOR, UNSPECIFIED, or AUTO [AUTO]
+     * - `precision`:  Output precision for the data, either FLOAT32, or FLOAT64 [FLOAT32]
+     *
+     * Alternatively, one could directly pass `Vtk::FieldInfo` to specify the parameters.
      **/
-    template <class Function, class... Args>
-    VtkWriterInterface& addCellData (Function&& fct, Args&&... args)
+    template <class Fct, class... Args>
+    VtkWriterInterface& addCellData (Fct&& fct, Args&&... args)
     {
-      cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
-                             datatype_, Vtk::RangeTypes::AUTO);
+      cellData_.emplace_back(std::forward<Fct>(fct), std::forward<Args>(args)...);
       return *this;
     }
 

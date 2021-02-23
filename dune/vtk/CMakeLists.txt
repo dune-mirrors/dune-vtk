@@ -6,6 +6,7 @@ install(FILES
   datacollectorinterface.hh
   datacollectorinterface.impl.hh
   defaultvtkfunction.hh
+  fieldinfo.hh
   filereader.hh
   filewriter.hh
   gridcreatorinterface.hh

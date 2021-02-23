@@ -223,56 +223,7 @@ namespace Dune
     };
     GeometryType to_geometry (std::uint8_t);
 
-
-    class FieldInfo
-    {
-    public:
-      template <class... Args>
-      explicit FieldInfo (std::string name, Args... args)
-        : name_(std::move(name))
-        , ncomps_(getArg<int,unsigned int,long,unsigned long>(args..., 1))
-        , rangeType_(getArg<Vtk::RangeTypes>(args..., Vtk::RangeTypes::AUTO))
-        , dataType_(getArg<Vtk::DataTypes>(args..., Vtk::DataTypes::FLOAT32))
-      {
-        if (rangeType_ == Vtk::RangeTypes::AUTO)
-          rangeType_ = rangeTypeOf(ncomps_);
-      }
-
-      // Construct from dune-grid FieldInfo
-      FieldInfo (Dune::VTK::FieldInfo info)
-        : FieldInfo(info.name(), info.size(), rangeTypeOf(info.type()), dataTypeOf(info.precision()))
-      {}
-
-      /// The name of the data field
-      std::string const& name () const
-      {
-        return name_;
-      }
-
-      /// The number of components in the data field.
-      int size () const
-      {
-        return ncomps_;
-      }
-
-      /// Return the category of the stored range
-      Vtk::RangeTypes rangeType () const
-      {
-        return rangeType_;
-      }
-
-      /// Return the data tpe of the data field.
-      Vtk::DataTypes dataType () const
-      {
-        return dataType_;
-      }
-
-    private:
-      std::string name_;
-      int ncomps_;
-      Vtk::RangeTypes rangeType_;
-      Vtk::DataTypes dataType_;
-    };
+    GeometryType to_geometry (std::uint8_t);
 
   } // end namespace Vtk
 } // end namespace Dune

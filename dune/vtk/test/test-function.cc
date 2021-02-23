@@ -23,25 +23,48 @@ class GlobalFunction
   using Element = typename GridView::template Codim<0>::Entity;
   using Geometry = typename Element::Geometry;
 
+  class LocalFunction
+  {
+  public:
+    LocalFunction (GridView const& gridView, F const& f)
+      : gridView_(gridView)
+      , f_(f)
+    {}
+
+    void bind(Element const& element) { geometry_.emplace(element.geometry()); }
+    void unbind() { geometry_.reset(); }
+
+    auto operator() (typename Geometry::LocalCoordinate const& local) const
+    {
+      assert(!!geometry_);
+      return f_(geometry_->global(local));
+    }
+
+  private:
+    GridView gridView_;
+    F f_;
+    std::optional<Geometry> geometry_;
+  };
+
 public:
   GlobalFunction (GridView const& gridView, F const& f)
     : gridView_(gridView)
     , f_(f)
   {}
 
-  void bind(Element const& element) { geometry_.emplace(element.geometry()); }
-  void unbind() { geometry_.reset(); }
-
-  auto operator() (typename Geometry::LocalCoordinate const& local) const
+  auto operator() (typename Geometry::GlobalCoordinate const& x) const
   {
-    assert(!!geometry_);
-    return f_(geometry_->global(local));
+    return f_(x);
+  }
+
+  friend LocalFunction localFunction(GlobalFunction const& gf)
+  {
+    return {gf.gridView_, gf.f_};
   }
 
 private:
   GridView gridView_;
   F f_;
-  std::optional<Geometry> geometry_;
 };
 
 int main (int argc, char** argv)
@@ -68,20 +91,18 @@ int main (int argc, char** argv)
   // 3. Add data + Vtk::FieldInfo description
   auto f3 = GlobalFunction{gridView, [](auto x) { return x; }};
   writer.addPointData(f3, Dune::Vtk::FieldInfo{"vector1", 3, Vtk::RangeTypes::VECTOR});
+  writer.addPointData(f3, Dune::VTK::FieldInfo{"vector1", Dune::VTK::FieldInfo::Type::vector, 3});
 
-  // 4. Add data + Dune::VTK::FieldInfo description
-  writer.addPointData(f3, Dune::VTK::FieldInfo{"vector2", Dune::VTK::FieldInfo::Type::vector, 3, Dune::VTK::Precision::float64});
-
-  // 5. Wrap function explicitly into Vtk::Function
+  // 4. Wrap function explicitly into Vtk::Function
   writer.addPointData(Vtk::Function<GridView>{f3, "vector3", 3}); // calls copy-constructor of Vtk::Function
   writer.addPointData(Vtk::Function<GridView>{f3, "vector3", 3}, "vector4", 3); // calls grid-function constructor
 
-  writer.addPointData(Vtk::Function<GridView>{f3, "vector5a", {0,1}});
+  writer.addPointData(Vtk::Function<GridView>{f3, "vector5a", std::vector{0,1}});
   writer.addPointData(Vtk::Function<GridView>{f3, "vector5"}, "vector5b", std::vector{0}, Vtk::RangeTypes::VECTOR);
 
-  // 6. pass argument to FieldInfo and Function in any order
-  writer.addPointData(f3, Dune::Vtk::FieldInfo{"vector6", Vtk::DataTypes::FLOAT32, Vtk::RangeTypes::VECTOR, 3});
-  writer.addPointData(f3, "vector7", Vtk::DataTypes::FLOAT32, Vtk::RangeTypes::UNSPECIFIED, 3u);
+  // 5. pass argument to FieldInfo and Function in any order
+  writer.addPointData(f3, Dune::Vtk::FieldInfo{"vector6", .size=3, .shape=Vtk::RangeTypes::VECTOR, .precision=Vtk::DataTypes::FLOAT32});
+  writer.addPointData(f3, "vector7", 3u, Vtk::RangeTypes::UNSPECIFIED, Vtk::DataTypes::FLOAT32);
 
   writer.addPointData(f3, "vector8", std::vector{0,1});
 
@@ -113,12 +134,6 @@ int main (int argc, char** argv)
   VTK_ASSERT(func4a.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
   VTK_ASSERT(func4a.dataType() == Vtk::DataTypes::FLOAT64);
   writer.addPointData(func4a);
-
-  Vtk::Function<GridView> func4b{f3, "func4b", {1}}; // == func4a
-  VTK_ASSERT(func4b.numComponents() == 1);
-  VTK_ASSERT(func4b.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
-  VTK_ASSERT(func4b.dataType() == Vtk::DataTypes::FLOAT64);
-  writer.addPointData(func4b);
 
   Vtk::Function<GridView> func4c{f3, "func4c", std::vector{1}};
   VTK_ASSERT(func4c.numComponents() == 1);
