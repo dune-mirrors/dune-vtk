@@ -48,11 +48,13 @@ namespace Dune
         using Signature = Range(Domain);
 
       public:
-        PointDataLocalFunction (Factory const& factory, std::vector<Field> const& values, unsigned int comp)
+        PointDataLocalFunction (Factory const* factory, std::vector<Field> const* values, unsigned int comp)
           : factory_(factory)
           , values_(values)
           , comp_(comp)
         {}
+
+        PointDataLocalFunction () = default;
 
         void bind (LocalContext const& element)
         {
@@ -62,11 +64,11 @@ namespace Dune
           // NOTE: assumes, that Lagrange nodes are ordered like element vertices
           localValues_.resize(element.subEntities(Grid::dimension));
           for (unsigned int i = 0; i < element.subEntities(Grid::dimension); ++i) {
-            unsigned int idx = factory_.insertionIndex(element.template subEntity<Grid::dimension>(i));
+            unsigned int idx = factory_->insertionIndex(element.template subEntity<Grid::dimension>(i));
             DynamicVector<Field>& v = localValues_[i];
             v.resize(comp_);
             for (unsigned int j = 0; j < comp_; ++j)
-              v[j] = values_[comp_*idx + j];
+              v[j] = (*values_)[comp_*idx + j];
           }
         }
 
@@ -90,8 +92,8 @@ namespace Dune
         }
 
       private:
-        Factory const& factory_;
-        std::vector<Field> const& values_;
+        Factory const* factory_ = nullptr;
+        std::vector<Field> const* values_ = nullptr;
         unsigned int comp_;
 
         // Local Finite-Element
@@ -113,22 +115,24 @@ namespace Dune
         using Signature = Range(Domain);
 
       public:
-        CellDataLocalFunction (Factory const& factory, std::vector<Field> const& values, unsigned int comp)
+        CellDataLocalFunction (Factory const* factory, std::vector<Field> const* values, unsigned int comp)
           : factory_(factory)
           , values_(values)
           , comp_(comp)
         {}
 
+        CellDataLocalFunction () = default;
+
         void bind (LocalContext const& element)
         {
-          unsigned int idx = factory_.insertionIndex(element);
+          unsigned int idx = factory_->insertionIndex(element);
 
           // collect values on cells
           DynamicVector<Field>& v = localValue_;
           v.resize(comp_);
 
           for (unsigned int j = 0; j < comp_; ++j)
-            v[j] = values_[comp_*idx + j];
+            v[j] = (*values_)[comp_*idx + j];
         }
 
         void unbind ()
@@ -140,8 +144,8 @@ namespace Dune
         }
 
       private:
-        Factory const& factory_;
-        std::vector<Field> const& values_;
+        Factory const* factory_ = nullptr;
+        std::vector<Field> const* values_ = nullptr;
         unsigned int comp_;
 
         // cache of local values
@@ -159,10 +163,12 @@ namespace Dune
                               std::vector<std::uint8_t> const& /*types*/,
                               std::vector<std::int64_t> const& /*offsets*/,
                               std::vector<std::int64_t> const& /*connectivity*/)
-        : factory_(creator.factory())
-        , values_(values)
+        : factory_(&creator.factory())
+        , values_(&values)
         , comp_(comp)
       {}
+
+      ContinuousGridFunction () = default;
 
       Range operator() (Domain const& global) const
       {
@@ -181,9 +187,9 @@ namespace Dune
       }
 
     private:
-      Factory const& factory_;
-      std::vector<Field> const& values_;
-      unsigned int comp_;
+      Factory const* factory_;
+      std::vector<Field> const* values_ = nullptr;
+      unsigned int comp_ = 0;
 
       EntitySet entitySet_;
     };
