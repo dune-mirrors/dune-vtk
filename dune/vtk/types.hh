@@ -25,6 +25,7 @@ namespace Dune
       APPENDED = BINARY | COMPRESSED
     };
     std::string to_string (Vtk::FormatTypes);
+    inline auto formatTypesList = {FormatTypes::ASCII, FormatTypes::BINARY, FormatTypes::COMPRESSED, FormatTypes::APPENDED};
 
     /// Map the dune-grid OutputType to FormatTypes
     Vtk::FormatTypes formatTypeOf(Dune::VTK::OutputType);
@@ -39,6 +40,7 @@ namespace Dune
       TENSOR        //< Use exactly 9 components
     };
     std::string to_string (Vtk::RangeTypes);
+    inline auto rangeTypesList = { RangeTypes::UNSPECIFIED, RangeTypes::AUTO, RangeTypes::SCALAR, RangeTypes::VECTOR, RangeTypes::TENSOR };
 
     // Map a dune-grid FieldInfo::Type to ValueTypes
     Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type);
@@ -57,6 +59,14 @@ namespace Dune
       FLOAT64 = 64
     };
     std::string to_string (Vtk::DataTypes);
+    inline auto dataTypesLists = {
+      DataTypes::UNKNOWN,
+      DataTypes::INT8,    DataTypes::UINT8,
+      DataTypes::INT16,   DataTypes::UINT16,
+      DataTypes::INT32,   DataTypes::UINT32,
+      DataTypes::INT64,   DataTypes::UINT64,
+      DataTypes::FLOAT32, DataTypes::FLOAT64
+    };
 
     // Map a dune-grid Precision type to DataTypes
     Vtk::DataTypes dataTypeOf (Dune::VTK::Precision);
