@@ -130,12 +130,12 @@ Vtk::DataTypes dataTypeOf (std::string s)
 }
 
 
-std::string to_string (CompressorTypes type)
+std::string to_string (Vtk::CompressorTypes type)
 {
   switch (type) {
-    case ZLIB: return "vtkZLibDataCompressor";
-    case LZ4:  return "vtkLZ4DataCompressor";
-    case LZMA: return "vtkLZMADataCompressor";
+    case Vtk::CompressorTypes::ZLIB: return "vtkZLibDataCompressor";
+    case Vtk::CompressorTypes::LZ4:  return "vtkLZ4DataCompressor";
+    case Vtk::CompressorTypes::LZMA: return "vtkLZMADataCompressor";
     default:
       DUNE_THROW(RangeError, "CompressorTypes not found.");
       std::abort();
@@ -146,29 +146,30 @@ std::string to_string (CompressorTypes type)
 GeometryType to_geometry (std::uint8_t cell)
 {
   switch (cell) {
-    case VERTEX:     return GeometryTypes::vertex;
-    case LINE:       return GeometryTypes::line;
-    case TRIANGLE:   return GeometryTypes::triangle;
-    case QUAD:       return GeometryTypes::quadrilateral;
-    case TETRA:      return GeometryTypes::tetrahedron;
-    case HEXAHEDRON: return GeometryTypes::hexahedron;
-    case WEDGE:      return GeometryTypes::prism;
-    case PYRAMID:    return GeometryTypes::pyramid;
+    case Vtk::CellType::VERTEX:     return GeometryTypes::vertex;
+    case Vtk::CellType::LINE:       return GeometryTypes::line;
+    case Vtk::CellType::TRIANGLE:   return GeometryTypes::triangle;
+    case Vtk::CellType::QUAD:       return GeometryTypes::quadrilateral;
+    case Vtk::CellType::TETRA:      return GeometryTypes::tetrahedron;
+    case Vtk::CellType::HEXAHEDRON: return GeometryTypes::hexahedron;
+    case Vtk::CellType::WEDGE:      return GeometryTypes::prism;
+    case Vtk::CellType::PYRAMID:    return GeometryTypes::pyramid;
 
     // Quadratic VTK cell types
-    case QUADRATIC_EDGE:        return GeometryTypes::line;
-    case QUADRATIC_TRIANGLE:    return GeometryTypes::triangle;
-    case QUADRATIC_QUAD:        return GeometryTypes::quadrilateral;
-    case QUADRATIC_TETRA:       return GeometryTypes::tetrahedron;
-    case QUADRATIC_HEXAHEDRON:  return GeometryTypes::hexahedron;
+    case Vtk::CellType::QUADRATIC_EDGE:        return GeometryTypes::line;
+    case Vtk::CellType::QUADRATIC_TRIANGLE:    return GeometryTypes::triangle;
+    case Vtk::CellType::QUADRATIC_QUAD:        return GeometryTypes::quadrilateral;
+    case Vtk::CellType::QUADRATIC_TETRA:       return GeometryTypes::tetrahedron;
+    case Vtk::CellType::QUADRATIC_HEXAHEDRON:  return GeometryTypes::hexahedron;
 
     // Arbitrary order Lagrange elements
-    case LAGRANGE_CURVE:        return GeometryTypes::line;
-    case LAGRANGE_TRIANGLE:     return GeometryTypes::triangle;
-    case LAGRANGE_QUADRILATERAL:return GeometryTypes::quadrilateral;
-    case LAGRANGE_TETRAHEDRON:  return GeometryTypes::tetrahedron;
-    case LAGRANGE_HEXAHEDRON:   return GeometryTypes::hexahedron;
-    case LAGRANGE_WEDGE:        return GeometryTypes::prism;
+    case Vtk::CellType::LAGRANGE_CURVE:        return GeometryTypes::line;
+    case Vtk::CellType::LAGRANGE_TRIANGLE:     return GeometryTypes::triangle;
+    case Vtk::CellType::LAGRANGE_QUADRILATERAL:return GeometryTypes::quadrilateral;
+    case Vtk::CellType::LAGRANGE_TETRAHEDRON:  return GeometryTypes::tetrahedron;
+    case Vtk::CellType::LAGRANGE_HEXAHEDRON:   return GeometryTypes::hexahedron;
+    case Vtk::CellType::LAGRANGE_WEDGE:        return GeometryTypes::prism;
+
     default:
       DUNE_THROW(RangeError, "CellType does not map to GeometryType.");
       std::abort();
@@ -176,7 +177,7 @@ GeometryType to_geometry (std::uint8_t cell)
 }
 
 
-CellType::CellType (GeometryType const& t, CellParametrization parametrization)
+CellType::CellType (GeometryType const& t, Parametrization parametrization)
   : noPermutation_(true)
 {
   if (parametrization == LINEAR) {

@@ -63,7 +63,7 @@ void run(std::string const& prefix)
     vtkWriter2.addCellData(data, "g");
     vtkWriter2.write(prefix + "_binary.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::COMPRESSED, Vtk::DataTypes::FLOAT64);
+    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::FormatTypes::COMPRESSED, Vtk::DataTypes::FLOAT64);
     vtkWriter3.addPointData(data, "f");
     vtkWriter3.addCellData(data, "g");
     vtkWriter3.write(prefix + "_compressed.vtu");

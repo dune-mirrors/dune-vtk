@@ -86,7 +86,7 @@ void PvdWriter<W>
       << " type=\"Collection\""
       << " version=\"0.1\""
       << (format_ != Vtk::FormatTypes::ASCII ? " byte_order=\"" + vtkWriter_.getEndian() + "\"" : "")
-      << (format_ == Vtk::COMPRESSED ? " compressor=\"vtkZLibDataCompressor\"" : "")
+      << (format_ == Vtk::FormatTypes::COMPRESSED ? " compressor=\"vtkZLibDataCompressor\"" : "")
       << ">\n";
 
   out << "<Collection>\n";

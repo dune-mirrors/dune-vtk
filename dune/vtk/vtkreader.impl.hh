@@ -516,9 +516,9 @@ void VtkReader<Grid,Creator,Field>::readCellsAppended (MetaType<HeaderType>, std
   readAppended(input, vec_types, HeaderType(types_data.offset));
   VTK_ASSERT(vec_types.size() == numberOfCells_);
 
-  if (offsets_data.type == Vtk::INT64)
+  if (offsets_data.type == Vtk::DataTypes::INT64)
     readAppended(input, vec_offsets, HeaderType(offsets_data.offset));
-  else if (offsets_data.type == Vtk::INT32) {
+  else if (offsets_data.type == Vtk::DataTypes::INT32) {
     std::vector<std::int32_t> offsets;
     readAppended(input, offsets, HeaderType(offsets_data.offset));
     vec_offsets.resize(offsets.size());
@@ -527,9 +527,9 @@ void VtkReader<Grid,Creator,Field>::readCellsAppended (MetaType<HeaderType>, std
   else { DUNE_THROW(Dune::NotImplemented, "Unsupported DataType in Cell offsets."); }
   VTK_ASSERT(vec_offsets.size() == numberOfCells_);
 
-  if (connectivity_data.type == Vtk::INT64)
+  if (connectivity_data.type == Vtk::DataTypes::INT64)
     readAppended(input, vec_connectivity, HeaderType(connectivity_data.offset));
-  else if (connectivity_data.type == Vtk::INT32) {
+  else if (connectivity_data.type == Vtk::DataTypes::INT32) {
     std::vector<std::int32_t> connectivity;
     readAppended(input, connectivity, HeaderType(connectivity_data.offset));
     vec_connectivity.resize(connectivity.size());

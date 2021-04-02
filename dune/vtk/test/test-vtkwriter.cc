@@ -71,7 +71,7 @@ int testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView con
 
   // COMPRESSED files
   {
-    vtk.setFormat(Dune::Vtk::COMPRESSED);
+    vtk.setFormat(Dune::Vtk::FormatTypes::COMPRESSED);
     std::string name = vtk.write(prefix + "_compressed");
     if (gridView.comm().rank() == 0) vtkChecker.push(name);
   }

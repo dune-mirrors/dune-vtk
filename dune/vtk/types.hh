@@ -18,7 +18,7 @@ namespace Dune
   namespace Vtk
   {
     /// Type used for representing the output format
-    enum FormatTypes {
+    enum class FormatTypes {
       ASCII      = 1<<0,
       BINARY     = 1<<1,
       COMPRESSED = 1<<2,
@@ -40,7 +40,7 @@ namespace Dune
       TENSOR        //< Use exactly 9 components
     };
     std::string to_string (Vtk::RangeTypes);
-    inline auto rangeTypesList = { RangeTypes::UNSPECIFIED, RangeTypes::AUTO, RangeTypes::SCALAR, RangeTypes::VECTOR, RangeTypes::TENSOR };
+    inline auto rangeTypesList = {RangeTypes::UNSPECIFIED, RangeTypes::AUTO, RangeTypes::SCALAR, RangeTypes::VECTOR, RangeTypes::TENSOR};
 
     // Map a dune-grid FieldInfo::Type to ValueTypes
     Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type);
@@ -49,7 +49,7 @@ namespace Dune
     Vtk::RangeTypes rangeTypeOf (int ncomps);
 
 
-    enum DataTypes {
+    enum class DataTypes {
       UNKNOWN = 0,
       INT8, UINT8,
       INT16, UINT16,
@@ -100,16 +100,16 @@ namespace Dune
     void mapDataTypes (Vtk::DataTypes t, Caller caller)
     {
       switch (t) {
-        case INT8:    if constexpr(C<std::int8_t>::value)   caller(MetaType<std::int8_t>{});   break;
-        case UINT8:   if constexpr(C<std::uint8_t>::value)  caller(MetaType<std::uint8_t>{});  break;
-        case INT16:   if constexpr(C<std::int16_t>::value)  caller(MetaType<std::int16_t>{});  break;
-        case UINT16:  if constexpr(C<std::uint16_t>::value) caller(MetaType<std::uint16_t>{}); break;
-        case INT32:   if constexpr(C<std::int32_t>::value)  caller(MetaType<std::int32_t>{});  break;
-        case UINT32:  if constexpr(C<std::uint32_t>::value) caller(MetaType<std::uint32_t>{}); break;
-        case INT64:   if constexpr(C<std::int64_t>::value)  caller(MetaType<std::int64_t>{});  break;
-        case UINT64:  if constexpr(C<std::uint64_t>::value) caller(MetaType<std::uint64_t>{}); break;
-        case FLOAT32: if constexpr(C<float>::value)         caller(MetaType<float>{});         break;
-        case FLOAT64: if constexpr(C<double>::value)        caller(MetaType<double>{});        break;
+        case DataTypes::INT8:    if constexpr(C<std::int8_t>::value)   caller(MetaType<std::int8_t>{});   break;
+        case DataTypes::UINT8:   if constexpr(C<std::uint8_t>::value)  caller(MetaType<std::uint8_t>{});  break;
+        case DataTypes::INT16:   if constexpr(C<std::int16_t>::value)  caller(MetaType<std::int16_t>{});  break;
+        case DataTypes::UINT16:  if constexpr(C<std::uint16_t>::value) caller(MetaType<std::uint16_t>{}); break;
+        case DataTypes::INT32:   if constexpr(C<std::int32_t>::value)  caller(MetaType<std::int32_t>{});  break;
+        case DataTypes::UINT32:  if constexpr(C<std::uint32_t>::value) caller(MetaType<std::uint32_t>{}); break;
+        case DataTypes::INT64:   if constexpr(C<std::int64_t>::value)  caller(MetaType<std::int64_t>{});  break;
+        case DataTypes::UINT64:  if constexpr(C<std::uint64_t>::value) caller(MetaType<std::uint64_t>{}); break;
+        case DataTypes::FLOAT32: if constexpr(C<float>::value)         caller(MetaType<float>{});         break;
+        case DataTypes::FLOAT64: if constexpr(C<double>::value)        caller(MetaType<double>{});        break;
         default:
           VTK_ASSERT_MSG(false, "Unsupported type " + to_string(t));
           break;
@@ -146,7 +146,7 @@ namespace Dune
     }
 
 
-    enum CompressorTypes {
+    enum class CompressorTypes {
       NONE = 0,
       ZLIB,
       LZ4,
@@ -155,52 +155,49 @@ namespace Dune
     std::string to_string (CompressorTypes);
 
 
-    enum CellParametrization {
-      LINEAR,
-      QUADRATIC,
-      LAGRANGE
-    };
-
-
-    enum CellTypes : std::uint8_t {
-      // Linear VTK cell types
-      VERTEX         = 1,
-      /* POLY_VERTEX    = 2, // not supported */
-      LINE           = 3,
-      /* POLY_LINE      = 4, // not supported */
-      TRIANGLE       = 5,
-      /* TRIANGLE_STRIP = 6, // not supported */
-      POLYGON        = 7,
-      /* PIXEL          = 8, // not supported */
-      QUAD           = 9,
-      TETRA          = 10,
-      /* VOXEL          = 11, // not supported */
-      HEXAHEDRON     = 12,
-      WEDGE          = 13,
-      PYRAMID        = 14,
-      // Quadratic VTK cell types
-      QUADRATIC_EDGE       = 21,
-      QUADRATIC_TRIANGLE   = 22,
-      QUADRATIC_QUAD       = 23,
-      QUADRATIC_TETRA      = 24,
-      QUADRATIC_HEXAHEDRON = 25,
-      // Arbitrary order Lagrange elements
-      LAGRANGE_CURVE = 68,
-      LAGRANGE_TRIANGLE = 69,
-      LAGRANGE_QUADRILATERAL = 70,
-      LAGRANGE_TETRAHEDRON = 71,
-      LAGRANGE_HEXAHEDRON = 72,
-      LAGRANGE_WEDGE = 73,
-      LAGRANGE_PYRAMID = 74,
-    };
-    GeometryType to_geometry (std::uint8_t);
-
-
     /// Mapping of Dune geometry types to VTK cell types
-    class CellType
+    struct CellType
     {
+      enum Parametrization {
+        LINEAR      = 1,
+        QUADRATIC   = 2,
+        LAGRANGE    = 3
+      };
+
+      enum Type : std::uint8_t {
+        // Linear VTK cell types
+        VERTEX                = 1,
+        /* POLY_VERTEX        = 2, // not supported */
+        LINE                  = 3,
+        /* POLY_LINE          = 4, // not supported */
+        TRIANGLE              = 5,
+        /* TRIANGLE_STRIP     = 6, // not supported */
+        POLYGON               = 7,
+        /* PIXEL              = 8, // not supported */
+        QUAD                  = 9,
+        TETRA                 = 10,
+        /* VOXEL              = 11, // not supported */
+        HEXAHEDRON            = 12,
+        WEDGE                 = 13,
+        PYRAMID               = 14,
+        // Quadratic VTK cell types
+        QUADRATIC_EDGE        = 21,
+        QUADRATIC_TRIANGLE    = 22,
+        QUADRATIC_QUAD        = 23,
+        QUADRATIC_TETRA       = 24,
+        QUADRATIC_HEXAHEDRON  = 25,
+        // Arbitrary order Lagrange elements
+        LAGRANGE_CURVE        = 68,
+        LAGRANGE_TRIANGLE     = 69,
+        LAGRANGE_QUADRILATERAL= 70,
+        LAGRANGE_TETRAHEDRON  = 71,
+        LAGRANGE_HEXAHEDRON   = 72,
+        LAGRANGE_WEDGE        = 73,
+        LAGRANGE_PYRAMID      = 74,
+      };
+
     public:
-      CellType (GeometryType const& t, CellParametrization = LINEAR);
+      CellType (GeometryType const& t, Parametrization = LINEAR);
 
       /// Return VTK Cell type
       std::uint8_t type () const
@@ -224,6 +221,7 @@ namespace Dune
       std::vector<int> permutation_;
       bool noPermutation_ = true;
     };
+    GeometryType to_geometry (std::uint8_t);
 
 
     class FieldInfo

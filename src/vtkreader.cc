@@ -45,7 +45,7 @@ int main(int argc, char** argv)
     VtkUnstructuredGridWriter<GridView> vtkWriter2(gridView, Vtk::FormatTypes::BINARY);
     vtkWriter2.write("test_binary_float32.vtu");
 
-    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::COMPRESSED, Vtk::DataTypes::FLOAT64);
+    VtkUnstructuredGridWriter<GridView> vtkWriter3(gridView, Vtk::FormatTypes::COMPRESSED, Vtk::DataTypes::FLOAT64);
     vtkWriter3.write("test_compressed_float64.vtu");
   }
 
