@@ -129,7 +129,7 @@ namespace Dune
         std::int64_t old_o = 0;
         for (auto const& element : elements(gridView_, partition)) {
           auto refElem = referenceElement<double,dim>(element.type());
-          Vtk::CellType cellType(element.type(), Vtk::LAGRANGE);
+          Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
 
           auto const& pointSet = pointSets_.at(element.type());
           unsigned int vertexDOFs = refElem.size(dim);

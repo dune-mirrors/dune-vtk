@@ -92,7 +92,7 @@ namespace Dune
         std::int64_t old_o = 0;
         auto const& indexSet = gridView_.indexSet();
         for (auto const& c : elements(gridView_, partition)) {
-          Vtk::CellType cellType(c.type(), Vtk::QUADRATIC);
+          Vtk::CellType cellType(c.type(), Vtk::CellType::QUADRATIC);
           for (unsigned int j = 0; j < c.subEntities(dim); ++j) {
             int k = cellType.permutation(j);
             std::int64_t point_idx = indexSet.subIndex(c,k,dim);
@@ -118,7 +118,7 @@ namespace Dune
         auto localFct = localFunction(fct);
         for (auto const& e : elements(gridView_, partition)) {
           localFct.bind(e);
-          Vtk::CellType cellType{e.type(), Vtk::QUADRATIC};
+          Vtk::CellType cellType{e.type(), Vtk::CellType::QUADRATIC};
           auto refElem = referenceElement(e.geometry());
           for (unsigned int j = 0; j < e.subEntities(dim); ++j) {
             int k = cellType.permutation(j);

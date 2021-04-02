@@ -23,10 +23,10 @@ using TestCases = std::set<std::tuple<std::string,Vtk::FormatTypes,Vtk::DataType
 static TestCases test_cases = {
   {"ascii32", Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32},
   {"bin32", Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32},
-  {"zlib32", Vtk::COMPRESSED, Vtk::DataTypes::FLOAT32},
+  {"zlib32", Vtk::FormatTypes::COMPRESSED, Vtk::DataTypes::FLOAT32},
   {"ascii64", Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT64},
   {"bin64", Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT64},
-  {"zlib64", Vtk::COMPRESSED, Vtk::DataTypes::FLOAT64},
+  {"zlib64", Vtk::FormatTypes::COMPRESSED, Vtk::DataTypes::FLOAT64},
 };
 
 template <class GridView>
