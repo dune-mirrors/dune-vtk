@@ -212,13 +212,16 @@ namespace Dune
     public:
       /// Construct a grid-function. Passed in data is stroed by reference, thus must have
       /// a life-time greater than that of the grid-function and corresponding local-function.
-      LagrangeGridFunction (GridCreator const& creator, std::vector<Field> const& values, unsigned int comp,
+      LagrangeGridFunction (GridCreator const& creator, std::vector<Field> const& values,
+                            std::string name ,unsigned int ncomps, Vtk::DataTypes dataType,
                             std::vector<std::uint8_t> const& types,
                             std::vector<std::int64_t> const& offsets,
                             std::vector<std::int64_t> const& connectivity)
         : creator_(&creator)
         , values_(&values)
-        , comp_(comp)
+        , name_(std::move(name))
+        , ncomps_(ncomps)
+        , dataType_(dataType)
         , types_(&types)
         , offsets_(&offsets)
         , connectivity_(&connectivity)
@@ -230,7 +233,7 @@ namespace Dune
       Range operator() (Domain const& global) const
       {
         DUNE_THROW(Dune::NotImplemented, "Evaluation in global coordinates not implemented.");
-        return Range(comp_, 0);
+        return Range(ncomps_, 0);
       }
 
       /// Return a type that defines the element that can be iterated.
@@ -239,17 +242,34 @@ namespace Dune
         return entitySet_;
       }
 
+      std::string const& name () const
+      {
+        return name_;
+      }
+
+      int numComponents () const
+      {
+        return ncomps_;
+      }
+
+      Vtk::DataTypes dataType () const
+      {
+        return dataType_;
+      }
+
       /// Construct a local-function depending on the Context type either PointDataLocalFunction
       /// or CellDataLocalFunction
       friend LocalFunction<typename EntitySet::Element> localFunction (LagrangeGridFunction const& gf)
       {
-        return {gf.creator_, gf.values_, gf.comp_, gf.types_, gf.offsets_, gf.connectivity_};
+        return {gf.creator_, gf.values_, gf.ncomps_, gf.types_, gf.offsets_, gf.connectivity_};
       }
 
     private:
       GridCreator const* creator_ = nullptr;
       std::vector<Field> const* values_ = nullptr;
-      unsigned int comp_ = 0;
+      std::string name_ = "GridFunction";
+      unsigned int ncomps_ = 0;
+      Vtk::DataTypes dataType_ = Vtk::DataTypes::UNKNOWN;
       std::vector<std::uint8_t> const* types_ = nullptr;
       std::vector<std::int64_t> const* offsets_ = nullptr;
       std::vector<std::int64_t> const* connectivity_ = nullptr;

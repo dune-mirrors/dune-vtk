@@ -159,13 +159,16 @@ namespace Dune
 
     public:
       template <class GridCreator>
-      ContinuousGridFunction (GridCreator const& creator, std::vector<Field> const& values, unsigned int comp,
+      ContinuousGridFunction (GridCreator const& creator, std::vector<Field> const& values,
+                              std::string name, unsigned int ncomps, Vtk::DataTypes dataType,
                               std::vector<std::uint8_t> const& /*types*/,
                               std::vector<std::int64_t> const& /*offsets*/,
                               std::vector<std::int64_t> const& /*connectivity*/)
         : factory_(&creator.factory())
         , values_(&values)
-        , comp_(comp)
+        , name_(std::move(name))
+        , ncomps_(ncomps)
+        , dataType_(dataType)
       {}
 
       ContinuousGridFunction () = default;
@@ -173,7 +176,7 @@ namespace Dune
       Range operator() (Domain const& global) const
       {
         DUNE_THROW(Dune::NotImplemented, "Evaluation in global coordinates not implemented.");
-        return Range(comp_, 0);
+        return Range(ncomps_, 0);
       }
 
       EntitySet const& entitySet () const
@@ -181,15 +184,32 @@ namespace Dune
         return entitySet_;
       }
 
+      std::string const& name () const
+      {
+        return name_;
+      }
+
+      int numComponents () const
+      {
+        return ncomps_;
+      }
+
+      Vtk::DataTypes dataType () const
+      {
+        return dataType_;
+      }
+
       friend LocalFunction<typename EntitySet::Element> localFunction (ContinuousGridFunction const& gf)
       {
-        return {gf.factory_, gf.values_, gf.comp_};
+        return {gf.factory_, gf.values_, gf.ncomps_};
       }
 
     private:
       Factory const* factory_;
       std::vector<Field> const* values_ = nullptr;
-      unsigned int comp_ = 0;
+      std::string name_ = "GridFunction";
+      unsigned int ncomps_ = 0;
+      Vtk::DataTypes dataType_ = Vtk::DataTypes::UNKNOWN;
 
       EntitySet entitySet_;
     };
