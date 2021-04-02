@@ -89,12 +89,12 @@ namespace Dune
       /// (3) Automatically extract name and num components from GridFunction if available
       template <class F, class... Args,
         disableCopyMove<Function, F> = 0,
-        class = decltype(localFunction(std::declval<F>())),
+        class = IsGridFunction<F>,
         class = decltype(std::declval<F>().name()),
         class = decltype(std::declval<F>().numComponents()),
         class = decltype(std::declval<F>().dataType()) >
       explicit Function (F&& fct, ...)
-        : Function(localFunction(std::forward<F>(fct)), fct.name(), fct.numComponents(),
+        : Function(_internal{}, localFunction(std::forward<F>(fct)), fct.name(), fct.numComponents(),
                    Vtk::RangeTypes::UNSPECIFIED, fct.dataType())
       {}
 
