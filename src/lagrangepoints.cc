@@ -39,9 +39,9 @@ void write (std::string prefix, index_constant<dim>)
       using InterpolationF = LagrangeInterpolationFactory<Vtk::LagrangePointSet, dim, double>;
       GenericLocalFiniteElement<BasisF, CoefficientF, InterpolationF> localFE(GeometryTypes::cube(dim), order);
 
-      auto const& localBasis = localFE.localBasis();
-      auto const& localCoefficints = localFE.localCoefficients();
-      auto const& localInterpolation = localFE.localInterpolation();
+      [[maybe_unused]] auto const& localBasis = localFE.localBasis();
+      [[maybe_unused]] auto const& localCoefficints = localFE.localCoefficients();
+      [[maybe_unused]] auto const& localInterpolation = localFE.localInterpolation();
     }
 
     {

@@ -26,7 +26,7 @@ template <class W>
 VtkTimeseriesWriter<W>::~VtkTimeseriesWriter ()
 {
   if (initialized_) {
-    int ec = std::remove(filenameMesh_.c_str());
+    [[maybe_unused]] int ec = std::remove(filenameMesh_.c_str());
     assert(ec == 0);
     for (auto const& timestep : timesteps_) {
       ec = std::remove(timestep.second.c_str());

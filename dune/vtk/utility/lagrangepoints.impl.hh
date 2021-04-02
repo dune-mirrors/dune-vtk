@@ -76,10 +76,10 @@ void LagrangePointSetBuilder<K,1>::operator() (GeometryType gt, int order, Point
   if (order > 1) {
     // Inner nodes
     Vec p{0.0};
-    for (unsigned int i = 0; i < order-1; i++)
+    for (int i = 0; i < order-1; i++)
     {
       p[0] += 1.0 / order;
-      points.push_back(LP{p,Key{0,dim-1,i}});
+      points.push_back(LP{p,Key{0,dim-1,(unsigned int)(i)}});
     }
   }
 }
