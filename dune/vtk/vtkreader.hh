@@ -128,8 +128,8 @@ namespace Dune
         "The data to extract is not found in point-data. Try `getCellData()` instead!");
       VTK_ASSERT(data_it->second.section == POINT_DATA);
 
-      return {*creator_, point_it->second, data_it->second.components,
-              vec_types, vec_offsets, vec_connectivity};
+      return {*creator_, point_it->second, data_it->second.name, data_it->second.components,
+              data_it->second.type, vec_types, vec_offsets, vec_connectivity};
     }
 
     /// Return a vector of DataArrayAttributes for all POINT_DATA blocks
@@ -155,8 +155,8 @@ namespace Dune
         "The data to extract is not found in cell-data. Try `getPointData()` instead!");
       VTK_ASSERT(data_it->second.section == CELL_DATA);
 
-      return {*creator_, cell_it->second, data_it->second.components,
-              vec_types, vec_offsets, vec_connectivity};
+      return {*creator_, cell_it->second, data_it->second.name, data_it->second.components,
+              data_it->second.type, vec_types, vec_offsets, vec_connectivity};
     }
 
     /// Return a vector of DataArrayAttributes for all CELL_DATA blocks

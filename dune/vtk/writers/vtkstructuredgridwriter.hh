@@ -8,6 +8,7 @@
 #include <dune/vtk/function.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/datacollectors/structureddatacollector.hh>
+#include <dune/vtk/utility/concepts.hh>
 
 #include <dune/vtk/vtkwriterinterface.hh>
 
@@ -57,19 +58,19 @@ namespace Dune
   };
 
   // deduction guides
-  template <class GridView,
-    class = std::void_t<typename GridView::IndexSet>>
-  VtkStructuredGridWriter(GridView const&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
+  template <class GridView, class... Args,
+    Vtk::IsGridView<GridView> = true>
+  VtkStructuredGridWriter(GridView, Args...)
     -> VtkStructuredGridWriter<GridView, Vtk::StructuredDataCollector<GridView>>;
 
-  template <class DataCollector,
-    class = std::void_t<typename DataCollector::GridView>>
-  VtkStructuredGridWriter(DataCollector&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkStructuredGridWriter(DataCollector&, Args...)
     -> VtkStructuredGridWriter<typename DataCollector::GridView, DataCollector>;
 
-  template <class DataCollector,
-    class = std::void_t<typename DataCollector::GridView>>
-  VtkStructuredGridWriter(std::shared_ptr<DataCollector>, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkStructuredGridWriter(std::shared_ptr<DataCollector>, Args...)
     -> VtkStructuredGridWriter<typename DataCollector::GridView, DataCollector>;
 
 } // end namespace Dune

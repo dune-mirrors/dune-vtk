@@ -276,6 +276,21 @@ namespace Dune
         return LocalFunction{gridCreator};
       }
 
+      std::string name () const
+      {
+        return "LagrangeParametrization";
+      }
+
+      int numComponents () const
+      {
+        return GlobalCoordinate::size();
+      }
+
+      Vtk::DataTypes dataType () const
+      {
+        return dataTypeOf<typename Element::Geometry::ctype>();
+      }
+
       struct EntitySet
       {
         using Grid = GridType;
