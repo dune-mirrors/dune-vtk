@@ -26,5 +26,17 @@ namespace Dune
       CheckTypes<typename GV::Grid, typename GV::IndexSet>{},
     true));
 
+    template <class GridFunction, class GF = std::decay_t<GridFunction>>
+    using IsGridFunction = decltype((
+      localFunction(std::declval<GF const&>()),
+    true));
+
+    template <class LocalFunction, class LocalContext, class LF = std::decay_t<LocalFunction>>
+    using IsLocalFunction = decltype((
+      std::declval<LF&>().bind(std::declval<LocalContext>()),
+      std::declval<LF&>().unbind(),
+      std::declval<LF>()(std::declval<typename LocalContext::Geometry::LocalCoordinate>()),
+    true));
+
   } // end namespace Vtk
 } // end namespace Dune
