@@ -4,6 +4,7 @@
 #include <array>
 
 #include <dune/common/exceptions.hh>
+#include <dune/common/version.hh>
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
@@ -89,7 +90,11 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,2>::operator() (GeometryType gt, int order, Points& points) const
 {
+#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
   std::size_t nPoints = numLagrangePoints(gt.id(), dim, order);
+#else
+  std::size_t nPoints = numLagrangePoints(gt, order);
+#endif
 
   if (gt.isTriangle())
     buildTriangle(nPoints, order, points);
@@ -200,8 +205,8 @@ void LagrangePointSetBuilder<K,2>::buildQuad(std::size_t nPoints, int order, Poi
 
       const K r = K(m) / orders[0];
       const K s = K(n) / orders[1];
-      Vec p = (1.0 - r) * (nodes[3] * s + nodes[0] * (1.0 - s)) +
-              r *         (nodes[2] * s + nodes[1] * (1.0 - s));
+      Vec p = K(1.0-r) * (nodes[3] * s + nodes[0] * K(1.0 - s)) +
+              r *        (nodes[2] * s + nodes[1] * K(1.0 - s));
 
       auto [idx,key] = calcQuadKey(m,n,orders);
       points[idx] = LP{p, key};
@@ -262,7 +267,11 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int order, Points& points) const
 {
+#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
   std::size_t nPoints = numLagrangePoints(gt.id(), dim, order);
+#else
+  std::size_t nPoints = numLagrangePoints(gt, order);
+#endif
 
   if (gt.isTetrahedron())
     buildTetra(nPoints, order, points);
@@ -410,8 +419,8 @@ void LagrangePointSetBuilder<K,3>::buildHex (std::size_t nPoints, int order, Poi
         const K r = K(m) / orders[0];
         const K s = K(n) / orders[1];
         const K t = K(p) / orders[2];
-        Vec point = (1.0-r) * ((nodes[3] * (1.0-t) + nodes[7] * t) * s + (nodes[0] * (1.0-t) + nodes[4] * t) * (1.0-s)) +
-                    r *       ((nodes[2] * (1.0-t) + nodes[6] * t) * s + (nodes[1] * (1.0-t) + nodes[5] * t) * (1.0-s));
+        Vec point = K(1.0-r) * ((nodes[3] * K(1.0-t) + nodes[7] * t) * s + (nodes[0] * K(1.0-t) + nodes[4] * t) * K(1.0-s)) +
+                    r *        ((nodes[2] * K(1.0-t) + nodes[6] * t) * s + (nodes[1] * K(1.0-t) + nodes[5] * t) * K(1.0-s));
 
         auto [idx,key] = calcHexKey(m,n,p,orders);
         points[idx] = LP{point, key};
