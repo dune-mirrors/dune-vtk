@@ -18,9 +18,7 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/modules"
 include(DuneMacros)
 
 # start a dune project with information from dune.module
-dune_project()
-
-dune_enable_all_packages()
+dune_project(dunevtk)
 
 add_subdirectory(src)
 add_subdirectory(dune)
