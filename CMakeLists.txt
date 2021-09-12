@@ -1,6 +1,4 @@
-# We require version CMake version 3.1 to prevent issues
-# with dune_enable_all_packages and older CMake versions.
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.13)
 project(dune-vtk CXX)
 
 if(NOT (dune-common_DIR OR dune-common_ROOT OR
@@ -11,19 +9,17 @@ endif()
 
 #find dune-common and set the module path
 find_package(dune-common REQUIRED)
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/modules"
-  ${dune-common_MODULE_PATH})
-
-#include the dune macros
-include(DuneMacros)
 
 # start a dune project with information from dune.module
 dune_project(dunevtk)
 
+if(ZLB_FOUND)
+  target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
+endif()
+
 add_subdirectory(src)
 add_subdirectory(dune)
 add_subdirectory(doc)
-add_subdirectory(lib)
 add_subdirectory(cmake/modules)
 
 # if Python bindings are enabled, include necessary sub directories.
