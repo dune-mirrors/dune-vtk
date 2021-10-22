@@ -161,25 +161,6 @@ int main (int argc, char** argv)
   });
 #endif
 
-#if DUNE_VERSION_LT(DUNE_GRID,2,7) && HAVE_DUNE_ALUGRID
-  // Test VtkWriter for ALUGrid. Currently the 2.7 branch is not working.
-  Hybrid::forEach(std::make_tuple(int_<2>{}, int_<3>{}), [&test,&mpi](auto dim)
-  {
-    using GridType = Dune::ALUGrid<dim.value, dim.value, Dune::simplex, Dune::conforming>;
-    {
-      FieldVector<double,dim.value> lowerLeft; lowerLeft = 0.0;
-      FieldVector<double,dim.value> upperRight; upperRight = 1.0;
-      auto numElements = filledArray<dim.value,unsigned int>(4);
-      auto gridPtr = StructuredGridFactory<GridType>::createSimplexGrid(lowerLeft, upperRight, numElements);
-      gridPtr->loadBalance();
-
-      writer_test(gridPtr->leafGridView());
-    }
-
-    reader_test<GridType>(mpi,test);
-  });
-#endif
-
   // Test VtkWriter for YaspGrid
   Hybrid::forEach(std::make_tuple(int_<1>{}, int_<2>{}, int_<3>{}), [](auto dim)
   {

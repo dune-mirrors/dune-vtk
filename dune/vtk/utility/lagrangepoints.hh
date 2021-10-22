@@ -48,29 +48,16 @@ namespace Dune
       }
 
       /// Fill the lagrange points for the given topology type `Topology`
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
       template <class Topology>
       bool build ()
       {
         build(GeometryType(Topology{}));
         return true;
       }
-#else
-      template <GeometryType::Id geometryId>
-      bool build ()
-      {
-        build(GeometryType(geometryId));
-        return true;
-      }
-#endif
 
       /// Returns whether the point set support the given topology type `Topology` and can
       /// generate point for the given order.
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
       template <class Topology>
-#else
-      template <GeometryType::Id geometryId>
-#endif
       static bool supports (std::size_t order)
       {
         return true;

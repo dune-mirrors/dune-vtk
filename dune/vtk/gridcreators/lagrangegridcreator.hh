@@ -226,11 +226,7 @@ namespace Dune
       int order (GeometryType type, std::size_t nNodes) const
       {
         for (int o = 1; o <= int(nNodes); ++o)
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
           if (numLagrangePoints(type.id(), type.dim(), o) == std::size_t(nNodes))
-#else
-          if (numLagrangePoints(type, o) == std::size_t(nNodes))
-#endif
             return o;
 
         return 1;

@@ -73,43 +73,24 @@ bool test(const Basis &basis, const Points &points, bool verbose)
   return ret;
 }
 
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
 template <class Topology>
-#else
-template <Dune::GeometryType::Id geometryId>
-#endif
 bool test(unsigned int order, bool verbose = false)
 {
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
   typedef Dune::LagrangeBasisFactory<Dune::Vtk::LagrangePointSet, Topology::dimension, StorageField, ComputeField> BasisFactory;
   typedef Dune::LagrangeCoefficientsFactory<Dune::Vtk::LagrangePointSet, Topology::dimension, double > LagrangeCoefficientsFactory;
-#else
-  constexpr Dune::GeometryType geometry = geometryId;
-  typedef Dune::LagrangeBasisFactory<Dune::Vtk::LagrangePointSet, geometry.dim(), StorageField, ComputeField> BasisFactory;
-  typedef Dune::LagrangeCoefficientsFactory<Dune::Vtk::LagrangePointSet, geometry.dim(), double> LagrangeCoefficientsFactory;
-#endif
 
   bool ret = true;
 
   for (unsigned int o = 0; o <= order; ++o)
   {
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
     const typename LagrangeCoefficientsFactory::Object *pointsPtr = LagrangeCoefficientsFactory::template create< Topology >( o );
-#else
-    const typename LagrangeCoefficientsFactory::Object *pointsPtr = LagrangeCoefficientsFactory::template create< geometry >( o );
-#endif
 
     if ( pointsPtr == 0)
       continue;
 
 
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
     std::cout << "Testing " << Topology::name() << " in dimension " << Topology::dimension << " with order " << o << std::endl;
     typename BasisFactory::Object &basis = *BasisFactory::template create<Topology>(o);
-#else
-    std::cout << "Testing " << geometry << " with order " << o << std::endl;
-    typename BasisFactory::Object &basis = *BasisFactory::template create<geometry>(o);
-#endif
 
     ret |= test(basis,*pointsPtr,verbose);
 
@@ -117,17 +98,10 @@ bool test(unsigned int order, bool verbose = false)
     // derivatives in a human readabible form (aka LaTeX source)
 #ifdef TEST_OUTPUT_FUNCTIONS
     std::stringstream name;
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
     name << "lagrange_" << Topology::name() << "_p" << o << ".basis";
     std::ofstream out(name.str().c_str());
     Dune::basisPrint<0,BasisFactory,typename BasisFactory::StorageField>(out,basis);
     Dune::basisPrint<1,BasisFactory,typename BasisFactory::StorageField>(out,basis);
-#else
-    name << "lagrange_" << geometry << "_p" << o << ".basis";
-    std::ofstream out(name.str().c_str());
-    Dune::basisPrint<0,BasisFactory,typename BasisFactory::StorageField,geometry>(out,basis);
-    Dune::basisPrint<1,BasisFactory,typename BasisFactory::StorageField,geometry>(out,basis);
-#endif
 #endif // TEST_OUTPUT_FUNCTIONS
 
     LagrangeCoefficientsFactory::release( pointsPtr );
@@ -176,36 +150,19 @@ int main ( int argc, char **argv )
   bool tests = true;
 
 #ifdef CHECKDIM1
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
   tests &= test<Prism<Point> > (order); // line
   tests &= test<Pyramid<Point> > (order); // line
-#else
-  tests &= test<GeometryTypes::cube(1)>(order); // line
-  tests &= test<GeometryTypes::simplex(1)>(order); // line
-#endif
 #endif
 
 #ifdef CHECKDIM2
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
   tests &= test<Prism<Prism<Point> > > (order); // quad
   tests &= test<Pyramid<Pyramid<Point> > >(order); // triangle
-#else
-  tests &= test<GeometryTypes::cube(2)>(order); // quad
-  tests &= test<GeometryTypes::simplex(2)>(order); // triangle
-#endif
 #endif
 
 #ifdef CHECKDIM3
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
    tests &= test<Prism<Prism<Prism<Point> > > >(order); // hexahedron
   // tests &= test<Prism<Pyramid<Pyramid<Point> > > >(order);
   tests &= test<Pyramid<Pyramid<Pyramid<Point> > > >(order); // tetrahedron
-#else
-  tests &= test<GeometryTypes::cube(3)>(order); // hexahedron
-  // tests &= test<GeometryTypes::prism>(order);
-  // tests &= test<GeometryTypes::pyramid>(order);
-  tests &= test<GeometryTypes::simplex(3)>(order);
-#endif
 #endif
 
   return (tests ? 0 : 1);
