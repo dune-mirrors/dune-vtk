@@ -84,11 +84,7 @@ namespace Dune
 
           std::int64_t shift = (insertionIndex == 0 ? 0 : (*offsets_)[insertionIndex-1]);
           std::int64_t numNodes = (*offsets_)[insertionIndex] - shift;
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
-          [[maybe_unused]] std::int64_t maxNumNodes = numLagrangePoints(element.type().id(), element.type().dim(), 20);
-#else
           [[maybe_unused]] std::int64_t maxNumNodes = numLagrangePoints(element.type(), 20);
-#endif
           VTK_ASSERT(numNodes > 0 && numNodes < maxNumNodes);
 
           int order = creator_->order(element.type(), numNodes);

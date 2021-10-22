@@ -161,7 +161,7 @@ int main (int argc, char** argv)
   });
 #endif
 
-#if DUNE_VERSION_LT(DUNE_GRID,2,7) && HAVE_DUNE_ALUGRID
+#if 0 && HAVE_DUNE_ALUGRID
   // Test VtkWriter for ALUGrid. Currently the 2.7 branch is not working.
   Hybrid::forEach(std::make_tuple(int_<2>{}, int_<3>{}), [&test,&mpi](auto dim)
   {

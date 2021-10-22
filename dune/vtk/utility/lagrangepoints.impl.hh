@@ -90,11 +90,7 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,2>::operator() (GeometryType gt, int order, Points& points) const
 {
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
-  std::size_t nPoints = numLagrangePoints(gt.id(), dim, order);
-#else
   std::size_t nPoints = numLagrangePoints(gt, order);
-#endif
 
   if (gt.isTriangle())
     buildTriangle(nPoints, order, points);
@@ -267,11 +263,7 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int order, Points& points) const
 {
-#if DUNE_VERSION_LT(DUNE_LOCALFUNCTIONS,2,8)
-  std::size_t nPoints = numLagrangePoints(gt.id(), dim, order);
-#else
   std::size_t nPoints = numLagrangePoints(gt, order);
-#endif
 
   if (gt.isTetrahedron())
     buildTetra(nPoints, order, points);
