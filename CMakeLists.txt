@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.13)
-project(dune-vtk CXX)
+project(dune-vtk
+  VERSION 2.9
+  Description "File reader and writer for the VTK Format"
+  HOMEPAGE_URL "https://gitlab.dune-project.org/extensions/dune-vtk"
+  LANGUAGES CXX)
 
 if(NOT (dune-common_DIR OR dune-common_ROOT OR
       "${CMAKE_PREFIX_PATH}" MATCHES ".*dune-common.*"))
@@ -7,27 +11,27 @@ if(NOT (dune-common_DIR OR dune-common_ROOT OR
       ${PROJECT_BINARY_DIR})
 endif()
 
-#find dune-common and set the module path
 find_package(dune-common REQUIRED)
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/modules"
-  ${dune-common_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH ${dune-common_MODULE_PATH})
 
-#include the dune macros
 include(DuneMacros)
 
 # start a dune project with information from dune.module
 dune_project()
 
-dune_enable_all_packages()
+# create a library for dune-vtk
+dune_add_library(dunevtk)
+if(HAVE_VTK_ZLIB)
+  target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
+endif()
 
 add_subdirectory(src)
 add_subdirectory(dune)
 add_subdirectory(doc)
-add_subdirectory(lib)
 add_subdirectory(cmake/modules)
 
 # if Python bindings are enabled, include necessary sub directories.
-if( DUNE_ENABLE_PYTHONBINDINGS )
+if(DUNE_ENABLE_PYTHONBINDINGS)
   add_subdirectory(python)
 endif()
 
