@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 project(dune-vtk
   VERSION 2.9
-  Description "File reader and writer for the VTK Format"
+  DESCRIPTION "File reader and writer for the VTK Format"
   HOMEPAGE_URL "https://gitlab.dune-project.org/extensions/dune-vtk"
   LANGUAGES CXX)
 
