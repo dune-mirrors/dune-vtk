@@ -130,5 +130,10 @@ namespace Dune
     /// Find the path of `a` relative to directory of `b`
     Path relative(Path const& a, Path const& b);
 
+    inline Path operator/ (Path lhs, Path const& rhs)
+    {
+      return lhs /= rhs;
+    }
+
   } // end namespace Vtk
 } // end namespace Dune
