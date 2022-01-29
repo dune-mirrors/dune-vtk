@@ -1,4 +1,4 @@
-dune_add_library("vtktypes" OBJECT
+target_sources(dunevtk PRIVATE
   types.cc)
 
 #install headers

@@ -1,4 +1,4 @@
-dune_add_library("filesystem" OBJECT
+target_sources(dunevtk PRIVATE
   filesystem.cc)
 
 #install headers
