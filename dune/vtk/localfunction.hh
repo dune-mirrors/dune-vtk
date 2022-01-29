@@ -26,7 +26,7 @@ namespace Dune
       using LocalCoordinate = typename Entity::Geometry::LocalCoordinate;
 
       template <class LF, class E>
-      using HasBind = decltype((std::declval<LF>().bind(std::declval<E>()), true));
+      using HasBind = decltype((std::declval<LF>().bind(std::declval<E const&>()), true));
 
     private:
       struct RangeProxy

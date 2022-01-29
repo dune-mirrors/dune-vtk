@@ -31,9 +31,11 @@ namespace Dune
       localFunction(std::declval<GF const&>()),
     true));
 
-    template <class LocalFunction, class LocalContext, class LF = std::decay_t<LocalFunction>>
+    template <class LocalFunction, class LocalContext,
+              class LF = std::decay_t<LocalFunction>,
+              class LC = std::decay_t<LocalContext>>
     using IsLocalFunction = decltype((
-      std::declval<LF&>().bind(std::declval<LocalContext>()),
+      std::declval<LF&>().bind(std::declval<LC const&>()),
       std::declval<LF&>().unbind(),
       std::declval<LF>()(std::declval<typename LocalContext::Geometry::LocalCoordinate>()),
     true));

@@ -88,7 +88,7 @@ namespace Dune
       /// Return the mpi collective communicator
       auto comm () const
       {
-        return MPIHelper::getCollectiveCommunication();
+        return MPIHelper::getCommunication();
       }
 
     protected: // cast to derived type

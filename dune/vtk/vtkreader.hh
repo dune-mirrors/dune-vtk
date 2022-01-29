@@ -267,7 +267,7 @@ namespace Dune
 
     auto comm () const
     {
-      return MPIHelper::getCollectiveCommunication();
+      return MPIHelper::getCommunication();
     }
 
   private:

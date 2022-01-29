@@ -114,7 +114,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
     writer_test(gridPtr->leafGridView(), base_name);
   }
 
-  mpi.getCollectiveCommunication().barrier(); // need a barrier between write and read
+  mpi.getCommunication().barrier(); // need a barrier between write and read
 
   // Step 2: read the grid from file1 and write it back to file2
   { GridFactory<Grid> factory;
@@ -130,7 +130,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
     writer_test(grid->leafGridView(), base_name + "_1");
   }
 
-  mpi.getCollectiveCommunication().barrier();
+  mpi.getCommunication().barrier();
 
   // Step 3: read the (parallel) file1 to get the piece filenames
   { GridFactory<Grid> factory;
@@ -147,7 +147,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
     writer_test(grid->leafGridView(), base_name + "_2");
   }
 
-  mpi.getCollectiveCommunication().barrier();
+  mpi.getCommunication().barrier();
 
   // Step 4: read the (parallel) file2 to get the piece filenames
   { GridFactory<Grid> factory;
@@ -157,7 +157,7 @@ void reader_writer_test(MPIHelper& mpi, TestSuite& test, std::string const& test
     pieces2 = reader.pieces();
   }
 
-  mpi.getCollectiveCommunication().barrier();
+  mpi.getCommunication().barrier();
 
   // Step 4: compare the pieces
   if (mpi.rank() == 0) {

@@ -253,7 +253,7 @@ namespace Dune
     // Return the global MPI communicator.
     auto comm () const
     {
-      return MPIHelper::getCollectiveCommunication();
+      return MPIHelper::getCommunication();
     }
 
   protected:
