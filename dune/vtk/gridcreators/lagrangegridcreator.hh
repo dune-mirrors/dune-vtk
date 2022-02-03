@@ -46,9 +46,9 @@ namespace Dune
 
       struct ElementParametrization
       {
-        GeometryType type;                  //< Geometry type of the element
-        std::vector<std::int64_t> nodes;    //< Indices of the w.r.t. `nodes_` vector
-        std::vector<unsigned int> corners;  //< Insertion-indices of the element corner nodes
+        GeometryType type = GeometryTypes::none(GridType::dimension); //< Geometry type of the element
+        std::vector<std::int64_t> nodes = {};    //< Indices of the w.r.t. `nodes_` vector
+        std::vector<unsigned int> corners = {};  //< Insertion-indices of the element corner nodes
       };
 
       using Parametrization = std::vector<ElementParametrization>;

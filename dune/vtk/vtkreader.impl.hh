@@ -558,8 +558,11 @@ namespace {
  * \param input  Stream to read from.
  **/
 template <class T, class IStream>
-void read_compressed_zlib (T* buffer, unsigned char* buffer_in,
-                           std::uint64_t bs, std::uint64_t cbs, IStream& input)
+void read_compressed_zlib ([[maybe_unused]] T* buffer,
+                           [[maybe_unused]] unsigned char* buffer_in,
+                           [[maybe_unused]] std::uint64_t bs,
+                           [[maybe_unused]] std::uint64_t cbs,
+                           [[maybe_unused]] IStream& input)
 {
 #if HAVE_VTK_ZLIB
   uLongf uncompressed_space = uLongf(bs);

@@ -58,7 +58,7 @@ namespace Dune
       /// Returns whether the point set support the given topology type `Topology` and can
       /// generate point for the given order.
       template <GeometryType::Id geometryId>
-      static bool supports (std::size_t order)
+      static bool supports (std::size_t /*order*/)
       {
         return true;
       }
