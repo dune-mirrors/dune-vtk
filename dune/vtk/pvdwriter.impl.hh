@@ -17,7 +17,15 @@ void PvdWriter<W>
   p.removeFilename();
 
   Vtk::Path fn_dir = p;
+  if (!Vtk::exists(fn_dir))
+    Vtk::createDirectories(fn_dir);
+
   Vtk::Path data_dir = dir ? Vtk::Path(*dir) : fn_dir;
+  if (data_dir.isRelative())
+    data_dir = fn_dir / data_dir;
+  if (!Vtk::exists(data_dir))
+    Vtk::createDirectories(data_dir);
+
   Vtk::Path rel_dir = Vtk::relative(data_dir, fn_dir);
 
   std::string pvd_fn = fn_dir.string() + '/' + name.string();
