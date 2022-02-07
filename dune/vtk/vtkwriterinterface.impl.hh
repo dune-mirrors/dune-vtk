@@ -227,8 +227,11 @@ std::uint64_t writeValuesToBuffer (std::size_t max_num_values, unsigned char* bu
   return bs;
 }
 
-inline std::uint64_t compressBuffer_zlib (unsigned char const* buffer, unsigned char* buffer_out,
-                                          std::uint64_t bs, std::uint64_t cbs, int level)
+inline std::uint64_t compressBuffer_zlib ([[maybe_unused]] unsigned char const* buffer,
+                                          [[maybe_unused]] unsigned char* buffer_out,
+                                          [[maybe_unused]] std::uint64_t bs,
+                                          [[maybe_unused]] std::uint64_t cbs,
+                                          [[maybe_unused]] int level)
 {
 #if HAVE_VTK_ZLIB
   uLongf uncompressed_space = uLongf(bs);
