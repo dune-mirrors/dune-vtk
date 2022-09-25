@@ -35,15 +35,18 @@ namespace Dune
     * So, the LagrangeGridCreator models both, a `GridCreator` and a `GridFunction`.
     **/
     template <class GridType>
-    struct LagrangeGridCreator
+    class LagrangeGridCreator
         : public GridCreatorInterface<GridType, LagrangeGridCreator<GridType>>
     {
       using Self = LagrangeGridCreator;
       using Super = GridCreatorInterface<GridType, Self>;
+
+    public:
+      using Element = typename GridType::template Codim<0>::Entity;
       using GlobalCoordinate = typename Super::GlobalCoordinate;
+      using LocalCoordinate = typename Element::Geometry::LocalCoordinate;
 
-      using Nodes = std::vector<GlobalCoordinate>;
-
+    private:
       struct ElementParametrization
       {
         GeometryType type = GeometryTypes::none(GridType::dimension); //< Geometry type of the element
@@ -52,8 +55,7 @@ namespace Dune
       };
 
       using Parametrization = std::vector<ElementParametrization>;
-      using Element = typename GridType::template Codim<0>::Entity;
-      using LocalCoordinate = typename Element::Geometry::LocalCoordinate;
+      using Nodes = std::vector<GlobalCoordinate>;
 
       class LocalParametrization;
       class LocalFunction;
