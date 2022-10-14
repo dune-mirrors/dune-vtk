@@ -51,18 +51,19 @@ namespace Dune
       Sections section = NO_SECTION;
     };
 
+  public:
+    // The associated grid creator
+    using GridCreator = GC;
+
     // Type of global world coordinates
-    using GlobalCoordinate = typename GC::GlobalCoordinate;
+    using GlobalCoordinate = typename GridCreator::GlobalCoordinate;
 
     // Template representing a grid-function that is created in getPointData() and getCellData()
-    // with Context either Vtk::PointContext or Vek::CellContext, respectively.
+    // with Context either Vtk::PointContext or Vtk::CellContext, respectively.
     // To each GridCreator a GridFunction is associated, see, e.g. Vtk::ContinuousGridFunction
     // or Vtk::LagrangeGridFunction.
     template <class Context>
     using GridFunction = typename Vtk::AssociatedGridFunction<GC, FieldType, Context>::type;
-
-  public:
-    using GridCreator = GC;
 
     /// GridFunction representing the data stored on the points in the file
     using PointGridFunction = GridFunction<Vtk::PointContext>;
