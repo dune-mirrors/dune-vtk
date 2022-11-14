@@ -205,7 +205,7 @@ namespace Dune
         return type_;
       }
 
-      /// Return a permutation of Dune elemenr vertices to conform to VTK element numbering
+      /// Return a permutation of Dune element vertices to conform to VTK element numbering
       int permutation (int idx) const
       {
         return permutation_[idx];

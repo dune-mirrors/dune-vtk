@@ -134,11 +134,12 @@ namespace Dune
     {
       format_ = format;
 
-      if (format_ == Vtk::FormatTypes::COMPRESSED) {
+      if (format_ == Vtk::FormatTypes::COMPRESSED &&
+          compressor_ == Vtk::CompressorTypes::NONE) {
 #if HAVE_VTK_ZLIB
         compressor_ = Vtk::CompressorTypes::ZLIB;
 #else
-        std::cout << "Dune is compiled without compression. Falling back to BINARY VTK output!\n";
+        std::cout << "Dune is compiled without ZLIB. Falling back to BINARY VTK output!\n";
         format_ = Vtk::FormatTypes::BINARY;
 #endif
       } else {
@@ -206,7 +207,7 @@ namespace Dune
                       std::vector<pos_type>& offsets,
                       std::optional<std::size_t> timestep = {}) const;
 
-    // Write Appended section and fillin offset values to XML attributes
+    // Write Appended section and fill-in offset values to XML attributes
     void writeAppended (std::ofstream& out, std::vector<pos_type> const& offsets) const;
 
     // Write the `values` in blocks (possibly compressed) to the output

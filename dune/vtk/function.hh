@@ -83,7 +83,7 @@ namespace Dune
       * \param ncomps  Number of components of the pointwise data. Is extracted
       *                from the range type of the GridFunction if not given.
       *
-      * Forwards all the other parmeters to the constructor (1)
+      * Forwards all the other parameters to the constructor (1)
       *
       * NOTE: Stores the localFunction by value.
       **/

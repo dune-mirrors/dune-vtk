@@ -36,7 +36,7 @@ namespace Dune
 
     public:
       /// Reads the grid from a file with filename and returns a unique_ptr to the created grid.
-      /// Redirects to concrete implementation of derivated class.
+      /// Redirects to concrete implementation of derived class.
       template <class... Args>
       static std::unique_ptr<Grid> createGridFromFile (const std::string &filename, Args&&... args)
       {
@@ -44,7 +44,7 @@ namespace Dune
       }
 
       /// Reads the grid from a file with filename into a grid-factory.
-      /// Redirects to concrete implementation of derivated class.
+      /// Redirects to concrete implementation of derived class.
       template <class... Args>
       static void fillFactory (GridFactory<Grid> &factory,
                               const std::string &filename,
