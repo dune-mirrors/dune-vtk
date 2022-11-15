@@ -16,7 +16,7 @@ namespace Dune
 {
   namespace Vtk
   {
-    /// Implementation of \ref DataCollector for lagrange cells
+    /// Implementation of \ref DataCollector for Lagrange cells
     template <class GridView, int ORDER = -1>
     class LagrangeDataCollector
         : public UnstructuredDataCollectorInterface<GridView, LagrangeDataCollector<GridView,ORDER>, Partitions::All>
@@ -27,7 +27,7 @@ namespace Dune
     public:
       static_assert(ORDER != 0, "Order 0 not supported");
       using Super::dim;
-      using Super::partition; // NOTE: lagrange data-collector currently implemented for the All partition only
+      using Super::partition; // NOTE: Lagrange data-collector currently implemented for the All partition only
 
     public:
       LagrangeDataCollector (GridView const& gridView, int order = ORDER)
@@ -58,7 +58,7 @@ namespace Dune
         }
       }
 
-      /// Return number of lagrange nodes
+      /// Return number of Lagrange nodes
       std::uint64_t numPointsImpl () const
       {
         return numPoints_;

@@ -101,7 +101,7 @@ int main (int argc, char** argv)
 
   TestSuite test{};
 
-#ifdef HAVE_UG
+#ifdef HAVE_DUNE_UGGRID
   // Test VtkWriter for UGGrid
   using GridType = UGGrid<2>;
   GridFactory<GridType> factory;

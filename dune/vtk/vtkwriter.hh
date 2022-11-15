@@ -29,7 +29,7 @@ namespace Dune
   /// \brief Default choice of VTK Writer for several grid types.
   /**
    * Choose a VTK writer depending on the grid type. Some specialization for standard dune-grid grids
-   * are provided, like YaspGrid and GeometrGrid.
+   * are provided, like YaspGrid and GeometryGrid.
    *
    * Note: Uses the default data-collector. If you want to choose a special data-collector, use
    * the concrete writer Implementation instead. \see VtkWriterInterface

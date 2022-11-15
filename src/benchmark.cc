@@ -78,7 +78,7 @@ int main (int argc, char** argv)
 {
   Dune::MPIHelper::instance(argc, argv);
 
-#ifdef HAVE_UG
+#ifdef HAVE_DUNE_UGGRID
   // Test VtkWriter for UGGrid
   std::cout << "UGGrid\n";
   Hybrid::forEach(std::make_tuple(int_<2>{}, int_<3>{}), [](auto dim)
