@@ -26,7 +26,7 @@
 #endif
 
 #include <dune/vtk/vtkreader.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/gridcreators/parallelgridcreator.hh>
 #include <dune/vtk/gridcreators/serialgridcreator.hh>
 

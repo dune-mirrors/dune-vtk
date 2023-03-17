@@ -65,7 +65,7 @@ int main(int argc, char** argv)
   { // read data from file
 
     Vtk::LagrangeGridCreator<GridType> gridCreator;
-    VtkReader reader(gridCreator);
+    Vtk::VtkReader reader(gridCreator);
     reader.read("test-function-gridfunction.vtu");
 
     auto grid = reader.createGrid();
