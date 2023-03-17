@@ -21,8 +21,7 @@
 template <class... Args>
 void inline _ignore_(Args&&...) {}
 
-namespace Dune {
-namespace Vtk {
+namespace Dune::Vtk {
 
 std::string Path::string() const
 {
@@ -188,4 +187,4 @@ Path relative(Path const& a, Path const& b)
   return rel;
 }
 
-} } // end namespace Dune::Vtk
+} // end namespace Dune::Vtk

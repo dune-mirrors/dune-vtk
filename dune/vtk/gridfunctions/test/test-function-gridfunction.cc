@@ -54,7 +54,7 @@ int main(int argc, char** argv)
     auto grid = StructuredGridFactory<GridType>::createCubeGrid({0.0,0.0}, {1.0,2.0}, {2u,4u});
     auto gridView = grid->leafGridView();
 
-    VtkUnstructuredGridWriter writer(gridView);
+    Vtk::UnstructuredGridWriter writer(gridView);
 
     auto f = GlobalFunction{gridView, [](auto x) { return x[0] + x[1]; }};
     writer.addPointData(f, "pointdata");
@@ -72,7 +72,7 @@ int main(int argc, char** argv)
     auto gridView = grid->leafGridView();
     using GridView = decltype(gridView);
 
-    VtkUnstructuredGridWriter writer(gridView);
+    Vtk::UnstructuredGridWriter writer(gridView);
 
     // store point-data and cell-data gridfunction into a Vtk::Function
     Vtk::Function<GridView> pd{ reader.getPointData("pointdata") };

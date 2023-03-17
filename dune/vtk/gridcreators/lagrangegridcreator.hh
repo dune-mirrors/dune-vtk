@@ -18,11 +18,9 @@
 #include <dune/vtk/gridfunctions/lagrangegridfunction.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
-namespace Dune
+namespace Dune::Vtk
 {
-  namespace Vtk
-  {
-    // \brief Create a grid from data that represents higher (lagrange) cells.
+    // \brief Create a grid from data that represents higher (Lagrange) cells.
     /**
     * The grid is created from the first nodes of a cell parametrization, representing
     * the  corner vertices. Thus a piecewise "flat" grid is constructed. The
@@ -440,5 +438,4 @@ namespace Dune
       std::optional<LocalParametrization> localParametrization_;
     };
 
-  } // end namespace Vtk
-} // end namespace Dune
+} // end namespace Dune::Vtk

@@ -20,10 +20,10 @@
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class W>
-VtkTimeseriesWriter<W>::~VtkTimeseriesWriter ()
+TimeseriesWriter<W>::~TimeseriesWriter ()
 {
   if (initialized_) {
     [[maybe_unused]] int ec = std::remove(filenameMesh_.c_str());
@@ -38,7 +38,7 @@ VtkTimeseriesWriter<W>::~VtkTimeseriesWriter ()
 
 
 template <class W>
-void VtkTimeseriesWriter<W>
+void TimeseriesWriter<W>
   ::writeTimestep (double time, std::string const& fn, std::optional<std::string> tmpDir, bool writeCollection) const
 {
   auto name = Vtk::Path(fn).stem();
@@ -74,7 +74,7 @@ void VtkTimeseriesWriter<W>
 
 
 template <class W>
-std::string VtkTimeseriesWriter<W>
+std::string TimeseriesWriter<W>
   ::write (std::string const& fn, std::optional<std::string> dir) const
 {
   assert( initialized_ );
@@ -128,4 +128,4 @@ std::string VtkTimeseriesWriter<W>
   return outputFilename;
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

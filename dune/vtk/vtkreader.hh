@@ -17,7 +17,7 @@
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
 #include <dune/vtk/gridfunctions/common.hh>
 
-namespace Dune
+namespace Dune::Vtk
 {
   /// File-Reader for Vtk unstructured .vtu files
   /**
@@ -318,7 +318,7 @@ namespace Dune
   // deduction guides
   template <class Grid>
   VtkReader (GridFactory<Grid>&)
-    -> VtkReader<Grid, Vtk::ContinuousGridCreator<Grid>>;
+    -> VtkReader<Grid, ContinuousGridCreator<Grid>>;
 
   template <class GridCreator,
     class = std::void_t<typename GridCreator::Grid>>
@@ -329,6 +329,14 @@ namespace Dune
     class = std::void_t<typename GridCreator::Grid>>
   VtkReader (std::shared_ptr<GridCreator>)
     -> VtkReader<typename GridCreator::Grid, GridCreator>;
+
+} // end namespace Dune::Vtk
+
+namespace Dune
+{
+  template <class Grid, class GC = Vtk::ContinuousGridCreator<Grid>, class FieldType = double>
+  using VtkReader [[deprecated("Use Vtk::VtkReader instead.")]]
+    = Vtk::VtkReader<Grid,GC,FieldType>;
 
 } // end namespace Dune
 

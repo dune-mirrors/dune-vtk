@@ -15,8 +15,8 @@
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/vtktimeserieswriter.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/timeserieswriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 using namespace Dune::Functions;
@@ -28,8 +28,8 @@ void write (std::string prefix, GridView const& gridView)
   double shift = 0.0;
   auto p1Analytic = makeAnalyticGridViewFunction([&c,&shift](auto const& x) -> float { return c.dot(x) + shift; }, gridView);
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
-  VtkTimeseriesWriter<Writer> seriesWriter(gridView, Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32);
+  using Writer = Vtk::UnstructuredGridWriter<GridView>;
+  Vtk::TimeseriesWriter<Writer> seriesWriter(gridView, Vtk::FormatTypes::BINARY, Vtk::DataTypes::FLOAT32);
   seriesWriter.addPointData(p1Analytic, "q1");
   seriesWriter.addCellData(p1Analytic, "q0");
   std::string filename = prefix + "_" + std::to_string(GridView::dimensionworld) + "d_binary32.vtu";

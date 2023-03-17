@@ -14,10 +14,10 @@
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeSerialFile (std::ofstream& out) const
 {
   std::vector<pos_type> offsets; // pos => offset
@@ -61,7 +61,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeParallelFile (std::ofstream& out, std::string const& pfilename, int size) const
 {
   this->writeHeader(out, "PUnstructuredGrid");
@@ -109,7 +109,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeTimeseriesSerialFile (std::ofstream& out,
                                std::string const& filenameMesh,
                                std::vector<std::pair<double, std::string>> const& timesteps,
@@ -215,7 +215,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeTimeseriesParallelFile (std::ofstream& out,
                                  std::string const& pfilename,
                                  int size,
@@ -279,7 +279,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeCells (std::ofstream& out, std::vector<pos_type>& offsets,
                 std::optional<std::size_t> timestep) const
 {
@@ -335,7 +335,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writePointIds (std::ofstream& out,
                    std::vector<pos_type>& offsets,
                    std::optional<std::size_t> timestep) const
@@ -365,7 +365,7 @@ void VtkUnstructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkUnstructuredGridWriter<GV,DC>
+void UnstructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
@@ -391,4 +391,4 @@ void VtkUnstructuredGridWriter<GV,DC>
   });
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

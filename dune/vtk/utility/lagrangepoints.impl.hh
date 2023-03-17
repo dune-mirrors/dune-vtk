@@ -8,8 +8,7 @@
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
-namespace Dune {
-namespace Vtk {
+namespace Dune::Vtk {
 namespace Impl {
 
 /**
@@ -505,4 +504,4 @@ LagrangePointSetBuilder<K,3>::calcHexKey (int i, int j, int k, std::array<int,3>
   return std::make_pair(dof, Key{0, dim-3, innerKey.index()});
 }
 
-}}} // end namespace Dune::Vtk::Impl
+}} // end namespace Dune::Vtk::Impl

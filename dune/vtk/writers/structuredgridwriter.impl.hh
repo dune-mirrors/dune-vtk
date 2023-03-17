@@ -14,10 +14,10 @@
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class GV, class DC>
-void VtkStructuredGridWriter<GV,DC>
+void StructuredGridWriter<GV,DC>
   ::writeSerialFile (std::ofstream& out) const
 {
   std::vector<pos_type> offsets; // pos => offset
@@ -56,7 +56,7 @@ void VtkStructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkStructuredGridWriter<GV,DC>
+void StructuredGridWriter<GV,DC>
   ::writeParallelFile (std::ofstream& out, std::string const& pfilename, int /*size*/) const
 {
   this->writeHeader(out, "PStructuredGrid");
@@ -113,7 +113,7 @@ void VtkStructuredGridWriter<GV,DC>
 
 
 template <class GV, class DC>
-void VtkStructuredGridWriter<GV,DC>
+void StructuredGridWriter<GV,DC>
   ::writeGridAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
@@ -127,4 +127,4 @@ void VtkStructuredGridWriter<GV,DC>
   });
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

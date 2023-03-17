@@ -14,7 +14,7 @@
 
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/legacyvtkfunction.hh>
 
 using namespace Dune;
@@ -36,7 +36,7 @@ int main(int argc, char** argv)
   using P1Function = P1VTKFunction<GridView,std::vector<double>>;
   std::shared_ptr<VTKFunction<GridView> const> p1FctWrapped(new P1Function(gridView, p1function, "p1"));
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
+  using Writer = Vtk::UnstructuredGridWriter<GridView>;
   Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII);
   vtkWriter.addPointData(p1FctWrapped);
   vtkWriter.write("legacyvtkwriter_ascii_float32.vtu");
