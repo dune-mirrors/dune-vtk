@@ -20,7 +20,7 @@ allCollectors = {
     lambda grid:
         "ContinuousDataCollector<"+grid.cppTypeName+">",
   "lagrange":
-    lambda grid, **kwargs: 
+    lambda grid, **kwargs:
         "Dune::Vtk::LagrangeDataCollector<"+grid.cppTypeName+","+str(kwargs["order"])+">"
   }
 allWriters = {
@@ -41,9 +41,9 @@ def vtkWriter(grid, name,
               number=None, write=True,
               format = FormatTypes.binary,
               datatype = DataTypes.Float32, headertype = DataTypes.UInt32,
-              **kwargs      # additional ctor arguments for dataContainer or Writer 
+              **kwargs      # additional ctor arguments for dataContainer or Writer
              ):
-    writer = load( allWriters[version][1],
+    writer = load( allWriters[version][1]+grid.cppIncludes,
                    allWriters[version][0](grid,**kwargs) )\
                    (grid, format, datatype, headertype, **kwargs)
 
