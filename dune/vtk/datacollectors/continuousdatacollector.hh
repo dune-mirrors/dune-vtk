@@ -27,8 +27,9 @@ namespace Dune
       using Super::partition;
 
     public:
-      ContinuousDataCollector (GridView const& gridView)
+      ContinuousDataCollector (GridView const& gridView, bool writePointIDs = false)
         : Super(gridView)
+        , writePointIDs_(writePointIDs)
       {}
 
       /// Collect the vertex indices
@@ -74,10 +75,12 @@ namespace Dune
       std::vector<std::uint64_t> pointIdsImpl () const
       {
         std::vector<std::uint64_t> data;
-        data.reserve(numPoints_);
-        GlobalIndexSet<GridView> globalIndexSet(gridView_, dim);
-        for (auto const& vertex : vertices(gridView_, partition)) {
-          data.emplace_back(globalIndexSet.index(vertex));
+        if (writePointIDs_) {
+          data.reserve(numPoints_);
+          GlobalIndexSet<GridView> globalIndexSet(gridView_, dim);
+          for (auto const& vertex : vertices(gridView_, partition)) {
+            data.emplace_back(globalIndexSet.index(vertex));
+          }
         }
         return data;
       }
@@ -138,6 +141,7 @@ namespace Dune
 
     protected:
       using Super::gridView_;
+      bool writePointIDs_ = false;
       std::uint64_t numPoints_ = 0;
       std::uint64_t numCells_ = 0;
       std::vector<std::int64_t> indexMap_;
