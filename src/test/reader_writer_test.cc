@@ -90,8 +90,7 @@ template <class GridView>
 void writer_test (GridView const& gridView)
 {
   for (auto const& test_case : test_cases) {
-    Vtk::ContinuousDataCollector<GridView> dataCollector(gridView, true);
-    VtkUnstructuredGridWriter<GridView> vtkWriter(dataCollector, std::get<1>(test_case), std::get<2>(test_case));
+    VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.write("reader_writer_test_" + std::get<0>(test_case) + ".vtu");
   }
 }
@@ -111,8 +110,7 @@ void reader_test (MPIHelper& mpi, Test& test)
       std::unique_ptr<Grid> grid{factory.createGrid()};
       pieces1 = reader.pieces();
 
-     Vtk::ContinuousDataCollector<typename Grid::LeafGridView> dataCollector(grid->leafGridView(), true);
-      VtkUnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(dataCollector,
+      VtkUnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(grid->leafGridView(),
         std::get<1>(test_case), std::get<2>(test_case));
       vtkWriter.write("reader_writer_test_" + std::get<0>(test_case) + "_2.vtu");
     }
