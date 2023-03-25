@@ -42,14 +42,15 @@ namespace Dune
       using Super = GridCreatorInterface<GridType, Self>;
 
     public:
-      using Element = typename GridType::template Codim<0>::Entity;
+      using Grid = GridType;
+      using Element = typename Grid::template Codim<0>::Entity;
       using GlobalCoordinate = typename Super::GlobalCoordinate;
       using LocalCoordinate = typename Element::Geometry::LocalCoordinate;
 
     private:
       struct ElementParametrization
       {
-        GeometryType type = GeometryTypes::none(GridType::dimension); //< Geometry type of the element
+        GeometryType type = GeometryTypes::none(Grid::dimension); //< Geometry type of the element
         std::vector<std::int64_t> nodes = {};    //< Indices of the w.r.t. `nodes_` vector
         std::vector<unsigned int> corners = {};  //< Insertion-indices of the element corner nodes
       };
@@ -93,15 +94,15 @@ namespace Dune
         std::int64_t vertexIndex = 0;
         for (std::size_t i = 0; i < types.size(); ++i) {
           auto type = Vtk::to_geometry(types[i]);
-          if (type.dim() != GridType::dimension)
+          if (type.dim() != Grid::dimension)
             continue;
 
           Vtk::CellType cellType{type};
-          auto refElem = referenceElement<double,GridType::dimension>(type);
+          auto refElem = referenceElement<double,Grid::dimension>(type);
 
           std::int64_t shift = (i == 0 ? 0 : offsets[i-1]);
-          int nNodes = offsets[i] - shift;
-          int nVertices = refElem.size(GridType::dimension);
+          std::int64_t nNodes = offsets[i] - shift;
+          int nVertices = refElem.size(Grid::dimension);
 
           // insert vertices into grid and construct element vertices
           std::vector<unsigned int> element(nVertices);
@@ -119,7 +120,7 @@ namespace Dune
           if (!cellType.noPermutation()) {
             // apply index permutation
             std::vector<unsigned int> cell(element.size());
-            for (std::size_t j = 0; j < element.size(); ++j)
+            for (int j = 0; j < int(element.size()); ++j)
               cell[j] = element[cellType.permutation(j)];
             std::swap(element, cell);
           }
@@ -129,12 +130,12 @@ namespace Dune
           auto& param = parametrization_.back();
 
           param.nodes.resize(nNodes);
-          for (int j = 0; j < nNodes; ++j)
+          for (std::int64_t j = 0; j < nNodes; ++j)
             param.nodes[j] = connectivity.at(shift + j);
           param.corners = element;
 
           // try to create element with parametrization
-          if constexpr (Std::is_detected_v<HasParametrizedElements, GridFactory<GridType>>) {
+          if constexpr (Std::is_detected_v<HasParametrizedElements, GridFactory<Grid>>) {
             try {
               factory().insertElement(type, element,
                 localParametrization(parametrization_.size()-1));
@@ -156,7 +157,7 @@ namespace Dune
       **/
       LocalParametrization localParametrization (unsigned int insertionIndex) const
       {
-        assert(!nodes_.empty() && !parametrization_.empty());
+        VTK_ASSERT(!nodes_.empty() && !parametrization_.empty());
         auto const& localParam = parametrization_.at(insertionIndex);
         return LocalParametrization{nodes_, localParam, order(localParam)};
       }
@@ -201,10 +202,12 @@ namespace Dune
       // implementation details of localGeometry()
       LocalGeometry localGeometry (Element const& element, ElementParametrization const& localParam) const
       {
+        auto refElem = referenceElement<typename Element::Geometry::ctype,Element::dimension>(localParam.type);
+
         // collect indices of vertices
-        std::vector<unsigned int> indices(element.subEntities(GridType::dimension));
-        for (unsigned int i = 0; i < element.subEntities(GridType::dimension); ++i)
-          indices[i] = factory().insertionIndex(element.template subEntity<GridType::dimension>(i));
+        std::vector<unsigned int> indices(refElem.size(Grid::dimension));
+        for (int i = 0; i < refElem.size(Grid::dimension); ++i)
+          indices[i] = factory().insertionIndex(element.template subEntity<Grid::dimension>(i));
 
         // calculate permutation vector
         std::vector<unsigned int> permutation(indices.size());
@@ -214,7 +217,6 @@ namespace Dune
           permutation[i] = std::distance(localParam.corners.begin(), it);
         }
 
-        auto refElem = referenceElement<typename Element::Geometry::ctype,Element::dimension>(localParam.type);
         std::vector<LocalCoordinate> corners(permutation.size());
         for (std::size_t i = 0; i < permutation.size(); ++i)
           corners[i] = refElem.position(permutation[i], Element::dimension);
@@ -242,7 +244,7 @@ namespace Dune
       /// Determine lagrange order from number of points from the first element parametrization
       int order () const
       {
-        assert(!parametrization_.empty());
+        VTK_ASSERT(!parametrization_.empty());
         auto const& localParam = parametrization_.front();
         return order(localParam);
       }
@@ -314,7 +316,7 @@ namespace Dune
       }
 
     private:
-      /// All point coordinates inclusing the higher-order lagrange points
+      /// All point coordinates including the higher-order lagrange points
       Nodes nodes_;
 
       /// Parametrization for all elements

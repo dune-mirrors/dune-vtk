@@ -11,18 +11,19 @@ namespace Dune
   {
     /// Base class for data collectors in a CRTP style.
     /**
-    * \tparam GridViewType  Model of Dune::GridView
-    * \tparam Derived       Implementation of a concrete DataCollector.
-    * \tparam Partition     Dune::PartitionType [Partitions::InteriorBorder]
+    * \tparam GV         Model of Dune::GridView
+    * \tparam Derived    Implementation of a concrete DataCollector.
+    * \tparam Partition  Dune::PartitionType [Partitions::InteriorBorder]
     **/
-    template <class GridViewType, class Derived, class Partition = Partitions::InteriorBorder>
+    template <class GV, class Derived, class Partition = Partitions::InteriorBorder>
     class DataCollectorInterface
     {
     public:
+      /// Type of the bound grid view
+      using GridView = GV;
+
       /// The partitionset to collect data from
       static constexpr auto partition = Partition{};
-
-      using GridView = GridViewType;
 
       /// The dimension of the grid
       enum { dim = GridView::dimension };
@@ -35,6 +36,12 @@ namespace Dune
       DataCollectorInterface (GridView const& gridView)
         : gridView_(gridView)
       {}
+
+      /// Return the bound grid view
+      GridView const& gridView () const
+      {
+        return gridView_;
+      }
 
       /// Update the DataCollector on the current GridView
       void update ()
@@ -129,7 +136,7 @@ namespace Dune
       template <class T, class VtkFunction>
       std::vector<T> cellDataImpl (VtkFunction const& fct) const;
 
-    protected:
+    private:
       GridView gridView_;
     };
 

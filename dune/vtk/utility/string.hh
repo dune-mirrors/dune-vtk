@@ -14,7 +14,7 @@ namespace Dune
     inline std::string to_upper(std::string input)
     {
       for (auto& c : input)
-        c = toupper(c);
+        c = char(::toupper(int(c)));
       return input;
     }
 
@@ -22,7 +22,7 @@ namespace Dune
     inline std::string to_lower(std::string input)
     {
       for (auto& c : input)
-        c = tolower(c);
+        c = char(::tolower(int(c)));
       return input;
     }
 
@@ -92,7 +92,7 @@ namespace Dune
       }
     }
 
-    /// Replace all occurences of substring `from` with `to` in source `str`.
+    /// Replace all occurrences of substring `from` with `to` in source `str`.
     inline void replaceAll(std::string& str, std::string const& from, std::string const& to)
     {
       if (from.empty())
@@ -106,6 +106,7 @@ namespace Dune
     }
 
 
+    /// Join all entries in the range [first,end) into a single string separated by `sep`
     template <class InputIter>
     std::string join (InputIter first, InputIter end, std::string sep = " ")
     {

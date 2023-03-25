@@ -27,6 +27,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       SPDataCollector (GridView const& gridView)
@@ -61,10 +62,10 @@ namespace Dune
       {
         Super::updateImpl();
 
-        auto const& localMesh = gridView_.impl().gridLevel().localMesh();
-        auto const& begin = gridView_.impl().gridLevel().globalMesh().begin();
-        auto const& end = gridView_.impl().gridLevel().globalMesh().end();
-        auto const& cube = gridView_.grid().domain().cube();
+        auto const& localMesh = gridView().impl().gridLevel().localMesh();
+        auto const& begin = gridView().impl().gridLevel().globalMesh().begin();
+        auto const& end = gridView().impl().gridLevel().globalMesh().end();
+        auto const& cube = gridView().grid().domain().cube();
 
         for (int i = 0; i < dim; ++i) {
           wholeExtent_[2*i] = begin[i];
@@ -76,8 +77,7 @@ namespace Dune
         }
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       std::array<int, 6> wholeExtent_;
       std::array<int, 6> extent_;
       FieldVector<ctype,3> origin_;

@@ -22,6 +22,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       DiscontinuousDataCollector (GridView const& gridView)
@@ -33,7 +34,7 @@ namespace Dune
       {
         numPoints_ = 0;
         numCells_ = 0;
-        for (auto const& c : elements(gridView_, partition)) {
+        for (auto const& c : elements(gridView(), partition)) {
           numCells_++;
           numPoints_ += c.subEntities(dim);
         }
@@ -51,7 +52,7 @@ namespace Dune
       {
         std::vector<T> data(numPoints_ * 3);
         std::size_t pointIdx = 0;
-        for (auto const& element : elements(gridView_, partition)) {
+        for (auto const& element : elements(gridView(), partition)) {
           for (unsigned int i = 0; i < element.subEntities(dim); ++i,++pointIdx) {
             std::size_t idx = 3 * pointIdx;
             auto v = element.geometry().corner(i);
@@ -80,12 +81,12 @@ namespace Dune
 
         std::int64_t old_o = 0;
         std::size_t pointIdx = 0;
-        for (auto const& c : elements(gridView_, partition)) {
+        for (auto const& c : elements(gridView(), partition)) {
           Vtk::CellType cellType(c.type());
           for (unsigned int j = 0; j < c.subEntities(dim); ++j,++pointIdx) {
             cells.connectivity.push_back(pointIdx);
           }
-          cells.offsets.push_back(old_o += c.subEntities(dim));
+          cells.offsets.push_back(old_o += refElem.size(dim));
           cells.types.push_back(cellType.type());
         }
 
@@ -99,7 +100,7 @@ namespace Dune
         std::vector<T> data(numPoints_ * fct.numComponents());
         auto localFct = localFunction(fct);
         std::size_t pointIdx = 0;
-        for (auto const& e : elements(gridView_, partition)) {
+        for (auto const& e : elements(gridView(), partition)) {
           localFct.bind(e);
           Vtk::CellType cellType{e.type()};
           auto refElem = referenceElement(e.geometry());
@@ -113,8 +114,7 @@ namespace Dune
         return data;
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       std::uint64_t numCells_ = 0;
       std::uint64_t numPoints_ = 0;
       std::vector<std::int64_t> indexMap_;

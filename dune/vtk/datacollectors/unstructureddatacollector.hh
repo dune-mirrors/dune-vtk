@@ -65,8 +65,7 @@ namespace Dune
         return {};
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       bool writePointIDs_ = false;
     };
 

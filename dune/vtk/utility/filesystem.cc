@@ -109,7 +109,7 @@ Path& Path::operator/=(Path const& p)
 bool Path::isFile() const
 {
   std::string p = this->string();
-  struct stat info;
+  struct stat info{};
   return stat(p.c_str(), &info) == 0 && (info.st_mode & S_IFREG) != 0;
 }
 
@@ -117,7 +117,7 @@ bool Path::isFile() const
 bool Path::isDirectory() const
 {
   std::string p = this->string();
-  struct stat info;
+  struct stat info{};
   return stat(p.c_str(), &info) == 0 && (info.st_mode & S_IFDIR) != 0;
 }
 

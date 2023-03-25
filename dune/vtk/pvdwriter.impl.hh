@@ -32,15 +32,15 @@ void PvdWriter<W>
   std::string seq_fn = data_dir.string() + '/' + name.string() + "_t" + std::to_string(timesteps_.size());
   std::string rel_fn = rel_dir.string() + '/' + name.string() + "_t" + std::to_string(timesteps_.size());
 
-  std::string ext = "." + vtkWriter_.getFileExtension();
+  std::string ext = "." + vtkWriter_->getFileExtension();
 
-  int commRank = vtkWriter_.comm().rank();
-  int commSize = vtkWriter_.comm().size();
+  int commRank = vtkWriter_->comm().rank();
+  int commSize = vtkWriter_->comm().size();
   if (commSize > 1)
-    ext = ".p" + vtkWriter_.getFileExtension();
+    ext = ".p" + vtkWriter_->getFileExtension();
 
   timesteps_.emplace_back(time, rel_fn + ext);
-  vtkWriter_.write(seq_fn + ext);
+  vtkWriter_->write(seq_fn + ext);
 
   if (commRank == 0 && writeCollection) {
     std::ofstream out(pvd_fn + ".pvd", std::ios_base::ate | std::ios::binary);
@@ -67,7 +67,7 @@ std::string PvdWriter<W>
 
   std::string outputFilename;
 
-  int commRank = vtkWriter_.comm().rank();
+  int commRank = vtkWriter_->comm().rank();
   if (commRank == 0) {
     outputFilename = p.string() + ".pvd";
     std::ofstream out(outputFilename, std::ios_base::ate | std::ios::binary);
@@ -93,7 +93,7 @@ void PvdWriter<W>
   out << "<VTKFile"
       << " type=\"Collection\""
       << " version=\"0.1\""
-      << (format_ != Vtk::FormatTypes::ASCII ? " byte_order=\"" + vtkWriter_.getEndian() + "\"" : "")
+      << (format_ != Vtk::FormatTypes::ASCII ? " byte_order=\"" + vtkWriter_->getEndian() + "\"" : "")
       << (format_ == Vtk::FormatTypes::COMPRESSED ? " compressor=\"vtkZLibDataCompressor\"" : "")
       << ">\n";
 

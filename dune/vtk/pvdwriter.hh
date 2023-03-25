@@ -1,33 +1,48 @@
 #pragma once
 
 #include <iosfwd>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 #include <tuple>
 
+#include <dune/common/typeutilities.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/filewriter.hh>
 
 namespace Dune
 {
   /// File-Writer for ParaView .pvd files
-  template <class VtkWriter>
+  template <class W>
   class PvdWriter
       : public Vtk::FileWriter
   {
     using Self = PvdWriter;
 
   public:
+    /// Type of the Vtk writer to call on each timestep
+    using Writer = W;
+
+  public:
+    /// Constructor. Stores the shared_ptr to the vtk writer
+    explicit PvdWriter (std::shared_ptr<Writer> vtkWriter)
+      : vtkWriter_(std::move(vtkWriter))
+      , format_(vtkWriter_->getFormat())
+      , datatype_(vtkWriter_->getDatatype())
+    {}
+
+    /// Constructor. Stores the references to the passed vtk writer in a non-destroying shared_ptr
+    explicit PvdWriter (Writer& vtkWriter)
+      : PvdWriter(stackobject_to_shared_ptr(vtkWriter))
+    {}
+
     /// Constructor, creates a VtkWriter with constructor arguments forwarded
     template <class... Args,
       disableCopyMove<Self,Args...> = 0>
     explicit PvdWriter (Args&&... args)
-      : vtkWriter_{std::forward<Args>(args)...}
-    {
-      format_ = vtkWriter_.getFormat();
-      datatype_ = vtkWriter_.getDatatype();
-    }
+      : PvdWriter(std::make_shared<Writer>(std::forward<Args>(args)...))
+    {}
 
     /// \brief Write the attached data to the file
     /**
@@ -50,13 +65,13 @@ namespace Dune
      * \param dir (Ignored) Timestep files are already written and their filenames are
      *            stored in \ref timesteps_.
      **/
-    virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
+    std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
     /// Attach point data to the writer, \see Vtk::Function for possible arguments
     template <class Function, class... Args>
     PvdWriter& addPointData (Function const& fct, Args&&... args)
     {
-      vtkWriter_.addPointData(fct, std::forward<Args>(args)...);
+      vtkWriter_->addPointData(fct, std::forward<Args>(args)...);
       return *this;
     }
 
@@ -64,7 +79,7 @@ namespace Dune
     template <class Function, class... Args>
     PvdWriter& addCellData (Function const& fct, Args&&... args)
     {
-      vtkWriter_.addCellData(fct, std::forward<Args>(args)...);
+      vtkWriter_->addCellData(fct, std::forward<Args>(args)...);
       return *this;
     }
 
@@ -72,10 +87,10 @@ namespace Dune
     /// Write a series of vtk files in a .pvd ParaView Data file
     void writeFile (std::ofstream& out) const;
 
-  protected:
-    VtkWriter vtkWriter_;
-    Vtk::FormatTypes format_;
-    Vtk::DataTypes datatype_;
+  private:
+    std::shared_ptr<Writer> vtkWriter_;
+    Vtk::FormatTypes format_ = Vtk::FormatTypes::UNKNOWN;
+    Vtk::DataTypes datatype_ = Vtk::DataTypes::UNKNOWN;
 
     mutable std::vector<std::pair<double, std::string>> timesteps_;
   };

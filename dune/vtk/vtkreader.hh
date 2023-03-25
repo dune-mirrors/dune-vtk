@@ -26,14 +26,14 @@ namespace Dune
    *
    * NOTE: Assumption on the file structure: Each XML tag must be on a separate line.
    *
-   * \tparam Grid       The type of the grid to construct.
-   * \tparam GC         GridCreator policy type to control what to pass to a grid factory with
-   *                    data given from the file. [ContinuousGridCreator]
-   * \tparam FieldType  Type of the components of the data to extract from the file [default: double]
+   * \tparam G   The type of the grid to construct.
+   * \tparam GC  GridCreator policy type to control what to pass to a grid factory with
+   *             data given from the file. [ContinuousGridCreator]
+   * \tparam FT  Type of the components of the data to extract from the file [default: double]
    **/
-  template <class Grid, class GC = Vtk::ContinuousGridCreator<Grid>, class FieldType = double>
+  template <class G, class GC = Vtk::ContinuousGridCreator<G>, class FT = double>
   class VtkReader
-      : public Vtk::FileReader<Grid, VtkReader<Grid, GC>>
+      : public Vtk::FileReader<G, VtkReader<G, GC, FT>>
   {
     // Sections visited during the xml parsing
     enum Sections {
@@ -41,21 +41,28 @@ namespace Dune
       POINTS, POINTS_DATA_ARRAY, CELLS, CELLS_DATA_ARRAY, APPENDED_DATA, XML_NAME, XML_NAME_ASSIGN, XML_VALUE
     };
 
+  public:
     // Type storing information about read data
     struct DataArrayAttributes
     {
       std::string name;
-      Vtk::DataTypes type;
+      Vtk::DataTypes type = Vtk::DataTypes::UNKNOWN;
       unsigned int components = 1;
       std::uint64_t offset = 0;
       Sections section = NO_SECTION;
     };
 
   public:
-    // The associated grid creator
+    /// Type of the grid to construct
+    using Grid = G;
+
+    /// Type of the associated grid creator
     using GridCreator = GC;
 
-    // Type of global world coordinates
+    /// Type of the components of the data to extract from the file
+    using FieldType = FT;
+
+    /// Type of global world coordinates
     using GlobalCoordinate = typename GridCreator::GlobalCoordinate;
 
     // Template representing a grid-function that is created in getPointData() and getCellData()
@@ -63,7 +70,7 @@ namespace Dune
     // To each GridCreator a GridFunction is associated, see, e.g. Vtk::ContinuousGridFunction
     // or Vtk::LagrangeGridFunction.
     template <class Context>
-    using GridFunction = typename Vtk::AssociatedGridFunction<GC, FieldType, Context>::type;
+    using GridFunction = typename Vtk::AssociatedGridFunction<GridCreator, FieldType, Context>::type;
 
     /// GridFunction representing the data stored on the points in the file
     using PointGridFunction = GridFunction<Vtk::PointContext>;
@@ -275,10 +282,10 @@ namespace Dune
     std::shared_ptr<GridCreator> creator_;
 
     /// Data format, i.e. ASCII, BINARY or COMPRESSED. Read from xml attributes.
-    Vtk::FormatTypes format_;
+    Vtk::FormatTypes format_ = Vtk::FormatTypes::UNKNOWN;
 
     /// Type of compression algorithm used for binary data
-    Vtk::CompressorTypes compressor_;
+    Vtk::CompressorTypes compressor_ = Vtk::CompressorTypes::NONE;
 
     // Temporary data to construct the grid elements
     std::vector<GlobalCoordinate> vec_points;

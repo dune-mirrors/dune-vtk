@@ -38,7 +38,7 @@ namespace Dune
       /// Reads the grid from a file with filename and returns a unique_ptr to the created grid.
       /// Redirects to concrete implementation of derived class.
       template <class... Args>
-      static std::unique_ptr<Grid> createGridFromFile (const std::string &filename, Args&&... args)
+      static std::unique_ptr<Grid> createGridFromFile (std::string const& filename, Args&&... args)
       {
         return Accessor::createGridFromFileImpl(filename, std::forward<Args>(args)...);
       }
@@ -46,9 +46,9 @@ namespace Dune
       /// Reads the grid from a file with filename into a grid-factory.
       /// Redirects to concrete implementation of derived class.
       template <class... Args>
-      static void fillFactory (GridFactory<Grid> &factory,
-                              const std::string &filename,
-                              Args&&... args)
+      static void fillFactory (GridFactory<Grid>& factory,
+                               std::string const& filename,
+                               Args&&... args)
       {
         Accessor::fillFactoryImpl(factory, filename, std::forward<Args>(args)...);
       }
@@ -57,8 +57,8 @@ namespace Dune
 
       // Default implementation, redirects to fillFactory implementation.
       template <class... Args>
-      static std::unique_ptr<Grid> createGridFromFileImpl (const std::string &filename,
-                                                          Args&&... args)
+      static std::unique_ptr<Grid> createGridFromFileImpl (std::string const& filename,
+                                                           Args&&... args)
       {
         GridFactory<Grid> factory;
         fillFactory(factory, filename, std::forward<Args>(args)...);
@@ -68,9 +68,9 @@ namespace Dune
 
       // Default implementation for reading into grid-factory: produces a runtime-error.
       template <class... Args>
-      static void fillFactoryImpl (GridFactory<Grid> &/*factory*/,
-                                  const std::string &/*filename*/,
-                                  Args&&... /*args*/)
+      static void fillFactoryImpl (GridFactory<Grid>& /*factory*/,
+                                   std::string const& /*filename*/,
+                                   Args&&... /*args*/)
       {
         DUNE_THROW(NotImplemented,
           "GridReader using a factory argument not implemented for concrete reader implementation.");

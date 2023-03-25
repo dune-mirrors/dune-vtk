@@ -28,6 +28,7 @@ namespace Dune
       static_assert(ORDER != 0, "Order 0 not supported");
       using Super::dim;
       using Super::partition; // NOTE: Lagrange data-collector currently implemented for the All partition only
+      using Super::gridView;
 
     public:
       LagrangeDataCollector (GridView const& gridView, int order = ORDER)
@@ -41,7 +42,7 @@ namespace Dune
       /// Construct the point sets
       void updateImpl ()
       {
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
 
         pointSets_.clear();
         for (auto gt : indexSet.types(0))
@@ -73,11 +74,11 @@ namespace Dune
       std::vector<T> pointsImpl () const
       {
         std::vector<T> data(this->numPoints() * 3);
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
 
         std::size_t shift = indexSet.size(dim);
 
-        for (auto const& element : elements(gridView_, partition)) {
+        for (auto const& element : elements(gridView(), partition)) {
           auto geometry = element.geometry();
           auto refElem = referenceElement<T,dim>(element.type());
 
@@ -108,7 +109,7 @@ namespace Dune
       /// Return number of grid cells
       std::uint64_t numCellsImpl () const
       {
-        return gridView_.size(0);
+        return gridView().size(0);
       }
 
       /// \brief Return cell types, offsets, and connectivity. \see Cells
@@ -123,11 +124,11 @@ namespace Dune
         cells.offsets.reserve(this->numCells());
         cells.types.reserve(this->numCells());
 
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         std::size_t shift = indexSet.size(dim);
 
         std::int64_t old_o = 0;
-        for (auto const& element : elements(gridView_, partition)) {
+        for (auto const& element : elements(gridView(), partition)) {
           auto refElem = referenceElement<double,dim>(element.type());
           Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
 
@@ -141,7 +142,7 @@ namespace Dune
             std::size_t idx = (localKey.codim() == dim
                 ? indexSet.subIndex(element, localKey.subEntity(), dim)
                 : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
-            cells.connectivity.push_back(idx);
+            cells.connectivity.push_back(std::int64_t(idx));
           }
 
           cells.offsets.push_back(old_o += pointSet.size());
@@ -156,12 +157,12 @@ namespace Dune
       {
         int nComps = fct.numComponents();
         std::vector<T> data(this->numPoints() * nComps);
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
 
         std::size_t shift = indexSet.size(dim);
 
         auto localFct = localFunction(fct);
-        for (auto const& element : elements(gridView_, partition)) {
+        for (auto const& element : elements(gridView(), partition)) {
           localFct.bind(element);
           auto refElem = referenceElement<T,dim>(element.type());
 
@@ -184,9 +185,7 @@ namespace Dune
         return data;
       }
 
-    protected:
-      using Super::gridView_;
-
+    private:
       unsigned int order_;
       std::uint64_t numPoints_ = 0;
 
