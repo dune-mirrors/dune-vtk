@@ -1,5 +1,6 @@
 #install headers
 install(FILES
+  codimdatacollector.hh
   continuousdatacollector.hh
   discontinuousdatacollector.hh
   lagrangedatacollector.hh
