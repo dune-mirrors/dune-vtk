@@ -86,7 +86,7 @@ namespace Dune
           for (unsigned int j = 0; j < c.subEntities(dim); ++j,++pointIdx) {
             cells.connectivity.push_back(pointIdx);
           }
-          cells.offsets.push_back(old_o += refElem.size(dim));
+          cells.offsets.push_back(old_o += c.subEntities(dim));
           cells.types.push_back(cellType.type());
         }
 
