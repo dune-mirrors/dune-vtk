@@ -88,7 +88,8 @@ void compare (Test& test, Vtk::Path const& dir, Vtk::Path const& name)
 template <class GridView>
 void writer_test (GridView const& gridView, std::string base_name)
 {
-  VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
+  Vtk::ContinuousDataCollector<GridView> dataCollector(gridView, Vtk::WritePointIDs<true>{});
+  VtkUnstructuredGridWriter<GridView> vtkWriter(dataCollector, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
   vtkWriter.write(base_name + ".vtu");
 }
 

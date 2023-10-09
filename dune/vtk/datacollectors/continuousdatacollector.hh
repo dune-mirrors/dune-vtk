@@ -31,6 +31,11 @@ namespace Dune
         : Super(gridView)
       {}
 
+      template <bool b>
+      ContinuousDataCollector (GridView const& gridView, WritePointIDs<b> writePointIDs)
+        : Super(gridView, writePointIDs)
+      {}
+
       /// Collect the vertex indices
       void updateImpl ()
       {
