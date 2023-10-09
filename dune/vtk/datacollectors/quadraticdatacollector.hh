@@ -136,7 +136,6 @@ namespace Dune::Vtk
       }
       return data;
     }
-} // end namespace Vtk
-    };
+  };
 
 } // end namespace Dune::Vtk

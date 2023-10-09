@@ -157,39 +157,38 @@ namespace Dune::Vtk
       std::vector<T> data(this->numPoints() * nComps);
       auto const& indexSet = gridView().indexSet();
 
-      std::size_t shift
-} // end namespace Vtk = indexSet.size(dim);
+      std::size_t shift = indexSet.size(dim);
 
-        auto localFct = localFunction(fct);
-        for (auto const& element : elements(gridView(), partition)) {
-          localFct.bind(element);
-          auto refElem = referenceElement<T,dim>(element.type());
+      auto localFct = localFunction(fct);
+      for (auto const& element : elements(gridView(), partition)) {
+        localFct.bind(element);
+        auto refElem = referenceElement<T,dim>(element.type());
 
-          auto const& pointSet = pointSets_.at(element.type());
-          unsigned int vertexDOFs = refElem.size(dim);
-          unsigned int innerDOFs = pointSet.size() - vertexDOFs;
+        auto const& pointSet = pointSets_.at(element.type());
+        unsigned int vertexDOFs = refElem.size(dim);
+        unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
-          for (std::size_t i = 0; i < pointSet.size(); ++i) {
-            auto const& p = pointSet[i];
-            auto const& localKey = p.localKey();
-            std::size_t idx = nComps * (localKey.codim() == dim
-                ? indexSet.subIndex(element, localKey.subEntity(), dim)
-                : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
+        for (std::size_t i = 0; i < pointSet.size(); ++i) {
+          auto const& p = pointSet[i];
+          auto const& localKey = p.localKey();
+          std::size_t idx = nComps * (localKey.codim() == dim
+              ? indexSet.subIndex(element, localKey.subEntity(), dim)
+              : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
 
-            for (int comp = 0; comp < nComps; ++comp)
-              data[idx + comp] = T(localFct.evaluate(comp, p.point()));
-          }
-          localFct.unbind();
+          for (int comp = 0; comp < nComps; ++comp)
+            data[idx + comp] = T(localFct.evaluate(comp, p.point()));
         }
-        return data;
+        localFct.unbind();
       }
+      return data;
+    }
 
-    private:
-      unsigned int order_;
-      std::uint64_t numPoints_ = 0;
+  private:
+    unsigned int order_;
+    std::uint64_t numPoints_ = 0;
 
-      using PointSet = LagrangePointSet<typename GridView::ctype, GridView::dimension>;
-      std::map<GeometryType, PointSet> pointSets_;
-    };
+    using PointSet = LagrangePointSet<typename GridView::ctype, GridView::dimension>;
+    std::map<GeometryType, PointSet> pointSets_;
+  };
 
 } // end namespace Dune::Vtk
