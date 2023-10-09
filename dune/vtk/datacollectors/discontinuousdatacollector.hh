@@ -33,14 +33,9 @@ namespace Dune
       {
         numPoints_ = 0;
         numCells_ = 0;
-        indexMap_.resize(gridView_.size(dim));
-        std::int64_t vertex_idx = 0;
-        auto const& indexSet = gridView_.indexSet();
         for (auto const& c : elements(gridView_, partition)) {
           numCells_++;
           numPoints_ += c.subEntities(dim);
-          for (unsigned int i = 0; i < c.subEntities(dim); ++i)
-            indexMap_[indexSet.subIndex(c, i, dim)] = vertex_idx++;
         }
       }
 
@@ -55,10 +50,10 @@ namespace Dune
       std::vector<T> pointsImpl () const
       {
         std::vector<T> data(numPoints_ * 3);
-        auto const& indexSet = gridView_.indexSet();
+        std::size_t pointIdx = 0;
         for (auto const& element : elements(gridView_, partition)) {
-          for (unsigned int i = 0; i < element.subEntities(dim); ++i) {
-            std::size_t idx = 3 * indexMap_[indexSet.subIndex(element, i, dim)];
+          for (unsigned int i = 0; i < element.subEntities(dim); ++i,++pointIdx) {
+            std::size_t idx = 3 * pointIdx;
             auto v = element.geometry().corner(i);
             for (std::size_t j = 0; j < v.size(); ++j)
               data[idx + j] = T(v[j]);
@@ -84,12 +79,11 @@ namespace Dune
         cells.types.reserve(numCells_);
 
         std::int64_t old_o = 0;
-        auto const& indexSet = gridView_.indexSet();
+        std::size_t pointIdx = 0;
         for (auto const& c : elements(gridView_, partition)) {
           Vtk::CellType cellType(c.type());
-          for (unsigned int j = 0; j < c.subEntities(dim); ++j) {
-            std::int64_t vertex_idx = indexMap_[indexSet.subIndex(c,cellType.permutation(j),dim)];
-            cells.connectivity.push_back(vertex_idx);
+          for (unsigned int j = 0; j < c.subEntities(dim); ++j,++pointIdx) {
+            cells.connectivity.push_back(pointIdx);
           }
           cells.offsets.push_back(old_o += c.subEntities(dim));
           cells.types.push_back(cellType.type());
@@ -103,14 +97,14 @@ namespace Dune
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
         std::vector<T> data(numPoints_ * fct.numComponents());
-        auto const& indexSet = gridView_.indexSet();
         auto localFct = localFunction(fct);
+        std::size_t pointIdx = 0;
         for (auto const& e : elements(gridView_, partition)) {
           localFct.bind(e);
           Vtk::CellType cellType{e.type()};
           auto refElem = referenceElement(e.geometry());
-          for (unsigned int j = 0; j < e.subEntities(dim); ++j) {
-            std::size_t idx = fct.numComponents() * indexMap_[indexSet.subIndex(e, cellType.permutation(j), dim)];
+          for (unsigned int j = 0; j < e.subEntities(dim); ++j,++pointIdx) {
+            std::size_t idx = fct.numComponents() * pointIdx;
             for (int comp = 0; comp < fct.numComponents(); ++comp)
               data[idx + comp] = T(localFct.evaluate(comp, refElem.position(cellType.permutation(j),dim)));
           }
