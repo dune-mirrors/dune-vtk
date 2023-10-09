@@ -251,10 +251,10 @@ namespace Dune
       return datatype_;
     }
 
-    // Return the global MPI communicator.
+    // Return the collective communication object from the grid.
     auto comm () const
     {
-      return MPIHelper::getCommunication();
+      return dataCollector_->comm();
     }
 
   protected:

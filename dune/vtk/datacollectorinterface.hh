@@ -101,6 +101,12 @@ namespace Dune
         return asDerived().template cellDataImpl<T>(fct);
       }
 
+      // Return the collective communication object from the grid.
+      auto comm () const
+      {
+        return gridView_.comm();
+      }
+
     protected: // cast to derived type
 
       Derived& asDerived ()
