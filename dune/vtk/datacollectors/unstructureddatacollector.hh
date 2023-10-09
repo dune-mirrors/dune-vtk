@@ -17,6 +17,11 @@ namespace Dune
       std::vector<std::int64_t> connectivity;
     };
 
+    // tag to indicate whether point IDs should be written
+    template <class bool = true>
+    struct WritePointIDs {};
+
+
     template <class GridView, class Derived, class Partition = Partitions::InteriorBorder>
     class UnstructuredDataCollectorInterface
         : public DataCollectorInterface<GridView, Derived, Partition>
@@ -32,15 +37,25 @@ namespace Dune
         : Super(gridView)
       {}
 
+      template <bool b>
+      UnstructuredDataCollectorInterface (GridView const& gridView, WritePointIDs<b>)
+        : Super(gridView)
+        , writePointIDs_(b)
+      {}
+
       /// \brief Return cell types, offsets, and connectivity. \see Cells
       Cells cells () const
       {
         return this->asDerived().cellsImpl();
       }
 
+      /// \brief Return parallel unique IDs for each point in the grid.
       std::vector<std::uint64_t> pointIds () const
       {
-        return this->asDerived().pointIdsImpl();
+        if (writePointIDs_)
+          return this->asDerived().pointIdsImpl();
+        else
+          return std::vector<std::uint64_t>{};
       }
 
     protected:
@@ -52,6 +67,7 @@ namespace Dune
 
     protected:
       using Super::gridView_;
+      bool writePointIDs_ = false;
     };
 
   } // end namespace Vtk
