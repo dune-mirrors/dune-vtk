@@ -18,7 +18,7 @@ namespace Dune
     };
 
     // tag to indicate whether point IDs should be written
-    template <class bool = true>
+    template <bool = true>
     struct WritePointIDs {};
 
 
