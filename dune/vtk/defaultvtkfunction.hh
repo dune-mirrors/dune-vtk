@@ -31,19 +31,19 @@ namespace Dune
       {}
 
       /// Bind the LocalFunction to the Entity
-      virtual void bind (Entity const& entity) override
+      void bind (Entity const& entity) override
       {
         localFct_.bind(entity);
       }
 
       /// Unbind the LocalFunction from the Entity
-      virtual void unbind () override
+      void unbind () override
       {
         localFct_.unbind();
       }
 
       /// Evaluate the LocalFunction in LocalCoordinates
-      virtual double evaluate (int comp, LocalCoordinate const& xi) const override
+      double evaluate (int comp, LocalCoordinate const& xi) const override
       {
         return evaluateImpl(comp, localFct_(xi));
       }

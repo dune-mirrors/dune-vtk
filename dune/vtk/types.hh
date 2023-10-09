@@ -19,13 +19,14 @@ namespace Dune
   {
     /// Type used for representing the output format
     enum class FormatTypes {
+      UNKNOWN    = 0,
       ASCII      = 1<<0,
       BINARY     = 1<<1,
       COMPRESSED = 1<<2,
       APPENDED = BINARY | COMPRESSED
     };
     std::string to_string (Vtk::FormatTypes);
-    inline auto formatTypesList = {FormatTypes::ASCII, FormatTypes::BINARY, FormatTypes::COMPRESSED, FormatTypes::APPENDED};
+    inline const auto formatTypesList = {FormatTypes::ASCII, FormatTypes::BINARY, FormatTypes::COMPRESSED, FormatTypes::APPENDED};
 
     /// Map the dune-grid OutputType to FormatTypes
     Vtk::FormatTypes formatTypeOf(Dune::VTK::OutputType);
@@ -40,7 +41,7 @@ namespace Dune
       TENSOR        //< Use exactly 9 components
     };
     std::string to_string (Vtk::RangeTypes);
-    inline auto rangeTypesList = {RangeTypes::UNSPECIFIED, RangeTypes::AUTO, RangeTypes::SCALAR, RangeTypes::VECTOR, RangeTypes::TENSOR};
+    inline const auto rangeTypesList = {RangeTypes::UNSPECIFIED, RangeTypes::AUTO, RangeTypes::SCALAR, RangeTypes::VECTOR, RangeTypes::TENSOR};
 
     // Map a dune-grid FieldInfo::Type to ValueTypes
     Vtk::RangeTypes rangeTypeOf (Dune::VTK::FieldInfo::Type);
@@ -59,7 +60,7 @@ namespace Dune
       FLOAT64 = 64
     };
     std::string to_string (Vtk::DataTypes);
-    inline auto dataTypesLists = {
+    inline const auto dataTypesLists = {
       DataTypes::UNKNOWN,
       DataTypes::INT8,    DataTypes::UINT8,
       DataTypes::INT16,   DataTypes::UINT16,

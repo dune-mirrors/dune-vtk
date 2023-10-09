@@ -28,6 +28,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       YaspDataCollector (GridView const& gridView)
@@ -63,21 +64,21 @@ namespace Dune
       {
         Super::updateImpl();
 
-        level_ = gridView_.template begin<0,All_Partition>()->level();
+        level_ = gridView().template begin<0,All_Partition>()->level();
         for (int i = 0; i < dim; ++i) {
-          wholeExtent_[2*i] = 0;
-          wholeExtent_[2*i+1] = grid(gridView_.grid()).levelSize(level_,i);
+          wholeExtent_.at(2*i) = 0;
+          wholeExtent_.at(2*i+1) = grid(gridView().grid()).levelSize(level_,i);
         }
 
-        auto const& gl = *grid(gridView_.grid()).begin(level_);
+        auto const& gl = *grid(gridView().grid()).begin(level_);
         auto const& g = gl.interior[0];
         auto const& gc = *g.dataBegin();
         for (int i = 0; i < dim; ++i) {
-          extent_[2*i] = gc.min(i);
-          extent_[2*i+1] = gc.max(i)+1;
+          extent_.at(2*i) = gc.min(i);
+          extent_.at(2*i+1) = gc.max(i)+1;
         }
 
-        auto it = grid(gridView_.grid()).begin(level_);
+        auto it = grid(gridView().grid()).begin(level_);
         initGeometry(it->coords);
       }
 
@@ -110,15 +111,15 @@ namespace Dune
       template <class T>
       std::array<std::vector<T>, 3> coordinatesImpl () const
       {
-        auto it = grid(gridView_.grid()).begin(level_);
+        auto it = grid(gridView().grid()).begin(level_);
         auto const& coords = it->coords;
 
         std::array<std::vector<T>, 3> ordinates{};
         for (int d = 0; d < dim; ++d) {
-          auto s = extent_[2*d+1] - extent_[2*d] + 1;
+          auto s = extent_.at(2*d+1) - extent_.at(2*d) + 1;
           ordinates[d].resize(s);
           for (int i = 0; i < s; ++i)
-            ordinates[d][i] = coords.coordinate(d, extent_[2*d] + i);
+            ordinates[d][i] = coords.coordinate(d, extent_.at(2*d) + i);
         }
 
         for (int d = dim; d < 3; ++d)
@@ -147,8 +148,7 @@ namespace Dune
         return grid(g.hostGrid());
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       std::array<int, 6> wholeExtent_;
       std::array<int, 6> extent_;
       FieldVector<ctype,3> origin_;

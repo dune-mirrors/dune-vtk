@@ -25,6 +25,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       explicit CodimDataCollector (GridView const& gridView, int codim = 1)
@@ -35,8 +36,8 @@ namespace Dune
       /// Collect the vertex indices
       void updateImpl ()
       {
-        numPoints_ = gridView_.size(dim);
-        numCells_ = gridView_.size(codim_);
+        numPoints_ = gridView().size(dim);
+        numCells_ = gridView().size(codim_);
       }
 
       /// Return number of grid vertices
@@ -50,8 +51,8 @@ namespace Dune
       std::vector<T> pointsImpl () const
       {
         std::vector<T> data(numPoints_ * 3);
-        auto const& indexSet = gridView_.indexSet();
-        for (auto const& vertex : vertices(gridView_, partition)) {
+        auto const& indexSet = gridView().indexSet();
+        for (auto const& vertex : vertices(gridView(), partition)) {
           auto v = vertex.geometry().center();
           std::size_t idx = 3*indexSet.index(vertex);
           for (std::size_t j = 0; j < v.size(); ++j)
@@ -66,9 +67,9 @@ namespace Dune
       std::vector<std::uint64_t> pointIdsImpl () const
       {
         std::vector<std::uint64_t> data(numPoints_);
-        auto const& indexSet = gridView_.indexSet();
-        GlobalIndexSet<GridView> globalIndexSet(gridView_, dim);
-        for (auto const& vertex : vertices(gridView_, partition)) {
+        auto const& indexSet = gridView().indexSet();
+        GlobalIndexSet<GridView> globalIndexSet(gridView(), dim);
+        for (auto const& vertex : vertices(gridView(), partition)) {
           data[indexSet.index(vertex)] = globalIndexSet.index(vertex);
         }
         return data;
@@ -84,7 +85,7 @@ namespace Dune
       /// given by the grid.
       Cells cellsImpl () const
       {
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         auto types = indexSet.types(codim_);
         int maxVertices = std::accumulate(types.begin(), types.end(), 1, [codim=codim_](int m, GeometryType t) {
           switch (codim) {
@@ -107,9 +108,9 @@ namespace Dune
         cells.offsets.reserve(numCells_);
         cells.types.reserve(numCells_);
 
-        std::vector<bool> visited(gridView_.size(codim_), false);
+        std::vector<bool> visited(gridView().size(codim_), false);
         std::int64_t old_o = 0;
-        for (auto const& c : elements(gridView_, partition)) {
+        for (auto const& c : elements(gridView(), partition)) {
           auto refElem = referenceElement(c);
           for (int i = 0; i < refElem.size(codim_); ++i) {
             Vtk::CellType cellType(refElem.type(i,codim_));
@@ -132,10 +133,10 @@ namespace Dune
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
         std::vector<T> data(numPoints_ * fct.numComponents());
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         auto localFct = localFunction(fct);
-        std::vector<bool> visited(gridView_.size(codim_), false);
-        for (auto const& c : elements(gridView_, partition)) {
+        std::vector<bool> visited(gridView().size(codim_), false);
+        for (auto const& c : elements(gridView(), partition)) {
           localFct.bind(c);
           auto refElem = referenceElement(c);
           for (int i = 0; i < refElem.size(codim_); ++i) {
@@ -163,10 +164,10 @@ namespace Dune
       {
         std::vector<T> data;
         data.reserve(numCells_ * fct.numComponents());
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         auto localFct = localFunction(fct);
-        std::vector<bool> visited(gridView_.size(codim_), false);
-        for (auto const& c : elements(gridView_, partition)) {
+        std::vector<bool> visited(gridView().size(codim_), false);
+        for (auto const& c : elements(gridView(), partition)) {
           localFct.bind(c);
           auto refElem = referenceElement(c);
           for (int i = 0; i < refElem.size(codim_); ++i) {
@@ -183,8 +184,7 @@ namespace Dune
         return data;
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       int codim_ = 1;
       std::uint64_t numPoints_ = 0;
       std::uint64_t numCells_ = 0;

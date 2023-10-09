@@ -25,6 +25,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       ContinuousDataCollector (GridView const& gridView)
@@ -40,16 +41,16 @@ namespace Dune
       void updateImpl ()
       {
         numPoints_ = 0;
-        indexMap_.resize(gridView_.size(dim));
-        auto const& indexSet = gridView_.indexSet();
-        for (auto const& vertex : vertices(gridView_, partition))
+        indexMap_.resize(gridView().size(dim));
+        auto const& indexSet = gridView().indexSet();
+        for (auto const& vertex : vertices(gridView(), partition))
           indexMap_[indexSet.index(vertex)] = std::int64_t(numPoints_++);
 
-        if (gridView_.comm().size() > 1) {
-          auto&& e = elements(gridView_, partition);
+        if (gridView().comm().size() > 1) {
+          auto&& e = elements(gridView(), partition);
           numCells_ = std::distance(std::begin(e), std::end(e));
         } else {
-          numCells_ = gridView_.size(0);
+          numCells_ = gridView().size(0);
         }
       }
 
@@ -65,7 +66,7 @@ namespace Dune
       {
         std::vector<T> data;
         data.reserve(numPoints_ * 3);
-        for (auto const& vertex : vertices(gridView_, partition)) {
+        for (auto const& vertex : vertices(gridView(), partition)) {
           auto v = vertex.geometry().center();
           for (std::size_t j = 0; j < v.size(); ++j)
             data.emplace_back(v[j]);
@@ -80,8 +81,8 @@ namespace Dune
       {
         std::vector<std::uint64_t> data;
         data.reserve(numPoints_);
-        GlobalIndexSet<GridView> globalIndexSet(gridView_, dim);
-        for (auto const& vertex : vertices(gridView_, partition)) {
+        GlobalIndexSet<GridView> globalIndexSet(gridView(), dim);
+        for (auto const& vertex : vertices(gridView(), partition)) {
           data.emplace_back(globalIndexSet.index(vertex));
         }
         return data;
@@ -97,7 +98,7 @@ namespace Dune
       /// given by the grid.
       Cells cellsImpl () const
       {
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         auto types = indexSet.types(0);
         int maxVertices = std::accumulate(types.begin(), types.end(), 1, [](int m, GeometryType t) {
           auto refElem = referenceElement<double,dim>(t);
@@ -110,9 +111,10 @@ namespace Dune
         cells.types.reserve(numCells_);
 
         std::int64_t old_o = 0;
-        for (auto const& c : elements(gridView_, partition)) {
+        for (auto const& c : elements(gridView(), partition)) {
           Vtk::CellType cellType(c.type());
-          for (unsigned int j = 0; j < c.subEntities(dim); ++j)
+          auto refElem = referenceElement(c);
+          for (int j = 0; j < refElem.size(dim); ++j)
             cells.connectivity.emplace_back(indexMap_[indexSet.subIndex(c,cellType.permutation(j),dim)]);
           cells.offsets.push_back(old_o += c.subEntities(dim));
           cells.types.push_back(cellType.type());
@@ -125,13 +127,13 @@ namespace Dune
       std::vector<T> pointDataImpl (GlobalFunction const& fct) const
       {
         std::vector<T> data(numPoints_ * fct.numComponents());
-        auto const& indexSet = gridView_.indexSet();
+        auto const& indexSet = gridView().indexSet();
         auto localFct = localFunction(fct);
-        for (auto const& e : elements(gridView_, partition)) {
+        for (auto const& e : elements(gridView(), partition)) {
           localFct.bind(e);
           Vtk::CellType cellType{e.type()};
-          auto refElem = referenceElement(e.geometry());
-          for (unsigned int j = 0; j < e.subEntities(dim); ++j) {
+          auto refElem = referenceElement(e);
+          for (int j = 0; j < refElem.size(dim); ++j) {
             std::size_t idx = fct.numComponents() * indexMap_[indexSet.subIndex(e,cellType.permutation(j),dim)];
             for (int comp = 0; comp < fct.numComponents(); ++comp)
               data[idx + comp] = T(localFct.evaluate(comp, refElem.position(cellType.permutation(j),dim)));
@@ -141,8 +143,7 @@ namespace Dune
         return data;
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       std::uint64_t numPoints_ = 0;
       std::uint64_t numCells_ = 0;
       std::vector<std::int64_t> indexMap_;

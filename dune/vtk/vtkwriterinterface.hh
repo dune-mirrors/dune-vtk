@@ -23,7 +23,7 @@ namespace Dune
   class VtkWriterInterface
       : public Vtk::FileWriter
   {
-    template <class> friend class TimeseriesWriter;
+    template <class> friend class VtkTimeseriesWriter;
     template <class> friend class PvdWriter;
 
   public:

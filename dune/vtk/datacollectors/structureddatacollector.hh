@@ -25,6 +25,7 @@ namespace Dune
     public:
       using Super::dim;
       using Super::partition;
+      using Super::gridView;
 
     public:
       StructuredDataCollectorInterface (GridView const& gridView)
@@ -96,14 +97,14 @@ namespace Dune
         subDataCollector_.update();
 
     #if HAVE_MPI
-        int rank = gridView_.comm().rank();
-        int numRanks = gridView_.comm().size();
+        int rank = gridView().comm().rank();
+        int numRanks = gridView().comm().size();
 
         if (rank == 0) {
           extents_.resize(numRanks);
           requests_.resize(numRanks, MPI_REQUEST_NULL);
           for (int i = 1; i < numRanks; ++i)
-            MPI_Irecv(extents_[i].data(), extents_[i].size(), MPI_INT, i, /*tag=*/6, gridView_.comm(), &requests_[i]);
+            MPI_Irecv(extents_[i].data(), extents_[i].size(), MPI_INT, i, /*tag=*/6, gridView().comm(), &requests_[i]);
         }
 
         sendRequest_ = MPI_REQUEST_NULL;
@@ -152,9 +153,9 @@ namespace Dune
         MPI_Test(&sendRequest_, &sendFlag, &sendStatus);
 
         if (sendFlag) {
-          int rank = gridView_.comm().rank();
+          int rank = gridView().comm().rank();
           if (rank != 0) {
-            MPI_Isend(extent.data(), extent.size(), MPI_INT, 0, /*tag=*/6, gridView_.comm(), &sendRequest_);
+            MPI_Isend(extent.data(), extent.size(), MPI_INT, 0, /*tag=*/6, gridView().comm(), &sendRequest_);
           } else {
             extents_[0] = extent;
           }
@@ -171,7 +172,7 @@ namespace Dune
     #if HAVE_MPI
         writer(0, extents_[0], true);
 
-        int numRanks = gridView_.comm().size();
+        int numRanks = gridView().comm().size();
         for (int p = 1; p < numRanks; ++p) {
           int idx = -1;
           MPI_Status status;
@@ -222,8 +223,7 @@ namespace Dune
         return ordinates;
       }
 
-    protected:
-      using Super::gridView_;
+    private:
       SubDataCollector subDataCollector_;
 
     #if HAVE_MPI

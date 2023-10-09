@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <dune/grid/common/gridfactory.hh>
+#include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/gridcreatorinterface.hh>
 #include <dune/vtk/gridcreators/common.hh>
 #include <dune/vtk/gridcreators/derivedgridcreator.hh>
@@ -25,7 +26,7 @@ namespace Dune
       using VertexId = VertexId_t<GridFactory<Grid>>;
 
       // The GridFactory must support insertion of global vertex IDs
-      static_assert(Std::is_detected<HasInsertVertex, GridFactory<Grid>, GlobalCoordinate, VertexId>{}, "");
+      static_assert(Std::is_detected<HasInsertVertex, GridFactory<Grid>, GlobalCoordinate, VertexId>{});
 
     public:
 

@@ -360,7 +360,7 @@ VtkReader<Grid,Creator,Field>::readCellData (std::ifstream& input, std::string i
   VTK_ASSERT(numberOfCells_ > 0);
   unsigned int components = dataArray_[id].components;
 
-  Sections sec;
+  Sections sec = NO_SECTION;
   std::vector<Field>& values = cellData_[id];
   sec = readDataArray(input, values, components*numberOfCells_, CD_DATA_ARRAY, CELL_DATA);
   if (sec != CELL_DATA)
@@ -395,7 +395,7 @@ VtkReader<Grid,Creator,Field>::readPointData (std::ifstream& input, std::string 
   VTK_ASSERT(numberOfPoints_ > 0);
   unsigned int components = dataArray_[id].components;
 
-  Sections sec;
+  Sections sec = NO_SECTION;
   std::vector<Field>& values = pointData_[id];
   sec = readDataArray(input, values, components*numberOfPoints_, PD_DATA_ARRAY, POINT_DATA);
   if (sec != POINT_DATA)
@@ -432,7 +432,7 @@ VtkReader<Grid,Creator,Field>::readPoints (std::ifstream& input, std::string id)
   VTK_ASSERT(id == "Points");
   VTK_ASSERT(dataArray_["Points"].components == 3u);
 
-  Sections sec;
+  Sections sec = NO_SECTION;
 
   std::vector<T> point_values;
   sec = readDataArray(input, point_values, 3*numberOfPoints_, POINTS_DATA_ARRAY, POINTS);
@@ -732,7 +732,7 @@ std::string VtkReader<Grid,Creator,Field>::toString(Sections s) const
 template <class Grid, class Creator, class Field>
 std::uint64_t VtkReader<Grid,Creator,Field>::findAppendedDataPosition (std::ifstream& input) const
 {
-  char c;
+  char c = 0;
   while (input.get(c) && std::isblank(c)) { /*do nothing*/ }
 
   std::uint64_t offset = input.tellg();
