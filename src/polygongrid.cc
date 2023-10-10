@@ -16,7 +16,7 @@
 #include <dune/polygongrid/gridfactory.hh>
 
 #include <dune/vtk/legacyvtkfunction.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 
@@ -50,7 +50,7 @@ int main(int argc, char** argv)
   using GridView = typename GridType::LeafGridView;
   GridView gridView = gridPtr->leafGridView();
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
+  using Writer = Vtk::UnstructuredGridWriter<GridView>;
   Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII);
 
   std::vector<double> p1function(gridView.size(GridView::dimension), 1.0);

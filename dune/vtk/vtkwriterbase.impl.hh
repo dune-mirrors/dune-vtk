@@ -21,10 +21,10 @@
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class GV, class DC>
-std::string VtkWriterInterface<GV,DC>
+std::string VtkWriterBase<GV,DC>
   ::write (std::string const& fn, std::optional<std::string> dir) const
 {
   dataCollector_->update();
@@ -78,7 +78,7 @@ std::string VtkWriterInterface<GV,DC>
 
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writeData (std::ofstream& out, std::vector<pos_type>& offsets,
                VtkFunction const& fct, PositionTypes type,
                std::optional<std::size_t> timestep) const
@@ -105,7 +105,7 @@ void VtkWriterInterface<GV,DC>
 
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writePoints (std::ofstream& out, std::vector<pos_type>& offsets,
                 std::optional<std::size_t> timestep) const
 {
@@ -128,7 +128,7 @@ void VtkWriterInterface<GV,DC>
 
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writeDataAppended (std::ofstream& out, std::vector<std::uint64_t>& blocks) const
 {
   for (auto const& v : pointData_) {
@@ -152,7 +152,7 @@ void VtkWriterInterface<GV,DC>
 
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writeAppended (std::ofstream& out, std::vector<pos_type> const& offsets) const
 {
   if (is_a(format_, Vtk::FormatTypes::APPENDED)) {
@@ -188,7 +188,7 @@ namespace Impl {
 
 template <class GV, class DC>
   template <class T>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writeValuesAscii (std::ofstream& out, std::vector<T> const& values) const
 {
   assert(is_a(format_, Vtk::FormatTypes::ASCII) && "Function should by called only in ascii mode!\n");
@@ -200,7 +200,7 @@ void VtkWriterInterface<GV,DC>
 }
 
 template <class GV, class DC>
-void VtkWriterInterface<GV,DC>
+void VtkWriterBase<GV,DC>
   ::writeHeader (std::ofstream& out, std::string const& type) const
 {
   out << "<VTKFile"
@@ -285,7 +285,7 @@ inline std::uint64_t compressBuffer_lzma (unsigned char const* /* buffer */, uns
 
 template <class GV, class DC>
   template <class HeaderType, class FloatType>
-std::uint64_t VtkWriterInterface<GV,DC>
+std::uint64_t VtkWriterBase<GV,DC>
   ::writeValuesAppended (std::ofstream& out, std::vector<FloatType> const& values) const
 {
   assert(is_a(format_, Vtk::FormatTypes::APPENDED) && "Function should by called only in appended mode!\n");
@@ -352,7 +352,7 @@ std::uint64_t VtkWriterInterface<GV,DC>
 
 
 template <class GV, class DC>
-std::string VtkWriterInterface<GV,DC>
+std::string VtkWriterBase<GV,DC>
   ::getNames (std::vector<VtkFunction> const& data) const
 {
   auto scalar = std::find_if(data.begin(), data.end(), [](auto const& v) { return v.rangeType() == Vtk::RangeTypes::SCALAR; });
@@ -363,4 +363,4 @@ std::string VtkWriterInterface<GV,DC>
        + (tensor != data.end() ? " Tensors=\"" + tensor->name() + "\"" : "");
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

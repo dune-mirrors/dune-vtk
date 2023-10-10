@@ -6,8 +6,7 @@
 #include <dune/common/exceptions.hh>
 #include <dune/vtk/types.hh>
 
-namespace Dune {
-namespace Vtk {
+namespace Dune::Vtk {
 
 std::string to_string (Vtk::FormatTypes type)
 {
@@ -287,4 +286,4 @@ CellType::CellType (GeometryType const& t, Parametrization parametrization)
   }
 }
 
-} } // end namespace Dune::Vtk
+} // end namespace Dune::Vtk

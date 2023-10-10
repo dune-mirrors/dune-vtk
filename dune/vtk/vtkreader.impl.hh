@@ -14,7 +14,7 @@
 #include "utility/filesystem.hh"
 #include "utility/string.hh"
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class Grid, class Creator, class Field>
 void VtkReader<Grid,Creator,Field>::read (std::string const& filename, bool fillCreator)
@@ -33,7 +33,7 @@ void VtkReader<Grid,Creator,Field>::read (std::string const& filename, bool fill
   } else if (ext == ".pvtu") {
     readParallelFileFromStream(input, comm().rank(), comm().size(), fillCreator);
   } else {
-    DUNE_THROW(Dune::VtkError, "File has unknown file-extension '" << ext << "'. Allowed are only '.vtu' and '.pvtu'.");
+    DUNE_THROW(Dune::Vtk::VtkError, "File has unknown file-extension '" << ext << "'. Allowed are only '.vtu' and '.pvtu'.");
   }
   read_ = true;
 }
@@ -170,7 +170,7 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
       else if (section == CELLS)
         section = CELLS_DATA_ARRAY;
       else
-        DUNE_THROW(Dune::VtkError, "Wrong section for <DataArray>");
+        DUNE_THROW(Dune::Vtk::VtkError, "Wrong section for <DataArray>");
     }
     else if (line.substr(1,10) == "/DataArray") {
       if (section == PD_DATA_ARRAY)
@@ -182,7 +182,7 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
       else if (section == CELLS_DATA_ARRAY)
         section = CELLS;
       else
-        DUNE_THROW(Dune::VtkError, "Wrong section for </DataArray>");
+        DUNE_THROW(Dune::Vtk::VtkError, "Wrong section for </DataArray>");
     }
     else if (isSection(line, "AppendedData", section, VTK_FILE)) {
       bool closed = false;
@@ -238,7 +238,7 @@ void VtkReader<Grid,Creator,Field>::readSerialFileFromStream (std::ifstream& inp
   }
 
   if (section != NO_SECTION)
-    DUNE_THROW(Dune::VtkError, "VTK-File is incomplete. It must end with </VTKFile>!");
+    DUNE_THROW(Dune::Vtk::VtkError, "VTK-File is incomplete. It must end with </VTKFile>!");
 
   if (fillCreator)
     fillGridCreator();
@@ -814,4 +814,4 @@ void VtkReader<Grid,Creator,Field>::clear ()
   read_ = false;
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

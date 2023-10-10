@@ -18,19 +18,19 @@ def load(includes, typeName):
 allCollectors = {
   "continuous":
     lambda grid:
-        "ContinuousDataCollector<"+grid.cppTypeName+">",
+        "Dune::Vtk::ContinuousDataCollector<"+grid.cppTypeName+">",
   "lagrange":
     lambda grid, **kwargs:
         "Dune::Vtk::LagrangeDataCollector<"+grid.cppTypeName+","+str(kwargs["order"])+">"
   }
 allWriters = {
   "default":  [ lambda grid:
-                       "Dune::VtkUnstructuredGridWriter<"+grid.cppTypeName+">",
-                ["dune/vtk/writers/vtkunstructuredgridwriter.hh"] ],
+                       "Dune::Vtk::UnstructuredGridWriter<"+grid.cppTypeName+">",
+                ["dune/vtk/writers/unstructuredgridwriter.hh"] ],
   "lagrange": [ lambda grid, **kwargs:
-                       "Dune::VtkUnstructuredGridWriter<"+grid.cppTypeName+","+\
+                       "Dune::Vtk::UnstructuredGridWriter<"+grid.cppTypeName+","+\
                                allCollectors["lagrange"](grid,**kwargs)+">",
-                ["dune/vtk/writers/vtkunstructuredgridwriter.hh",
+                ["dune/vtk/writers/unstructuredgridwriter.hh",
                  "dune/vtk/datacollectors/lagrangedatacollector.hh"] ]
   }
 

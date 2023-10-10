@@ -45,7 +45,7 @@ int testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView con
 {
   enum { dim = GridView :: dimension };
 
-  Dune::VtkWriter<GridView> vtk(gridView);
+  Dune::Vtk::VtkWriter<GridView> vtk(gridView);
 
   auto f1 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return std::sin(x.two_norm()); },gridView);
   vtk.addCellData(f1, "scalar-valued lambda");

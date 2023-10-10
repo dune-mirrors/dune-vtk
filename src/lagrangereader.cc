@@ -22,7 +22,7 @@
 #include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/datacollectors/lagrangedatacollector.hh>
 #include <dune/vtk/gridcreators/lagrangegridcreator.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 
@@ -51,18 +51,18 @@ int main(int argc, char** argv)
 
   { // Test using the (static) file-reader interface
     std::cout << "Test 1..." << std::endl;
-    auto gridPtr = VtkReader<GridType,GridCreator>::createGridFromFile(GRID_PATH "/" + filename + ".vtu");
+    auto gridPtr = Vtk::VtkReader<GridType,GridCreator>::createGridFromFile(GRID_PATH "/" + filename + ".vtu");
     auto& grid = *gridPtr;
     grid.globalRefine(2);
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
+    Vtk::UnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.write(filename + "_out1.vtu");
   }
 
   { // Test using an instantiated reader
     std::cout << "Test 2..." << std::endl;
     GridFactory<GridType> factory;
-    VtkReader<GridType,GridCreator> reader(factory);
+    Vtk::VtkReader<GridType,GridCreator> reader(factory);
     reader.read(GRID_PATH "/" + filename + ".vtu");
     auto gridPtr = factory.createGrid();
     auto& grid = *gridPtr;
@@ -70,7 +70,7 @@ int main(int argc, char** argv)
     auto&& creator = reader.gridCreator();
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
+    Vtk::UnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out2.vtu");
   }
@@ -79,14 +79,14 @@ int main(int argc, char** argv)
     std::cout << "Test 3..." << std::endl;
     GridFactory<GridType> factory;
     GridCreator creator(factory);
-    VtkReader<GridType,GridCreator> reader(creator);
+    Vtk::VtkReader<GridType,GridCreator> reader(creator);
     reader.read(GRID_PATH "/" + filename + ".vtu");
     auto gridPtr = factory.createGrid();
     auto& grid = *gridPtr;
 
     testSuite.check(creator.order() == order, "order");
 
-    VtkUnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
+    Vtk::UnstructuredGridWriter<GridView,DataCollector> vtkWriter(grid.leafGridView(), Vtk::FormatTypes::ASCII);
     vtkWriter.addPointData(creator, "param", 3);
     vtkWriter.write(filename + "_out3.vtu");
   }

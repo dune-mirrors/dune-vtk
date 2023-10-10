@@ -1,11 +1,15 @@
 #install headers
 install(FILES
+  imagedatawriter.hh
+  imagedatawriter.impl.hh
+  rectilineargridwriter.hh
+  rectilineargridwriter.impl.hh
+  structuredgridwriter.hh
+  structuredgridwriter.impl.hh
+  unstructuredgridwriter.hh
+  unstructuredgridwriter.impl.hh
   vtkimagedatawriter.hh
-  vtkimagedatawriter.impl.hh
   vtkrectilineargridwriter.hh
-  vtkrectilineargridwriter.impl.hh
   vtkstructuredgridwriter.hh
-  vtkstructuredgridwriter.impl.hh
   vtkunstructuredgridwriter.hh
-  vtkunstructuredgridwriter.impl.hh
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/writers)

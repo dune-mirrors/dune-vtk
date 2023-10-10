@@ -14,7 +14,7 @@
 #include <dune/functions/gridfunctions/analyticgridviewfunction.hh>
 #include <dune/grid/yaspgrid.hh>
 #include <dune/vtk/pvdwriter.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 using namespace Dune::Functions;
@@ -30,8 +30,8 @@ void write (std::string prefix, GridView const& gridView)
   // write analytic function
   auto p1Analytic = makeAnalyticGridViewFunction([&c](auto const& x) { return c.dot(x); }, gridView);
 
-  using Writer = VtkUnstructuredGridWriter<GridView>;
-  PvdWriter<Writer> pvdWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
+  using Writer = Vtk::UnstructuredGridWriter<GridView>;
+  Vtk::PvdWriter<Writer> pvdWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
 
   std::string filename = prefix + "_" + std::to_string(GridView::dimensionworld) + "d_ascii.vtu";
 

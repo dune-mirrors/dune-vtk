@@ -1,9 +1,16 @@
 #pragma once
 
+#include <dune/vtk/writers/imagedatawriter.hh>
+#include <dune/vtk/writers/rectilineargridwriter.hh>
+#include <dune/vtk/writers/structuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
+
+#define DUNE_VTK_DISABLE_DEPRECATION_WARNING
 #include <dune/vtk/writers/vtkimagedatawriter.hh>
 #include <dune/vtk/writers/vtkrectilineargridwriter.hh>
 #include <dune/vtk/writers/vtkstructuredgridwriter.hh>
 #include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#undef DUNE_VTK_DISABLE_DEPRECATION_WARNING
 
 #if HAVE_DUNE_SPGRID
 #include <dune/grid/spgrid.hh>
@@ -14,7 +21,7 @@
 #include <dune/grid/yaspgrid.hh>
 #include <dune/vtk/datacollectors/yaspdatacollector.hh>
 
-namespace Dune
+namespace Dune::Vtk
 {
   namespace Impl
   {
@@ -22,7 +29,7 @@ namespace Dune
     template <class GridView, class Grid>
     struct VtkWriterImpl
     {
-      using type = VtkUnstructuredGridWriter<GridView>;
+      using type = Vtk::UnstructuredGridWriter<GridView>;
     };
   }
 
@@ -57,7 +64,7 @@ namespace Dune
     template <class GridView, int dim, class Coordinates>
     struct VtkWriterImpl<GridView, YaspGrid<dim,Coordinates>>
     {
-      using type = VtkRectilinearGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
+      using type = Vtk::RectilinearGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
     };
 
 #if HAVE_DUNE_SPGRID
@@ -65,7 +72,7 @@ namespace Dune
     template <class GridView, class ct, int dim, template <int> class Ref, class Comm>
     struct VtkWriterImpl<GridView, SPGrid<ct,dim,Ref,Comm>>
     {
-      using type = VtkRectilinearGridWriter<GridView, Vtk::SPDataCollector<GridView>>;
+      using type = Vtk::RectilinearGridWriter<GridView, Vtk::SPDataCollector<GridView>>;
     };
 #endif
 
@@ -73,7 +80,7 @@ namespace Dune
     template <class GridView, int dim, class ct>
     struct VtkWriterImpl<GridView, YaspGrid<dim,TensorProductCoordinates<ct,dim>>>
     {
-      using type = VtkRectilinearGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
+      using type = Vtk::RectilinearGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
     };
 
     // A transformed structured grid has structured connectivity but unstructured point
@@ -81,8 +88,16 @@ namespace Dune
     template <class GridView, int dim, class Coordinates, class CoordFunction, class Allocator>
     struct VtkWriterImpl<GridView, GeometryGrid<YaspGrid<dim,Coordinates>, CoordFunction, Allocator>>
     {
-      using type = VtkStructuredGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
+      using type = Vtk::StructuredGridWriter<GridView, Vtk::YaspDataCollector<GridView>>;
     };
 
   } // end namespace Impl
+} // end namespace Dune::Vtk
+
+namespace Dune
+{
+  template <class GridView>
+  using VtkWriter [[deprecated("Use Vtk::VtkWriter instead.")]]
+    = Vtk::VtkWriter<GridView>;
+
 } // end namespace Dune

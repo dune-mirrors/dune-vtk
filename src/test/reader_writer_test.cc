@@ -26,7 +26,7 @@
 #endif
 
 #include <dune/vtk/vtkreader.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/gridcreators/continuousgridcreator.hh>
 
 using namespace Dune;
@@ -90,7 +90,7 @@ template <class GridView>
 void writer_test (GridView const& gridView)
 {
   for (auto const& test_case : test_cases) {
-    VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
+    Vtk::UnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.write("reader_writer_test_" + std::get<0>(test_case) + ".vtu");
   }
 }
@@ -104,20 +104,20 @@ void reader_test (MPIHelper& mpi, Test& test)
 
     {
       GridFactory<Grid> factory;
-      VtkReader<Grid> reader{factory};
+      Vtk::VtkReader<Grid> reader{factory};
       reader.read("reader_writer_test_" + std::get<0>(test_case) + ext);
 
       std::unique_ptr<Grid> grid{factory.createGrid()};
       pieces1 = reader.pieces();
 
-      VtkUnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(grid->leafGridView(),
+      Vtk::UnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(grid->leafGridView(),
         std::get<1>(test_case), std::get<2>(test_case));
       vtkWriter.write("reader_writer_test_" + std::get<0>(test_case) + "_2.vtu");
     }
 
     {
       GridFactory<Grid> factory2;
-      VtkReader<Grid> reader2{factory2};
+      Vtk::VtkReader<Grid> reader2{factory2};
       reader2.read("reader_writer_test_" + std::get<0>(test_case) + "_2" + ext, false);
       pieces2 = reader2.pieces();
     }

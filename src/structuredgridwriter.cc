@@ -19,10 +19,10 @@
 #include <dune/functions/gridfunctions/discreteglobalbasisfunction.hh>
 #include <dune/grid/yaspgrid.hh>
 
-#include <dune/vtk/writers/vtkimagedatawriter.hh>
-#include <dune/vtk/writers/vtkrectilineargridwriter.hh>
-#include <dune/vtk/writers/vtkstructuredgridwriter.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/imagedatawriter.hh>
+#include <dune/vtk/writers/rectilineargridwriter.hh>
+#include <dune/vtk/writers/structuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 #include <dune/vtk/datacollectors/yaspdatacollector.hh>
 #include <dune/vtk/datacollectors/spdatacollector.hh>
 
@@ -43,28 +43,28 @@ void write(std::string prefix, GridView const& gridView)
   auto fct2 = makeAnalyticGridViewFunction([&c](auto const& x) -> float { return c.dot(x); }, gridView);
 
   {
-    using Writer = VtkImageDataWriter<GridView>;
+    using Writer = Vtk::ImageDataWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "id_ascii_float32.vti");
   }
 
   {
-    using Writer = VtkRectilinearGridWriter<GridView>;
+    using Writer = Vtk::RectilinearGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "rg_ascii_float32.vtr");
   }
 
   {
-    using Writer = VtkStructuredGridWriter<GridView>;
+    using Writer = Vtk::StructuredGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "sg_ascii_float32.vts");
   }
 
   {
-    using Writer = VtkUnstructuredGridWriter<GridView>;
+    using Writer = Vtk::UnstructuredGridWriter<GridView>;
     Writer vtkWriter(gridView, Vtk::FormatTypes::ASCII, Vtk::DataTypes::FLOAT32);
     vtkWriter.addPointData(fct2, "analytic");
     vtkWriter.write(prefix + "ug_ascii_float32.vts");

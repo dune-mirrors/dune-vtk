@@ -25,21 +25,21 @@ int main (int argc, char** argv)
   auto grid = StructuredGridFactory<GridType>::createCubeGrid({0.0,0.0}, {1.0,2.0}, {2u,4u});
 
   // 1. construct writer from gridView
-  VtkUnstructuredGridWriter writer1(grid->leafGridView());
+  Vtk::UnstructuredGridWriter writer1(grid->leafGridView());
 
   // 2. construct writer from datacollector
   Vtk::ContinuousDataCollector dataCollector1(grid->leafGridView());
-  VtkUnstructuredGridWriter writer2(dataCollector1);
-  VtkUnstructuredGridWriter writer3(stackobject_to_shared_ptr(dataCollector1));
+  Vtk::UnstructuredGridWriter writer2(dataCollector1);
+  Vtk::UnstructuredGridWriter writer3(stackobject_to_shared_ptr(dataCollector1));
 
   // 3. construct a default VtkWriter
-  VtkWriter writer4(grid->leafGridView());
+  Vtk::VtkWriter writer4(grid->leafGridView());
 
   // 4. construct reader from grid-factory
   GridFactory<GridType> factory;
-  VtkReader reader1(factory);
+  Vtk::VtkReader reader1(factory);
 
   // 5. construct reader from grid-creator
   Vtk::ContinuousGridCreator creator(factory);
-  VtkReader reader2(creator);
+  Vtk::VtkReader reader2(creator);
 }

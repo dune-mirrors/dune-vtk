@@ -21,7 +21,7 @@
 #include <dune/grid/utility/structuredgridfactory.hh>
 
 #include <dune/vtk/vtkreader.hh>
-#include <dune/vtk/writers/vtkunstructuredgridwriter.hh>
+#include <dune/vtk/writers/unstructuredgridwriter.hh>
 
 using namespace Dune;
 
@@ -73,7 +73,7 @@ template <class GridView>
 void writer_test (GridView const& gridView)
 {
   for (auto const& test_case : test_cases) {
-    VtkUnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
+    Vtk::UnstructuredGridWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.write("mixed_element_test_" + std::get<0>(test_case) + ".vtu");
   }
 }
@@ -83,7 +83,7 @@ void reader_test (Test& test)
 {
   for (auto const& test_case : test_cases) {
     auto grid = VtkReader<Grid>::createGridFromFile("mixed_element_test_" + std::get<0>(test_case) + ".vtu");
-    VtkUnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(grid->leafGridView(),
+    Vtk::UnstructuredGridWriter<typename Grid::LeafGridView> vtkWriter(grid->leafGridView(),
       std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.write("mixed_element_test_" + std::get<0>(test_case) + "_2.vtu");
     test.check(compare_files("mixed_element_test_" + std::get<0>(test_case) + ".vtu",

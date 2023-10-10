@@ -11,7 +11,7 @@
 #include <dune/vtk/types.hh>
 #include <dune/vtk/filewriter.hh>
 
-namespace Dune
+namespace Dune::Vtk
 {
   /// File-Writer for ParaView .pvd files
   template <class W>
@@ -94,6 +94,14 @@ namespace Dune
 
     mutable std::vector<std::pair<double, std::string>> timesteps_;
   };
+
+} // end namespace Dune::Vtk
+
+namespace Dune
+{
+  template <class VtkWriter>
+  using PvdWriter [[deprecated("Use Vtk::PvdWriter instead.")]]
+    = Vtk::PvdWriter<VtkWriter>;
 
 } // end namespace Dune
 

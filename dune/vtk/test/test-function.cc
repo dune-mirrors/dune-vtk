@@ -53,7 +53,7 @@ int main (int argc, char** argv)
 
   using GridView = typename GridType::LeafGridView;
   GridView gridView = grid->leafGridView();
-  VtkWriter writer{gridView, Vtk::FormatTypes::ASCII};
+  Vtk::VtkWriter writer{gridView, Vtk::FormatTypes::ASCII};
 
   // 1. add (legacy) VTKFunction
   std::vector<double> p1function(gridView.size(2), 1.0);

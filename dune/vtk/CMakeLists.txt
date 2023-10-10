@@ -21,8 +21,9 @@ install(FILES
   vtktimeserieswriter.impl.hh
   types.hh
   vtkwriter.hh
+  vtkwriterbase.hh
+  vtkwriterbase.impl.hh
   vtkwriterinterface.hh
-  vtkwriterinterface.impl.hh
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk)
 
 add_subdirectory(datacollectors)

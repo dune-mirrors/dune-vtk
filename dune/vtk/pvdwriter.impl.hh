@@ -6,7 +6,7 @@
 #include <dune/vtk/utility/filesystem.hh>
 #include <dune/vtk/utility/string.hh>
 
-namespace Dune {
+namespace Dune::Vtk {
 
 template <class W>
 void PvdWriter<W>
@@ -112,4 +112,4 @@ void PvdWriter<W>
   out << "</VTKFile>";
 }
 
-} // end namespace Dune
+} // end namespace Dune::Vtk

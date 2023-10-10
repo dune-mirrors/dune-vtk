@@ -2,8 +2,7 @@
 
 #include <dune/geometry/referenceelements.hh>
 
-namespace Dune {
-namespace Vtk {
+namespace Dune::Vtk {
 
 template <class GV, class D, class P>
   template <class T, class VtkFunction>
@@ -24,4 +23,4 @@ std::vector<T> DataCollectorInterface<GV,D,P>
   return data;
 }
 
-} } // end namespace Dune::Vtk
+} // end namespace Dune::Vtk
