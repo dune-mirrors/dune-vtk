@@ -20,7 +20,7 @@ include(DuneMacros)
 dune_project()
 
 # create a library for dune-vtk
-dune_add_library(dunevtk)
+dune_add_library(dunevtk EXPORT_NAME Vtk NAMESPACE Dune::)
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
 endif()
