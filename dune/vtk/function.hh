@@ -30,7 +30,7 @@ namespace Dune
       using LocalDomain = typename Element::Geometry::LocalCoordinate;
 
       template <class F, class D>
-      using Range = std::decay_t<std::result_of_t<F(D)>>;
+      using Range = std::decay_t<std::invoke_result_t<F,D>>;
 
     private:
 
