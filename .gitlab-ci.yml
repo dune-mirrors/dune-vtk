@@ -21,3 +21,13 @@ dune:git-ubuntu-18.04-clang-6-17:
 ubuntu:20.04 clang-10-20:
  <<: *template
  image: registry.dune-project.org/docker/ci/dune:git-ubuntu-20.04-clang-10-20
+
+ # Check for spelling mistakes in text
+code-spelling-check:
+  stage: .pre
+  # Avoid the global 'before_script'
+  before_script: ""
+  image: registry.dune-project.org/docker/ci/debian:11
+  tags: [duneci]
+  script:
+  - codespell

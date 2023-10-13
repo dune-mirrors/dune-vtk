@@ -20,8 +20,8 @@ namespace Dune::Vtk
     * }
     * ```
     *
-    * The arguments are tested from first to last. Thus, a default parmaeter could be given at
-    * end of the variadic list that is chosen if no argument matches the requested type.
+    * The arguments are tested from first to last. Thus, a default parameter could be given at
+    * the end of the variadic list that is chosen if no argument matches the requested type.
     **/
   template <class... T, class Arg0, class... Args>
   decltype(auto) getArg(Arg0&& arg0, Args&&... args)

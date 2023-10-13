@@ -34,7 +34,7 @@ writer3.write("test3")
 writer4 = vtkUnstructuredGridWriter(grid)
 writer4.addPointData(g, name="g10",  components=(0,1))    # neither
 writer4.addPointData(g, name="g012", components=[0,1,2])  # is vector
-writer4.addPointData(g, name="g23",  components=[2,3])    # neiter
+writer4.addPointData(g, name="g23",  components=[2,3])    # neither
 writer4.addPointData(g, name="g2",   components=[2])      # is scalar 
 writer4.addPointData(g, name="g23V", range=RangeTypes.vector,
                                      components=[2,3])    # is vector
