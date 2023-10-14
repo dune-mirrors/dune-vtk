@@ -53,14 +53,14 @@ namespace Dune::Vtk
     {
       int r = comp / 3;
       int c = comp % 3;
-      return r < N && c < M ? mat[r][c] : 0.0;
+      return r < N && c < M ? double(mat[r][c]) : 0.0;
     }
 
     // Evaluate a component of a vector valued data
     template <class T, int N>
     double evaluateImpl (int comp, FieldVector<T,N> const& vec) const
     {
-      return comp < N ? vec[comp] : 0.0;
+      return comp < N ? double(vec[comp]) : 0.0;
     }
 
     // Evaluate a component of a vector valued data
