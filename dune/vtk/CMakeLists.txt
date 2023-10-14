@@ -8,18 +8,19 @@ install(FILES
   defaultvtkfunction.hh
   filereader.hh
   filewriter.hh
+  function.hh
   gridcreatorinterface.hh
   legacyvtkfunction.hh
-  pvdwriter.hh
-  pvdwriter.impl.hh
-  function.hh
   localfunction.hh
   localfunctioninterface.hh
+  pvdwriter.hh
+  pvdwriter.impl.hh
+  timeserieswriter.hh
+  timeserieswriter.impl.hh
+  types.hh
   vtkreader.hh
   vtkreader.impl.hh
   vtktimeserieswriter.hh
-  vtktimeserieswriter.impl.hh
-  types.hh
   vtkwriter.hh
   vtkwriterbase.hh
   vtkwriterbase.impl.hh
