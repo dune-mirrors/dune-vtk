@@ -103,7 +103,7 @@ def vtkWriter(grid, name,
             if func is not None:
                 addMethod(func,**kwargs)
                 return
-        raise AttributeError("coundn't find a way to add function "+str(f)+
+        raise AttributeError("Couldn't find a way to add function "+str(f)+
                              " of type "+str(type(f))+" to the VtkWriter")
 
     # add all the functions provided as arguments to the writer
