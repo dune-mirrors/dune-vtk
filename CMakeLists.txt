@@ -21,6 +21,7 @@ dune_project()
 
 # create a library for dune-vtk
 dune_add_library(dunevtk EXPORT_NAME Vtk NAMESPACE Dune::)
+target_link_libraries(dunevtk PUBLIC ${DUNE_LIBS})
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
 endif()
