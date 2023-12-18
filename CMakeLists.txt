@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.16)
 project(dune-vtk
   VERSION 2.10
   DESCRIPTION "File reader and writer for the VTK Format"
@@ -20,7 +20,10 @@ include(DuneMacros)
 dune_project()
 
 # create a library for dune-vtk
-dune_add_library(dunevtk EXPORT_NAME Vtk NAMESPACE Dune::)
+dune_add_library(dunevtk
+  EXPORT_NAME Vtk
+  LINK_LIBRARIES ${DUNE_LIBS})
+
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
 endif()
@@ -36,4 +39,4 @@ if(DUNE_ENABLE_PYTHONBINDINGS)
 endif()
 
 # finalize the dune project, e.g. generating config.h etc.
-finalize_dune_project(GENERATE_CONFIG_H_CMAKE)
+finalize_dune_project()
