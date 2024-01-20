@@ -9,7 +9,12 @@
 namespace Dune
 {
   template <class VtkWriter>
-  using VtkTimeseriesWriter [[deprecated("Use Vtk::TimeseriesWriter instead.")]]
-    = Vtk::TimeseriesWriter<VtkWriter>;
+  class [[deprecated("Use Vtk::TimeseriesWriter instead.")]] VtkTimeseriesWriter
+    : public Vtk::TimeseriesWriter<VtkWriter>
+  {
+    using Base = Vtk::TimeseriesWriter<VtkWriter>;
+  public:
+    using Base::Base;
+  };
 
 } // end namespace Dune

@@ -9,7 +9,31 @@
 namespace Dune
 {
   template <class GridView, class DataCollector = Vtk::StructuredDataCollector<GridView>>
-  using VtkRectilinearGridWriter [[deprecated("Use Vtk::RectilinearGridWriter instead.")]]
-    = Vtk::RectilinearGridWriter<GridView,DataCollector>;
+  class [[deprecated("Use Vtk::RectilinearGridWriter instead.")]] VtkRectilinearGridWriter
+    : public Vtk::RectilinearGridWriter<GridView,DataCollector>
+  {
+    using Base = Vtk::RectilinearGridWriter<GridView,DataCollector>;
+  public:
+    using Base::Base;
+  };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // deduction guides
+  template <class GridView, class... Args,
+    Vtk::IsGridView<GridView> = true>
+  VtkRectilinearGridWriter(GridView, Args...)
+    -> VtkRectilinearGridWriter<GridView, Vtk::StructuredDataCollector<GridView>>;
+
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkRectilinearGridWriter(DataCollector&, Args...)
+    -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkRectilinearGridWriter(std::shared_ptr<DataCollector>, Args...)
+    -> VtkRectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
+#pragma GCC diagnostic pop
 
 } // end namespace Dune

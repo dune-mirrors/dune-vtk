@@ -26,7 +26,7 @@ void test(std::string prefix, GridType const& grid)
 
     // Read conforming binary file
     std::cout << "read '" << fn << "'..." << std::endl;
-    auto gridPtr = VtkReader<GridType>::createGridFromFile(fn);
+    auto gridPtr = Vtk::VtkReader<GridType>::createGridFromFile(fn);
 
     VTK_ASSERT(gridPtr->size(0) == grid.size(0));
     VTK_ASSERT(gridPtr->size(GridType::dimension) == grid.size(GridType::dimension));
@@ -39,8 +39,8 @@ void test(std::string prefix, GridType const& grid)
 
     // Read non-conforming binary file
     std::cout << "read '" << fn << "'..." << std::endl;
-    using DGC = Dune::Vtk::DiscontinuousGridCreator<GridType>;
-    auto gridPtr = VtkReader<GridType, DGC>::createGridFromFile(fn);
+    using DGC = Vtk::DiscontinuousGridCreator<GridType>;
+    auto gridPtr = Vtk::VtkReader<GridType, DGC>::createGridFromFile(fn);
 
     VTK_ASSERT(gridPtr->size(0) == grid.size(0));
     VTK_ASSERT(gridPtr->size(GridType::dimension) == grid.size(GridType::dimension));

@@ -100,8 +100,13 @@ namespace Dune::Vtk
 namespace Dune
 {
   template <class VtkWriter>
-  using PvdWriter [[deprecated("Use Vtk::PvdWriter instead.")]]
-    = Vtk::PvdWriter<VtkWriter>;
+  class [[deprecated("Use Vtk::PvdWriter instead.")]] PvdWriter
+    : public Vtk::PvdWriter<VtkWriter>
+  {
+    using Base =  Vtk::PvdWriter<VtkWriter>;
+  public:
+    using Base::Base;
+  };
 
 } // end namespace Dune
 

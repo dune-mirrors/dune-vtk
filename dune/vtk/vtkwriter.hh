@@ -97,7 +97,21 @@ namespace Dune::Vtk
 namespace Dune
 {
   template <class GridView>
-  using VtkWriter [[deprecated("Use Vtk::VtkWriter instead.")]]
-    = Vtk::VtkWriter<GridView>;
+  class [[deprecated("Use Vtk::VtkWriter instead.")]] VtkWriter
+      : public Vtk::VtkWriter<GridView>
+  {
+    using Base = Vtk::VtkWriter<GridView>;
+  public:
+    using Base::Base;
+  };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // deduction guide
+  template <class GridView,
+    class = std::void_t<typename GridView::IndexSet>>
+  VtkWriter (GridView const&, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32)
+    -> VtkWriter<GridView>;
+#pragma GCC diagnostic pop
 
 } // end namespace Dune
