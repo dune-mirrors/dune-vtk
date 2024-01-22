@@ -23,7 +23,6 @@ dune_project()
 dune_add_library(dunevtk
   EXPORT_NAME Vtk
   LINK_LIBRARIES ${DUNE_LIBS})
-target_compile_features(dunevtk PUBLIC cxx_std_20)
 
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)

@@ -335,8 +335,31 @@ namespace Dune::Vtk
 namespace Dune
 {
   template <class Grid, class GC = Vtk::ContinuousGridCreator<Grid>, class FieldType = double>
-  using VtkReader [[deprecated("Use Vtk::VtkReader instead.")]]
-    = Vtk::VtkReader<Grid,GC,FieldType>;
+  class [[deprecated("Use Vtk::VtkReader instead.")]] VtkReader
+    : public Vtk::VtkReader<Grid,GC,FieldType>
+  {
+    using Base = Vtk::VtkReader<Grid,GC,FieldType>;
+  public:
+    using Base::Base;
+  };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // deduction guides
+  template <class Grid>
+  VtkReader (GridFactory<Grid>&)
+    -> VtkReader<Grid, Vtk::ContinuousGridCreator<Grid>>;
+
+  template <class GridCreator,
+    class = std::void_t<typename GridCreator::Grid>>
+  VtkReader (GridCreator&)
+    -> VtkReader<typename GridCreator::Grid, GridCreator>;
+
+  template <class GridCreator,
+    class = std::void_t<typename GridCreator::Grid>>
+  VtkReader (std::shared_ptr<GridCreator>)
+    -> VtkReader<typename GridCreator::Grid, GridCreator>;
+#pragma GCC diagnostic pop
 
 } // end namespace Dune
 

@@ -9,7 +9,31 @@
 namespace Dune
 {
   template <class GridView, class DataCollector = Vtk::ContinuousDataCollector<GridView>>
-  using VtkUnstructuredGridWriter [[deprecated("Use Vtk::UnstructuredGridWriter instead.")]]
-    = Vtk::UnstructuredGridWriter<GridView,DataCollector>;
+  class [[deprecated("Use Vtk::UnstructuredGridWriter instead.")]] VtkUnstructuredGridWriter
+    : public Vtk::UnstructuredGridWriter<GridView,DataCollector>
+  {
+    using Base = Vtk::UnstructuredGridWriter<GridView,DataCollector>;
+  public:
+    using Base::Base;
+  };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // deduction guides
+  template <class GridView, class... Args,
+    Vtk::IsGridView<GridView> = true>
+  VtkUnstructuredGridWriter(GridView, Args...)
+    -> VtkUnstructuredGridWriter<GridView, Vtk::ContinuousDataCollector<GridView>>;
+
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkUnstructuredGridWriter(DataCollector&, Args...)
+    -> VtkUnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  VtkUnstructuredGridWriter(std::shared_ptr<DataCollector>, Args...)
+    -> VtkUnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+#pragma GCC diagnostic pop
 
 } // end namespace Dune

@@ -9,7 +9,12 @@
 namespace Dune
 {
   template <class GV, class DC>
-  using VtkWriterInterface [[deprecated("Use Vtk::VtkWriterInterface instead.")]]
-    = Vtk::VtkWriterBase<GV,DC>;
+  class [[deprecated("Use Vtk::VtkWriterInterface instead.")]] VtkWriterInterface
+    : public Vtk::VtkWriterBase<GV,DC>
+  {
+    using Base = Vtk::VtkWriterBase<GV,DC>;
+  public:
+    using Base::Base;
+  };
 
 } // end namespace Dune
