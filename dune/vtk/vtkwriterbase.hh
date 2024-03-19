@@ -70,6 +70,14 @@ namespace Dune::Vtk
     {}
 
     /// \brief Constructor, stores the passed DataCollector
+    VtkWriterBase (DataCollector&& dataCollector,
+                   Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,
+                   Vtk::DataTypes datatype = Vtk::DataTypes::FLOAT32,
+                   Vtk::DataTypes headertype = Vtk::DataTypes::UINT32)
+      : VtkWriterBase(std::make_shared<DataCollector>(std::move(dataCollector)), format, datatype, headertype)
+    {}
+
+    /// \brief Constructor, stores the passed DataCollector
     VtkWriterBase (std::shared_ptr<DataCollector> dataCollector,
                    Vtk::FormatTypes format = Vtk::FormatTypes::BINARY,
                    Vtk::DataTypes datatype = Vtk::DataTypes::FLOAT32,

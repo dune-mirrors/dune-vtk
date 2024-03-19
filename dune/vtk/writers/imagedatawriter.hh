@@ -69,6 +69,11 @@ namespace Dune::Vtk
 
   template <class DataCollector, class... Args,
     IsDataCollector<DataCollector> = true>
+  ImageDataWriter(DataCollector&&, Args...)
+    -> ImageDataWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
+    IsDataCollector<DataCollector> = true>
   ImageDataWriter(std::shared_ptr<DataCollector>, Args...)
     -> ImageDataWriter<typename DataCollector::GridView, DataCollector>;
 

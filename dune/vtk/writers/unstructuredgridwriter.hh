@@ -100,6 +100,11 @@ namespace Dune::Vtk
     -> UnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
 
   template <class DataCollector, class... Args,
+    Vtk::IsDataCollector<DataCollector> = true>
+  UnstructuredGridWriter(DataCollector&&, Args...)
+    -> UnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
     IsDataCollector<DataCollector> = true>
   UnstructuredGridWriter(std::shared_ptr<DataCollector>, Args...)
     -> UnstructuredGridWriter<typename DataCollector::GridView, DataCollector>;

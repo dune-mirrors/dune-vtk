@@ -75,6 +75,11 @@ namespace Dune::Vtk
 
   template <class DataCollector, class... Args,
     IsDataCollector<DataCollector> = true>
+  RectilinearGridWriter(DataCollector&&, Args...)
+    -> RectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
+    IsDataCollector<DataCollector> = true>
   RectilinearGridWriter(std::shared_ptr<DataCollector>, Args...)
     -> RectilinearGridWriter<typename DataCollector::GridView, DataCollector>;
 

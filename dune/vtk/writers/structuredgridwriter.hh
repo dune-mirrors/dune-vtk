@@ -69,6 +69,11 @@ namespace Dune::Vtk
 
   template <class DataCollector, class... Args,
     IsDataCollector<DataCollector> = true>
+  StructuredGridWriter(DataCollector&&, Args...)
+    -> StructuredGridWriter<typename DataCollector::GridView, DataCollector>;
+
+  template <class DataCollector, class... Args,
+    IsDataCollector<DataCollector> = true>
   StructuredGridWriter(std::shared_ptr<DataCollector>, Args...)
     -> StructuredGridWriter<typename DataCollector::GridView, DataCollector>;
 
