@@ -89,6 +89,8 @@ namespace Dune::Vtk
         return y;
       }
 
+      friend DummyLocalFunctionDerivative<LocalContext,Range,Domain> derivative (PointDataLocalFunction const&) { return {}; }
+
     private:
       Factory const* factory_ = nullptr;
       std::vector<Field> const* values_ = nullptr;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <dune/functions/common/defaultderivativetraits.hh>
+
 namespace Dune::Vtk
 {
   /// Context indicating that a GridFunction generates a local-function from point data
@@ -23,6 +25,20 @@ namespace Dune::Vtk
   struct AssociatedGridFunction
   {
     using type = void;
+  };
+
+
+  template <class Element, class Range, class Domain>
+  struct DummyLocalFunctionDerivative
+  {
+    using DerivativeRange = typename Functions::DefaultDerivativeTraits<Range(Domain)>::Range;
+    void bind (Element const& element) { /* do nothing */ };
+    void unbind () { /* do nothing */ }
+    DerivativeRange operator() (Domain const& local) const
+    {
+      DUNE_THROW(Dune::NotImplemented,
+        "The derivative is not implemented.");
+    }
   };
 
 } // end namespace Dune::Vtk
