@@ -42,7 +42,7 @@ namespace Dune::Vtk
   public:
     /// \brief Constructor, passes the gridView to the DataCollector
     /**
-     * Creates a new VtkWriterInterface for the provided GridView. Initializes a
+     * Creates a new VtkWriterBase for the provided GridView. Initializes a
      * DataCollector that is used to collect point coordinates, cell connectivity and
      * data values.
      *
