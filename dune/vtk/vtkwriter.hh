@@ -39,7 +39,7 @@ namespace Dune::Vtk
    * are provided, like YaspGrid and GeometryGrid.
    *
    * Note: Uses the default data-collector. If you want to choose a special data-collector, use
-   * the concrete writer Implementation instead. \see VtkWriterInterface
+   * the concrete writer Implementation instead. \see VtkWriterBase
    **/
   template <class GridView>
   class VtkWriter

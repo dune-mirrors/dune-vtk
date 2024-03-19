@@ -15,7 +15,7 @@ namespace Dune::Vtk
 {
   /// File-Writer for Vtk timeseries .vtu files
   /**
-   * \tparam VtkWriter  Type of a FileWriter derived from \ref VtkWriterInterface that
+   * \tparam VtkWriter  Type of a FileWriter derived from \ref VtkWriterBase that
    *                    additionally supports writeTimeseriesSerialFile() and writeTimeseriesParallelFile(),
    *                    e.g. \ref VtkUnstructuredGridWriter.
    **/

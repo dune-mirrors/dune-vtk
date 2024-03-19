@@ -21,23 +21,24 @@ evaluation in arbitrary local coordinates.
 General interface of a VtkWriter
 ```c++
 template <class GridView, class DataCollector = DefaultDataCollector<GridView>>
-class Vtk[Type]Writer
+class Vtk::[Type]Writer
 {
 public:
   // Constructor
-  Vtk[Type]Writer(GridView, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32);
+  [Type]Writer(GridView, Vtk::FormatTypes = Vtk::FormatTypes::BINARY, Vtk::DataTypes = Vtk::DataTypes::FLOAT32);
 
   // Bind data to the writer
-  Vtk[Type]Writer& addPointData(Function [, std::string name, int numComponents, Vtk::FormatTypes]);
-  Vtk[Type]Writer& addCellData(Function [, std::string name, int numComponents, Vtk::FormatTypes]);
+  [Type]Writer& addPointData(Function [, std::string name, int numComponents, Vtk::FormatTypes]);
+  [Type]Writer& addCellData(Function [, std::string name, int numComponents, Vtk::FormatTypes]);
 
   // Write file with filename
   void write(std::string filename);
 };
 ```
-where `Function` is either a `GridViewFunction`, i.e. supports `bind()`, `unbind()`, and `localFunction(Function)`, or is a legacy `VTKFunction` from Dune-Grid. The optional parameters `name`, `numComponents` and `format` may be given for a `GridViewFunction`.
+where `[Type]` is one of {`ImageData`, `RectilinearGrid`, `StructuredGrid`, `UnstructuredGrid`} and refers to the general file format `.vti`, `.vtr`, `.vts`, or `.vtu`, respectively.
+The parameter `Function` is either a grid-view function, i.e., its local function `localFunction(Function)` supports `bind()` and `unbind()`, is a local function itself, or is a legacy `VTKFunction` from Dune-Grid. The optional parameters `name`, `numComponents` and `format` may be specified to control the output. Instead of passing all the optional arguments into `add[Point|Cell]Data` directly, they can also be passed combined as a `Vtk::FieldInfo` argument.
 
-The parameter `Vtk::FormatTypes` is one of `Vtk::FormatTypes::ASCII`, `Vtk::FormatTypes::BINARY`, or `Vtk::FormatTypes::COMPRESSED` and `Vtk::DataTypes` is one of `Vtk::DataTypes::FLOAT32`, or `Vtk::DataTypes::FLOAT64`. The `[Type]` of a VtkWriter is one of `UnstructuredGrid`, `StructuredGrid`, `RectilinearGrid`, `ImageData`, or `Timeseries`, see below for details. A `DataCollector` may be specified to control how point and cell values are extracted from the `GridView` and the bound data. See `dune/vtk/datacollectors/` of a list of poissible types. The default datacollector extracts a connected grid with continuous data, where points are grid vertices.
+The parameter `Vtk::FormatTypes` in the constructor is one of `Vtk::FormatTypes::ASCII`, `Vtk::FormatTypes::BINARY`, or `Vtk::FormatTypes::COMPRESSED` and `Vtk::DataTypes` is one of `Vtk::DataTypes::FLOAT32`, or `Vtk::DataTypes::FLOAT64`. A `DataCollector` template parameter may be specified to control how point and cell values are extracted from the `GridView` and the bound data. See `dune/vtk/datacollectors/` for a list of possible types. The default datacollector extracts a connected grid with continuous data, where points are grid vertices.
 
 See also the `src/` directory for more examples.
 
@@ -72,13 +73,13 @@ proposed one. A comparison:
 Dune-Vtk provides nearly all file formats specified in VTK + 2 time series formats:
 PVD and VTK-Timeseries.
 
-### VtkUnstructuredGridWriter
+### Vtk::UnstructuredGridWriter
 Implements a VTK file format for unstructured grids with arbitrary element types
 in 1d, 2d, and 3d. Coordinates are specified explicitly and a connectivity table +
 element types are specified for all grid elements (of codim 0). Can be used with
 all Dune grid types.
 
-### VtkStructuredGridWriter
+### Vtk::StructuredGridWriter
 Implements a writer for grid composed of cube elements (lines, pixels, voxels) with
 local numbering similar to Dunes `cube(d)` numbering. The coordinates of the vertices
 can be arbitrary but the connectivity is implicitly given and equals that of
@@ -86,7 +87,7 @@ can be arbitrary but the connectivity is implicitly given and equals that of
 structured grid, using, e.g., a `GeometryGrid` meta-grid. See `src/geometrygrid.cc`
 for an example.
 
-### VtkRectilinearGridWriter
+### Vtk::RectilinearGridWriter
 Rectilinear grids are tensor-product grids with given coordinates along the x, y,
 and z axes. Therefore, the grid must allow to extract these 1d coordinates and a
 specialization for a `StructuredDataCollector` must be provided, that implements
@@ -95,20 +96,20 @@ from a lower left corner. For `YaspGrid` a specialization is implemented if the
 coordinates type is `TensorProductCoordinates`. See `src/structuredgridwriter.cc`
 for an example.
 
-### VtkImageDataWriter
+### Vtk::ImageDataWriter
 The *most structured* grid is composed of axis-parallel cube elements with constant
-size along each axis. The is implemented in the VtkImageDataWriter. A specialization
+size along each axis. The is implemented in the ImageDataWriter. A specialization
 of the `StructuredDataCollector` must implement `origin()` for the lower left corner,
 `wholeExtent()` for the range of cell numbers along each axis in the global grid,
 `extent()` for the range in the local grid, and `spacing()` for the constant grid
 spacing in each direction.
 
-### PvdWriter
+### Vtk::PvdWriter
 A sequence writer, i.e. a collection of timestep files, in the ParaView Data (PVD)
 format. Supports all VtkWriters for the timestep output. In each timestep a collection
 (.pvd) file is created.
 
-### VtkTimseriesWriter
+### Vtk::TimseriesWriter
 A timeseries is a collection of timesteps stored in one file, instead of separate
 files for each timestep value. Since in the `Vtk::FormatTypes::APPENDED` mode, the data is written
 as binary blocks in the appended section of the file and references by an offset
@@ -123,7 +124,7 @@ file, these stored temporaries are collected and combined to one VTK file. Thus,
 only the minimum amount of data is written in each timestep. The intermediate files
 are stored, by default, in a `/tmp` folder, with (hopefully) fast write access.
 
-## VtkReader
+## Vtk::VtkReader
 Reading unstructured grid files (.vtu files) and creating a new grid, using a GridFactory,
 can be performed using the `VtkReader` class. The reader allows to create the grid in
 multiple ways, by providing a `GridCreator` template parameter. The `ContinuousGridCreator`
@@ -135,7 +136,7 @@ grid-creators in the directory `dune/vtk/gridcreators`.
 General interface of a VtkReader
 ```c++
 template <class Grid, class GridCreator = ContinuousGridCreator<Grid>, class FieldType = double>
-class VtkReader
+class Vtk::VtkReader
 {
 public:
   // Constructors
