@@ -6,7 +6,7 @@
 
 #include <dune/geometry/referenceelements.hh>
 #include <dune/grid/common/partitionset.hh>
-#include <dune/grid/common/partitionset.hh>
+#include <dune/grid/common/mcmgmapper.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
@@ -29,6 +29,17 @@ namespace Dune::Vtk
   {
     using Self = DiscontinuousLagrangeDataCollector;
     using Super = UnstructuredDataCollectorInterface<GridView, Self, Partitions::All>;
+
+    auto pointSetMapper() const
+    {
+      auto pointSetLayout = [&](Dune::GeometryType gt, int dimgrid) -> unsigned int {
+        if (gt.dim()==dimgrid)
+          return pointSets_.at(gt).size();
+        else
+          return 0;
+      };
+      return Dune::MultipleCodimMultipleGeomTypeMapper(gridView(), pointSetLayout);
+    }
 
   public:
     static_assert(ORDER != 0, "Order 0 not supported");
@@ -57,11 +68,7 @@ namespace Dune::Vtk
       for (auto& pointSet : pointSets_)
         pointSet.second.build(pointSet.first);
 
-      numPoints_ = 0;
-      for (auto const& pointSet : pointSets_) {
-        auto gt = pointSet.first;
-        numPoints_ += pointSet.second.size() * indexSet.size(gt);
-      }
+      numPoints_ = pointSetMapper().size();
     }
 
     /// Return number of Lagrange nodes
@@ -79,19 +86,16 @@ namespace Dune::Vtk
     std::vector<T> pointsImpl () const
     {
       std::vector<T> data(this->numPoints() * 3);
-      auto const& indexSet = gridView().indexSet();
+      auto const& mapper = pointSetMapper();
 
       for (auto const& element : elements(gridView(), partition)) {
         auto geometry = element.geometry();
 
         auto const& pointSet = pointSets_.at(element.type());
-        unsigned int localDOFs = pointSet.size();
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
-
-          auto const& localKey = p.localKey();
-          std::size_t idx = 3 * (localDOFs*indexSet.index(element) + i);
+          std::size_t idx = 3 * (mapper.index(element) + i);
 
           auto v = geometry.global(p.point());
           for (std::size_t j = 0; j < v.size(); ++j)
@@ -121,19 +125,18 @@ namespace Dune::Vtk
       cells.offsets.reserve(this->numCells());
       cells.types.reserve(this->numCells());
 
-      auto const& indexSet = gridView().indexSet();
+      auto const& mapper = pointSetMapper();
+
 
       std::int64_t old_o = 0;
       for (auto const& element : elements(gridView(), partition)) {
         Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
 
         auto const& pointSet = pointSets_.at(element.type());
-        unsigned int localDOFs = pointSet.size();
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
-          auto const& localKey = p.localKey();
-          std::size_t idx = (localDOFs*indexSet.index(element) + i);
+          std::size_t idx = (mapper.index(element) + i);
           cells.connectivity.push_back(std::int64_t(idx));
         }
 
@@ -149,19 +152,17 @@ namespace Dune::Vtk
     {
       int nComps = fct.numComponents();
       std::vector<T> data(this->numPoints() * nComps);
-      auto const& indexSet = gridView().indexSet();
+      auto const& mapper = pointSetMapper();
 
       auto localFct = localFunction(fct);
       for (auto const& element : elements(gridView(), partition)) {
         localFct.bind(element);
 
         auto const& pointSet = pointSets_.at(element.type());
-        unsigned int localDOFs = pointSet.size();
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
-          auto const& localKey = p.localKey();
-          std::size_t idx = nComps*(localDOFs*indexSet.index(element) + i);
+          std::size_t idx = nComps*(mapper.index(element) + i);
 
           for (int comp = 0; comp < nComps; ++comp)
             data[idx + comp] = T(localFct.evaluate(comp, p.point()));
