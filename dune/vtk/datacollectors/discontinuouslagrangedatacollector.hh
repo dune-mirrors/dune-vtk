@@ -60,7 +60,6 @@ namespace Dune::Vtk
       numPoints_ = 0;
       for (auto const& pointSet : pointSets_) {
         auto gt = pointSet.first;
-        auto refElem = referenceElement<double,dim>(gt);
         numPoints_ += pointSet.second.size() * indexSet.size(gt);
       }
     }
@@ -84,7 +83,6 @@ namespace Dune::Vtk
 
       for (auto const& element : elements(gridView(), partition)) {
         auto geometry = element.geometry();
-        auto refElem = referenceElement<T,dim>(element.type());
 
         auto const& pointSet = pointSets_.at(element.type());
         unsigned int localDOFs = pointSet.size();
@@ -127,7 +125,6 @@ namespace Dune::Vtk
 
       std::int64_t old_o = 0;
       for (auto const& element : elements(gridView(), partition)) {
-        auto refElem = referenceElement<double,dim>(element.type());
         Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
 
         auto const& pointSet = pointSets_.at(element.type());
@@ -157,7 +154,6 @@ namespace Dune::Vtk
       auto localFct = localFunction(fct);
       for (auto const& element : elements(gridView(), partition)) {
         localFct.bind(element);
-        auto refElem = referenceElement<T,dim>(element.type());
 
         auto const& pointSet = pointSets_.at(element.type());
         unsigned int localDOFs = pointSet.size();
