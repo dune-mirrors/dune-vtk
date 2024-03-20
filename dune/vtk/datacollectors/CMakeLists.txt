@@ -3,6 +3,7 @@ install(FILES
   codimdatacollector.hh
   continuousdatacollector.hh
   discontinuousdatacollector.hh
+  discontinuouslagrangedatacollector.hh
   lagrangedatacollector.hh
   quadraticdatacollector.hh
   spdatacollector.hh
