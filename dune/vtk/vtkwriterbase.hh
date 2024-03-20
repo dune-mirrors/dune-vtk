@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include <dune/common/parallel/mpihelper.hh>
@@ -25,6 +26,8 @@ namespace Dune::Vtk
   {
     template <class> friend class TimeseriesWriter;
     template <class> friend class PvdWriter;
+
+    static_assert(not std::is_reference_v<DC> and not std::is_const_v<DC>, "Passing const or reference types as DataCollector is not supported");
 
   public:
     using GridView = GV;
