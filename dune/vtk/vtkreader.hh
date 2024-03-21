@@ -97,6 +97,11 @@ namespace Dune::Vtk
       : VtkReader(stackobject_to_shared_ptr(creator))
     {}
 
+    /// Constructor. Stores the references in a non-destroying shared_ptr
+    explicit VtkReader (GridCreator&& creator)
+      : VtkReader(std::make_shared<GridCreator>(std::move(creator)))
+    {}
+
     /// Constructor. Stores the shared_ptr
     explicit VtkReader (std::shared_ptr<GridCreator> creator)
       : creator_(std::move(creator))
@@ -323,6 +328,11 @@ namespace Dune::Vtk
   template <class GridCreator,
     class = std::void_t<typename GridCreator::Grid>>
   VtkReader (GridCreator&)
+    -> VtkReader<typename GridCreator::Grid, GridCreator>;
+
+  template <class GridCreator,
+    class = std::void_t<typename GridCreator::Grid>>
+  VtkReader (GridCreator&&)
     -> VtkReader<typename GridCreator::Grid, GridCreator>;
 
   template <class GridCreator,
