@@ -1,8 +1,10 @@
 #pragma once
 
+#include <type_traits>
 #include <vector>
 
 #include <dune/common/ftraits.hh>
+#include <dune/common/fvector.hh>
 #include <dune/localfunctions/lagrange/lagrangelfecache.hh>
 #include <dune/vtk/gridfunctions/common.hh>
 
@@ -14,8 +16,13 @@ namespace Dune::Vtk
   {
     using Grid = GridType;
     using Field = typename Dune::FieldTraits<RangeType>::field_type;
-
     using Factory = GridFactory<Grid>;
+
+    // The range must fulfill the DenseVector interface. Scalar types
+    // are simply wrapped into a FieldVector<T,1> on extraction. This
+    // can then be converted into the type `T` on evaluation.
+    using RangeWrapperType = std::conditional_t<std::is_arithmetic_v<RangeType>,
+      Dune::FieldVector<RangeType,1>, RangeType>;
 
   public:
     struct EntitySet
@@ -63,8 +70,8 @@ namespace Dune::Vtk
         localValues_.resize(element.subEntities(Grid::dimension));
         for (unsigned int i = 0; i < element.subEntities(Grid::dimension); ++i) {
           unsigned int idx = factory_->insertionIndex(element.template subEntity<Grid::dimension>(i));
-          Range& v = localValues_[i];
-          Impl::resizeRange<Range>(v, comp_);
+          auto& v = localValues_[i];
+          Impl::resizeRange(v, comp_);
           for (unsigned int j = 0; j < comp_; ++j)
             v[j] = (*values_)[comp_*idx + j];
         }
@@ -82,11 +89,11 @@ namespace Dune::Vtk
         lb.evaluateFunction(local, shapeValues_);
         assert(shapeValues_.size() == localValues_.size());
 
-        auto y = Impl::constructRange<Range>(comp_, 0);
+        auto y = Impl::constructRange<RangeWrapperType>(comp_, 0);
         for (std::size_t i = 0; i < shapeValues_.size(); ++i)
           y.axpy(shapeValues_[i], localValues_[i]);
 
-        return y;
+        return Range(y);
       }
 
       friend DummyLocalFunctionDerivative<LocalContext,Range,Domain> derivative (PointDataLocalFunction const&) { return {}; }
@@ -101,7 +108,7 @@ namespace Dune::Vtk
       LFE const* lfe_ = nullptr;
 
       // cache of local values
-      std::vector<Range> localValues_;
+      std::vector<RangeWrapperType> localValues_;
       mutable std::vector<typename LB::Traits::RangeType> shapeValues_;
     };
 
@@ -128,8 +135,8 @@ namespace Dune::Vtk
         unsigned int idx = factory_->insertionIndex(element);
 
         // collect values on cells
-        Range& v = localValue_;
-        Impl::resizeRange<Range>(v,comp_);
+        auto& v = localValue_;
+        Impl::resizeRange(v,comp_);
         for (unsigned int j = 0; j < comp_; ++j)
           v[j] = (*values_)[comp_*idx + j];
       }
@@ -139,7 +146,7 @@ namespace Dune::Vtk
 
       Range operator() (Domain const& local) const
       {
-        return localValue_;
+        return Range(localValue_);
       }
 
     private:
@@ -148,7 +155,7 @@ namespace Dune::Vtk
       unsigned int comp_;
 
       // cache of local values
-      Range localValue_;
+      RangeWrapperType localValue_;
     };
 
     template <class LC>

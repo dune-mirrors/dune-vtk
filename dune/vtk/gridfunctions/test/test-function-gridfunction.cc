@@ -75,8 +75,8 @@ int main(int argc, char** argv)
     Vtk::UnstructuredGridWriter writer(gridView);
 
     // store point-data and cell-data gridfunction into a Vtk::Function
-    Vtk::Function<GridView> pd{ reader.getPointData("pointdata") };
-    Vtk::Function<GridView> cd{ reader.getCellData("celldata") };
+    Vtk::Function<GridView> pd{ reader.getPointData<double>("pointdata") };
+    Vtk::Function<GridView> cd{ reader.getCellData<double>("celldata") };
 
     // store the grid-parametrization grid-function into a Vtk::Function
     Vtk::Function<GridView> param{ gridCreator };
