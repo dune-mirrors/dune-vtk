@@ -79,6 +79,8 @@ int main (int argc, char *argv[])
     vtkReader.read("vtk-test-continuous.vtu");
     auto gridPtr2 = vtkReader.createGrid();
     test.check(gridPtr->size(0) == gridPtr2->size(0), "check ContinuousGridCreator size(0)");
+    test.check(gridPtr->size(Dune::GeometryTypes::cube(2)) == gridPtr2->size(Dune::GeometryTypes::cube(2)), "check ContinuousGridCreator size(cube)");
+    test.check(gridPtr->size(Dune::GeometryTypes::simplex(2)) == gridPtr2->size(Dune::GeometryTypes::simplex(2)), "check ContinuousGridCreator size(simplex)");
     test.check(gridPtr->size(dim) == gridPtr2->size(dim), "check ContinuousGridCreator size(dim)");
   }
 
@@ -92,6 +94,8 @@ int main (int argc, char *argv[])
     vtkReader.read("vtk-test-discontinuous.vtu");
     auto gridPtr2 = vtkReader.createGrid();
     test.check(gridPtr->size(0) == gridPtr2->size(0), "check DiscontinuousGridCreator size(0)");
+    test.check(gridPtr->size(Dune::GeometryTypes::cube(2)) == gridPtr2->size(Dune::GeometryTypes::cube(2)), "check DiscontinuousGridCreator size(cube)");
+    test.check(gridPtr->size(Dune::GeometryTypes::simplex(2)) == gridPtr2->size(Dune::GeometryTypes::simplex(2)), "check DiscontinuousGridCreator size(simplex)");
     test.check(gridPtr->size(dim) == gridPtr2->size(dim), "check DiscontinuousGridCreator size(dim)");
   }
 
@@ -105,6 +109,8 @@ int main (int argc, char *argv[])
     vtkReader.read("vtk-test-lagrange.vtu");
     auto gridPtr2 = vtkReader.createGrid();
     test.check(gridPtr->size(0) == gridPtr2->size(0), "check LagrangeGridCreator size(0)");
+    test.check(gridPtr->size(Dune::GeometryTypes::cube(2)) == gridPtr2->size(Dune::GeometryTypes::cube(2)), "check LagrangeGridCreator size(cube)");
+    test.check(gridPtr->size(Dune::GeometryTypes::simplex(2)) == gridPtr2->size(Dune::GeometryTypes::simplex(2)), "check LagrangeGridCreator size(simplex)");
     test.check(gridPtr->size(dim) == gridPtr2->size(dim), "check LagrangeGridCreator size(dim)");
   }
 
