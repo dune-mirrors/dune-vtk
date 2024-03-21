@@ -4,6 +4,10 @@ dune_add_test(SOURCES test-map-datatypes.cc
 dune_add_test(SOURCES test-function.cc
   LINK_LIBRARIES dunevtk)
 
+dune_add_test(SOURCES test-mixedgrid.cc
+  LINK_LIBRARIES dunevtk
+  CMAKE_GUARD "dune-functions_FOUND AND dune-uggrid_FOUND")
+
 dune_add_test(SOURCES test-typededuction.cc
   LINK_LIBRARIES dunevtk)
 

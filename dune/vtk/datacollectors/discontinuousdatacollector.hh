@@ -51,9 +51,10 @@ namespace Dune::Vtk
       std::vector<T> data(numPoints_ * 3);
       std::size_t pointIdx = 0;
       for (auto const& element : elements(gridView(), partition)) {
+        Vtk::CellType cellType(element.type());
         for (unsigned int i = 0; i < element.subEntities(dim); ++i,++pointIdx) {
           std::size_t idx = 3 * pointIdx;
-          auto v = element.geometry().corner(i);
+          auto v = element.geometry().corner(cellType.permutation(i));
           for (std::size_t j = 0; j < v.size(); ++j)
             data[idx + j] = T(v[j]);
           for (std::size_t j = v.size(); j < 3u; ++j)

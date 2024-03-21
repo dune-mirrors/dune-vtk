@@ -6,7 +6,7 @@
 
 #include <dune/geometry/referenceelements.hh>
 #include <dune/grid/common/partitionset.hh>
-#include <dune/grid/common/partitionset.hh>
+#include <dune/grid/common/mcmgmapper.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
@@ -21,6 +21,22 @@ namespace Dune::Vtk
   {
     using Self = LagrangeDataCollector;
     using Super = UnstructuredDataCollectorInterface<GridView, Self, Partitions::All>;
+
+    auto pointSetMapper() const
+    {
+      auto pointSetLayout = [&](Dune::GeometryType gt, int dimgrid) -> unsigned int {
+        if (gt.dim()==dim)
+        {
+          auto refElem = referenceElement<double,dim>(gt);
+          return pointSets_.at(gt).size() - refElem.size(dim);
+        }
+        else if (gt.dim()==0)
+          return 1;
+        else
+          return 0;
+      };
+      return Dune::MultipleCodimMultipleGeomTypeMapper(gridView(), pointSetLayout);
+    }
 
   public:
     static_assert(ORDER != 0, "Order 0 not supported");
@@ -49,12 +65,7 @@ namespace Dune::Vtk
       for (auto& pointSet : pointSets_)
         pointSet.second.build(pointSet.first);
 
-      numPoints_ = indexSet.size(dim);
-      for (auto const& pointSet : pointSets_) {
-        auto gt = pointSet.first;
-        auto refElem = referenceElement<double,dim>(gt);
-        numPoints_ += (pointSet.second.size() - refElem.size(dim)) * indexSet.size(gt);
-      }
+      numPoints_ = pointSetMapper().size();
     }
 
     /// Return number of Lagrange nodes
@@ -72,9 +83,7 @@ namespace Dune::Vtk
     std::vector<T> pointsImpl () const
     {
       std::vector<T> data(this->numPoints() * 3);
-      auto const& indexSet = gridView().indexSet();
-
-      std::size_t shift = indexSet.size(dim);
+      auto const& mapper = pointSetMapper();
 
       for (auto const& element : elements(gridView(), partition)) {
         auto geometry = element.geometry();
@@ -82,7 +91,6 @@ namespace Dune::Vtk
 
         auto const& pointSet = pointSets_.at(element.type());
         unsigned int vertexDOFs = refElem.size(dim);
-        unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
@@ -91,8 +99,8 @@ namespace Dune::Vtk
 
           auto const& localKey = p.localKey();
           std::size_t idx = 3 * (localKey.codim() == dim
-              ? indexSet.subIndex(element, localKey.subEntity(), dim)
-              : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
+              ? mapper.subIndex(element, localKey.subEntity(), dim)
+              : mapper.index(element) + (i - vertexDOFs));
 
           auto v = geometry.global(p.point());
           for (std::size_t j = 0; j < v.size(); ++j)
@@ -122,8 +130,7 @@ namespace Dune::Vtk
       cells.offsets.reserve(this->numCells());
       cells.types.reserve(this->numCells());
 
-      auto const& indexSet = gridView().indexSet();
-      std::size_t shift = indexSet.size(dim);
+      auto const& mapper = pointSetMapper();
 
       std::int64_t old_o = 0;
       for (auto const& element : elements(gridView(), partition)) {
@@ -132,14 +139,13 @@ namespace Dune::Vtk
 
         auto const& pointSet = pointSets_.at(element.type());
         unsigned int vertexDOFs = refElem.size(dim);
-        unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
           auto const& localKey = p.localKey();
           std::size_t idx = (localKey.codim() == dim
-              ? indexSet.subIndex(element, localKey.subEntity(), dim)
-              : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
+              ? mapper.subIndex(element, localKey.subEntity(), dim)
+              : mapper.index(element) + (i - vertexDOFs));
           cells.connectivity.push_back(std::int64_t(idx));
         }
 
@@ -155,9 +161,7 @@ namespace Dune::Vtk
     {
       int nComps = fct.numComponents();
       std::vector<T> data(this->numPoints() * nComps);
-      auto const& indexSet = gridView().indexSet();
-
-      std::size_t shift = indexSet.size(dim);
+      auto const& mapper = pointSetMapper();
 
       auto localFct = localFunction(fct);
       for (auto const& element : elements(gridView(), partition)) {
@@ -166,14 +170,13 @@ namespace Dune::Vtk
 
         auto const& pointSet = pointSets_.at(element.type());
         unsigned int vertexDOFs = refElem.size(dim);
-        unsigned int innerDOFs = pointSet.size() - vertexDOFs;
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
           auto const& p = pointSet[i];
           auto const& localKey = p.localKey();
           std::size_t idx = nComps * (localKey.codim() == dim
-              ? indexSet.subIndex(element, localKey.subEntity(), dim)
-              : innerDOFs*indexSet.index(element) + (i - vertexDOFs) + shift);
+              ? mapper.subIndex(element, localKey.subEntity(), dim)
+              : mapper.index(element) + (i - vertexDOFs));
 
           for (int comp = 0; comp < nComps; ++comp)
             data[idx + comp] = T(localFct.evaluate(comp, p.point()));
