@@ -30,10 +30,10 @@ namespace Dune::Vtk
     using Self = DiscontinuousLagrangeDataCollector;
     using Super = UnstructuredDataCollectorInterface<GridView, Self, Partitions::All>;
 
-    auto pointSetMapper() const
+    auto pointSetMapper () const
     {
       auto pointSetLayout = [&](Dune::GeometryType gt, int dimgrid) -> unsigned int {
-        if (gt.dim()==dimgrid)
+        if (int(gt.dim()) == dimgrid)
           return pointSets_.at(gt).size();
         else
           return 0;
@@ -135,7 +135,6 @@ namespace Dune::Vtk
         auto const& pointSet = pointSets_.at(element.type());
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
-          auto const& p = pointSet[i];
           std::size_t idx = (mapper.index(element) + i);
           cells.connectivity.push_back(std::int64_t(idx));
         }
