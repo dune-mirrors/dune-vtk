@@ -326,10 +326,10 @@ namespace Dune::Vtk
     LagrangeGridCreator(GridFactory<Grid>&)
       -> LagrangeGridCreator<Grid>;
 
-    template <class GridType, class FieldType, class Context>
-    struct AssociatedGridFunction<LagrangeGridCreator<GridType>, FieldType, Context>
+    template <class GridType, class Range, class Context>
+    struct AssociatedGridFunction<LagrangeGridCreator<GridType>, Range, Context>
     {
-      using type = LagrangeGridFunction<GridType, FieldType, Context>;
+      using type = LagrangeGridFunction<GridType, Range, Context>;
     };
 
     template <class Grid>

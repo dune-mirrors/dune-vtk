@@ -70,10 +70,10 @@ namespace Dune::Vtk
   ContinuousGridCreator(GridFactory<Grid>&)
     -> ContinuousGridCreator<Grid>;
 
-  template <class GridType, class FieldType, class Context>
-  struct AssociatedGridFunction<ContinuousGridCreator<GridType>, FieldType, Context>
+  template <class GridType, class Range, class Context>
+  struct AssociatedGridFunction<ContinuousGridCreator<GridType>, Range, Context>
   {
-    using type = ContinuousGridFunction<GridType, FieldType, Context>;
+    using type = ContinuousGridFunction<GridType, Range, Context>;
   };
 
 } // end namespace Dune::Vtk

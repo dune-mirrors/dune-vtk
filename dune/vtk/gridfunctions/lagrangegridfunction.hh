@@ -18,11 +18,11 @@ namespace Dune::Vtk
 
   /// \brief Grid-function representing values from a VTK file with local Lagrange
   /// interpolation of the values stored on the Lagrange nodes.
-  template <class GridType, class FieldType, class Context>
+  template <class GridType, class RangeType, class Context>
   class LagrangeGridFunction
   {
     using Grid = GridType;
-    using Field = FieldType;
+    using Field = typename Dune::FieldTraits<RangeType>::field_type;
 
     using Factory = GridFactory<Grid>;
     using GridCreator = LagrangeGridCreator<Grid>;
@@ -37,20 +37,20 @@ namespace Dune::Vtk
     };
 
     using Domain = typename EntitySet::GlobalCoordinate;
-    using Range = DynamicVector<Field>;
+    using Range = RangeType;
     using Signature = Range(Domain);
 
   private:
     template <class LC>
     class PointDataLocalFunction
     {
-      using LFE = LagrangeLocalFiniteElement<LagrangePointSet, LC::dimension, FieldType, FieldType>;
+      using LFE = LagrangeLocalFiniteElement<LagrangePointSet, LC::dimension, Field, Field>;
       using LB = typename LFE::Traits::LocalBasisType;
 
     public:
       using LocalContext = LC;
       using Domain = typename LC::Geometry::LocalCoordinate;
-      using Range = DynamicVector<Field>;
+      using Range = RangeType;
       using Signature = Range(Domain);
 
     public:
@@ -97,8 +97,8 @@ namespace Dune::Vtk
         localValues_.resize(numNodes);
         for (std::int64_t i = shift, i0 = 0; i < (*offsets_)[insertionIndex]; ++i, ++i0) {
           std::int64_t idx = (*connectivity_)[i];
-          DynamicVector<Field>& v = localValues_[i0];
-          v.resize(comp_);
+          Range& v = localValues_[i0];
+          Impl::resizeRange<Range>(v,comp_);
           for (unsigned int j = 0; j < comp_; ++j)
             v[j] = (*values_)[comp_*idx + j];
         }
@@ -121,7 +121,7 @@ namespace Dune::Vtk
         lb.evaluateFunction(lgeo_->global(local), shapeValues_);
         assert(shapeValues_.size() == localValues_.size());
 
-        Range y(comp_, Field(0));
+        auto y = Impl::constructRange<Range>(comp_, 0);
         for (std::size_t i = 0; i < shapeValues_.size(); ++i)
           y.axpy(shapeValues_[i], localValues_[i]);
 
@@ -143,7 +143,7 @@ namespace Dune::Vtk
       std::optional<typename GridCreator::LocalGeometry> lgeo_ = std::nullopt;
 
       // cache of local values
-      std::vector<DynamicVector<Field>> localValues_;
+      std::vector<Range> localValues_;
       mutable std::vector<typename LB::Traits::RangeType> shapeValues_;
     };
 
@@ -154,7 +154,7 @@ namespace Dune::Vtk
     public:
       using LocalContext = LC;
       using Domain = typename LC::Geometry::LocalCoordinate;
-      using Range = DynamicVector<Field>;
+      using Range = RangeType;
       using Signature = Range(Domain);
 
     public:
@@ -177,8 +177,8 @@ namespace Dune::Vtk
         unsigned int idx = creator_->factory().insertionIndex(element);
 
         // collect values on cells
-        DynamicVector<Field>& v = localValue_;
-        v.resize(comp_);
+        Range& v = localValue_;
+        Impl::resizeRange<Range>(v,comp_);
 
         for (unsigned int j = 0; j < comp_; ++j)
           v[j] = (*values_)[comp_*idx + j];
@@ -201,7 +201,7 @@ namespace Dune::Vtk
       unsigned int comp_;
 
       // cache of local values
-      DynamicVector<Field> localValue_;
+      Range localValue_;
     };
 
     /// Type switch for local-functions depending on the Context
@@ -234,7 +234,7 @@ namespace Dune::Vtk
     Range operator() (Domain const& global) const
     {
       DUNE_THROW(Dune::NotImplemented, "Evaluation in global coordinates not implemented.");
-      return Range(ncomps_, 0);
+      return Impl::constructRange<Range>(ncomps_, 0);
     }
 
     /// Return a type that defines the element that can be iterated.
