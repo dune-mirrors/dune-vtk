@@ -147,5 +147,5 @@ def vtkUnstructuredGridWriter(grid):
     Returns:
         vtkWriter: the constructed writer
     """
-    return load( allWriters["default"][1],
+    return load( allWriters["default"][1]+grid.cppIncludes,
                  allWriters["default"][0](grid) )(grid)
