@@ -262,10 +262,10 @@ namespace Dune::Vtk
       return datatype_;
     }
 
-    // Return the global MPI communicator.
+    // Return the MPI communicator of the grid.
     auto comm () const
     {
-      return MPIHelper::getCommunication();
+      return dataCollector_->comm();
     }
 
   protected:
