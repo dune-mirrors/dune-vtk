@@ -109,7 +109,7 @@ A sequence writer, i.e. a collection of timestep files, in the ParaView Data (PV
 format. Supports all VtkWriters for the timestep output. In each timestep a collection
 (.pvd) file is created.
 
-### Vtk::TimseriesWriter
+### Vtk::TimeseriesWriter
 A timeseries is a collection of timesteps stored in one file, instead of separate
 files for each timestep value. Since in the `Vtk::FormatTypes::APPENDED` mode, the data is written
 as binary blocks in the appended section of the file and references by an offset
@@ -158,7 +158,7 @@ public:
   _CellDataGridFunction_  getCellData(std::string name) const;
 };
 ```
-where `Grid` is a dune grid type providing a `GridFactory` specialization, `GridCreator is
+where `Grid` is a Dune grid type providing a `GridFactory` specialization, `GridCreator` is
 the policy type implementing how the raw data from the file is transformed in data that can
 be passed to the GridFactory and `FieldType` is the data for for internal storage of value
 data from the file, i.e. point-data or cell-data.
@@ -167,9 +167,9 @@ The grid can either be created using the static method `createGridFromFile()` or
 constructing the `VtkReader` with its `GridCreator`, calling `read()` and finally `createGrid()`.
 The latter allows to access data stored in the reader, like point-data or cell-data.
 
-Value from point-data or cell-data cannot be accessed directly, but through the interface
-of a grid-function. These grid-functions are provided by the `getPointData()` or `getCellData()`
-member functions of the reader. The interface of a dune-functions grid-function concept is
+Values from point-data or cell-data cannot be accessed directly, but must be accessed through the interface
+of a grid function. These grid functions are provided by the `getPointData()` or `getCellData()`
+member functions of the reader. The interface of a _dune-functions_ grid-function concept is
 implemented by these two types. The reason why the reader does not provide the data directly
 is, that it is quiet complicated to associate the specific value to a DOF in the grid, since
 the GridFactory is allows to change the global indexing and even to change to local indexing
@@ -177,7 +177,7 @@ in the elements such that even the local element coordinates might need a transf
 compared to that of the element stored in the file. All these renumbering and coordinate
 transformations are performed by the grid-functions internally.
 
-The VtkReader supports grid creation in parallel. If a partition file .pvtu is
+The `VtkReader` supports grid creation in parallel. If a partition file .pvtu is
 provided, all partitions can be read by either one processor and distributed later on
 (`SerialGridCreator`) or read directly in parallel (`ParallelGridCreator`). The later
-is currently only available in dune-alugrid 2.6.
+is currently only available in _dune-alugrid_.
