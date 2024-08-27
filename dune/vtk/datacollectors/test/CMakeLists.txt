@@ -1,2 +1,3 @@
-dune_add_test(SOURCES test-lagrangedatacollector.cc
-  LINK_LIBRARIES dunevtk)
+dune_add_test(NAME dunevtk_test_lagrangedatacollector
+              SOURCES test-lagrangedatacollector.cc
+              LINK_LIBRARIES dunevtk)

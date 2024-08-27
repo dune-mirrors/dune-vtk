@@ -1,2 +1,3 @@
-dune_add_test(SOURCES test-function-gridfunction.cc
-  LINK_LIBRARIES dunevtk)
+dune_add_test(NAME dunevtk_test_function_gridfunction
+              SOURCES test-function-gridfunction.cc
+              LINK_LIBRARIES dunevtk)
