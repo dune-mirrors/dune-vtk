@@ -4,7 +4,7 @@
 
 #Name of the module
 Module: dune-vtk
-Version: 2.10-git
+Version: 2.10
 
 #meta data
 Author: Simon Praetorius
