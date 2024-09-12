@@ -13,7 +13,7 @@ Description: File reader and writer for the VTK Format
 URL: https://gitlab.dune-project.org/extensions/dune-vtk
 
 #depending on
-Depends: dune-grid (>= 2.11) dune-localfunctions (>= 2.11)
+Depends: dune-grid dune-localfunctions
 Suggests: dune-functions dune-spgrid dune-polygongrid dune-alugrid dune-uggrid dune-foamgrid
 Python-Requires:
 Whitespace-Hook: Yes
