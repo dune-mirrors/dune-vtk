@@ -14,13 +14,13 @@ dune:git-debian-11-gcc-10-20:
   <<: *template
   image: registry.dune-project.org/docker/ci/dune:git-debian-11-gcc-10-20
 
-dune:git-ubuntu-20.04-gcc-9-17:
- <<: *template
- image: registry.dune-project.org/docker/ci/dune:git-ubuntu-20.04-gcc-9-17
+dune:git-debian-11-clang-13-20:
+  <<: *template
+  image: registry.dune-project.org/docker/ci/dune:git-debian-11-clang-13-20
 
-dune:git-ubuntu-20.04-clang-10-17:
- <<: *template
- image: registry.dune-project.org/docker/ci/dune:git-ubuntu-20.04-clang-10-17
+dune:git-debian-12-gcc-12-20:
+  <<: *template
+  image: registry.dune-project.org/docker/ci/dune:git-debian-12-gcc-12-20
 
  # Check for spelling mistakes in text
 code-spelling-check:
