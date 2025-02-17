@@ -1,21 +1,28 @@
 #pragma once
 
+#include <type_traits>
 #include <vector>
 
-#include <dune/common/dynvector.hh>
+#include <dune/common/ftraits.hh>
+#include <dune/common/fvector.hh>
 #include <dune/localfunctions/lagrange/lagrangelfecache.hh>
 #include <dune/vtk/gridfunctions/common.hh>
 
 namespace Dune::Vtk
 {
   /// \brief A GridFunction representing data stored on the grid vertices in a continuous manner.
-  template <class GridType, class FieldType, class Context>
+  template <class GridType, class RangeType, class Context>
   class ContinuousGridFunction
   {
     using Grid = GridType;
-    using Field = FieldType;
-
+    using Field = typename Dune::FieldTraits<RangeType>::field_type;
     using Factory = GridFactory<Grid>;
+
+    // The range must fulfill the DenseVector interface. Scalar types
+    // are simply wrapped into a FieldVector<T,1> on extraction. This
+    // can then be converted into the type `T` on evaluation.
+    using RangeWrapperType = std::conditional_t<std::is_arithmetic_v<RangeType>,
+      Dune::FieldVector<RangeType,1>, RangeType>;
 
   public:
     struct EntitySet
@@ -27,7 +34,7 @@ namespace Dune::Vtk
     };
 
     using Domain = typename EntitySet::GlobalCoordinate;
-    using Range = DynamicVector<Field>;
+    using Range = RangeType;
     using Signature = Range(Domain);
 
   private:
@@ -42,7 +49,7 @@ namespace Dune::Vtk
     public:
       using LocalContext = LC;
       using Domain = typename LC::Geometry::LocalCoordinate;
-      using Range = DynamicVector<Field>;
+      using Range = RangeType;
       using Signature = Range(Domain);
 
     public:
@@ -63,8 +70,8 @@ namespace Dune::Vtk
         localValues_.resize(element.subEntities(Grid::dimension));
         for (unsigned int i = 0; i < element.subEntities(Grid::dimension); ++i) {
           unsigned int idx = factory_->insertionIndex(element.template subEntity<Grid::dimension>(i));
-          DynamicVector<Field>& v = localValues_[i];
-          v.resize(comp_);
+          auto& v = localValues_[i];
+          Impl::resizeRange(v, comp_);
           for (unsigned int j = 0; j < comp_; ++j)
             v[j] = (*values_)[comp_*idx + j];
         }
@@ -82,11 +89,11 @@ namespace Dune::Vtk
         lb.evaluateFunction(local, shapeValues_);
         assert(shapeValues_.size() == localValues_.size());
 
-        Range y(comp_, Field(0));
+        auto y = Impl::constructRange<RangeWrapperType>(comp_, 0);
         for (std::size_t i = 0; i < shapeValues_.size(); ++i)
           y.axpy(shapeValues_[i], localValues_[i]);
 
-        return y;
+        return Range(y);
       }
 
       friend DummyLocalFunctionDerivative<LocalContext,Range,Domain> derivative (PointDataLocalFunction const&) { return {}; }
@@ -101,7 +108,7 @@ namespace Dune::Vtk
       LFE const* lfe_ = nullptr;
 
       // cache of local values
-      std::vector<DynamicVector<Field>> localValues_;
+      std::vector<RangeWrapperType> localValues_;
       mutable std::vector<typename LB::Traits::RangeType> shapeValues_;
     };
 
@@ -111,7 +118,7 @@ namespace Dune::Vtk
     public:
       using LocalContext = LC;
       using Domain = typename LC::Geometry::LocalCoordinate;
-      using Range = DynamicVector<Field>;
+      using Range = RangeType;
       using Signature = Range(Domain);
 
     public:
@@ -128,9 +135,8 @@ namespace Dune::Vtk
         unsigned int idx = factory_->insertionIndex(element);
 
         // collect values on cells
-        DynamicVector<Field>& v = localValue_;
-        v.resize(comp_);
-
+        auto& v = localValue_;
+        Impl::resizeRange(v,comp_);
         for (unsigned int j = 0; j < comp_; ++j)
           v[j] = (*values_)[comp_*idx + j];
       }
@@ -140,7 +146,7 @@ namespace Dune::Vtk
 
       Range operator() (Domain const& local) const
       {
-        return localValue_;
+        return Range(localValue_);
       }
 
     private:
@@ -149,7 +155,7 @@ namespace Dune::Vtk
       unsigned int comp_;
 
       // cache of local values
-      DynamicVector<Field> localValue_;
+      RangeWrapperType localValue_;
     };
 
     template <class LC>
@@ -176,7 +182,7 @@ namespace Dune::Vtk
     Range operator() (Domain const& global) const
     {
       DUNE_THROW(Dune::NotImplemented, "Evaluation in global coordinates not implemented.");
-      return Range(ncomps_, 0);
+      return Impl::constructRange<Range>(ncomps_, 0);
     }
 
     EntitySet const& entitySet () const

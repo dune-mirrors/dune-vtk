@@ -69,14 +69,8 @@ namespace Dune::Vtk
     // with Context either Vtk::PointContext or Vtk::CellContext, respectively.
     // To each GridCreator a GridFunction is associated, see, e.g. Vtk::ContinuousGridFunction
     // or Vtk::LagrangeGridFunction.
-    template <class Context>
-    using GridFunction = typename Vtk::AssociatedGridFunction<GridCreator, FieldType, Context>::type;
-
-    /// GridFunction representing the data stored on the points in the file
-    using PointGridFunction = GridFunction<Vtk::PointContext>;
-
-    /// GridFunction representing the data stored on the cells in the file
-    using CellGridFunction = GridFunction<Vtk::CellContext>;
+    template <class Context, class Range>
+    using GridFunction = typename Vtk::AssociatedGridFunction<GridCreator, Range, Context>::type;
 
   public:
     /// Constructor. Creates a new GridCreator with the passed factory
@@ -133,7 +127,8 @@ namespace Dune::Vtk
 
     /// Construct a grid-function representing the point-data with the given name
     /// [[expects: read_ == true]]
-    GridFunction<Vtk::PointContext> getPointData (std::string const& name) const
+    template <class Range = DynamicVector<FieldType>>
+    GridFunction<Vtk::PointContext,Range> getPointData (std::string const& name) const
     {
       auto data_it = dataArray_.find("PointData." + name);
       auto point_it = pointData_.find("PointData." + name);
@@ -160,7 +155,8 @@ namespace Dune::Vtk
 
     /// Construct a grid-function representing the cell-data with the given name
     /// [[expects: read_ == true]]
-    GridFunction<Vtk::CellContext> getCellData (std::string const& name) const
+    template <class Range = DynamicVector<FieldType>>
+    GridFunction<Vtk::CellContext,Range> getCellData (std::string const& name) const
     {
       auto data_it = dataArray_.find("CellData." + name);
       auto cell_it = cellData_.find("CellData." + name);
