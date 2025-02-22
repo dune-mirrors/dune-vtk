@@ -1,3 +1,6 @@
+# link all tests against Dune::Vtk
+link_libraries(Dune::Vtk)
+
 dune_add_test(NAME dunevtk_test_arguments
               SOURCES test-arguments.cc)
 

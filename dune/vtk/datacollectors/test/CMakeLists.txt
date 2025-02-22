@@ -1,3 +1,3 @@
 dune_add_test(NAME dunevtk_test_lagrangedatacollector
               SOURCES test-lagrangedatacollector.cc
-              LINK_LIBRARIES dunevtk)
+              LINK_LIBRARIES Dune::Vtk)
