@@ -16,6 +16,9 @@ list(APPEND CMAKE_MODULE_PATH ${dune-common_MODULE_PATH})
 
 include(DuneMacros)
 
+# deactivate global include-directories
+dune_policy(SET DP_DEFAULT_INCLUDE_DIRS NEW)
+
 # start a dune project with information from dune.module
 dune_project()
 
@@ -23,6 +26,9 @@ dune_project()
 dune_add_library(dunevtk
   EXPORT_NAME Vtk
   LINK_LIBRARIES ${DUNE_LIBS})
+
+# set include directories for dunevtk library
+dune_default_include_directories(dunevtk PUBLIC)
 
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)

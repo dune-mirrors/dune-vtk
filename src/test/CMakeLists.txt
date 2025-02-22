@@ -1,11 +1,11 @@
+# link all tests against Dune::Vtk
+link_libraries(Dune::Vtk)
+
 dune_add_test(NAME dunevtk_reader_writer_test
-              SOURCES reader_writer_test.cc
-              LINK_LIBRARIES dunevtk)
+              SOURCES reader_writer_test.cc)
 
 dune_add_test(NAME dunevtk_parallel_reader_writer_test
-              SOURCES parallel_reader_writer_test.cc
-              LINK_LIBRARIES dunevtk)
+              SOURCES parallel_reader_writer_test.cc)
 
 dune_add_test(NAME dunevtk_mixed_element_test
-              SOURCES mixed_element_test.cc
-              LINK_LIBRARIES dunevtk)
+              SOURCES mixed_element_test.cc)
