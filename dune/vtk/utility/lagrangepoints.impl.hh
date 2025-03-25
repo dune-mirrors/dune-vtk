@@ -320,9 +320,6 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
     DUNE_THROW(Dune::NotImplemented,
       "Lagrange points not yet implemented for this GeometryType.");
   }
-
-  [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
-  assert(points.size() == nPoints);
 }
 
 

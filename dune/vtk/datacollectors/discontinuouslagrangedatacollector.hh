@@ -141,19 +141,15 @@ namespace Dune::Vtk
         }
 
         if (element.type().isPyramid()) {
-          cells.offsets.push_back(old_o += pointSet.size()/2);
-          cells.offsets.push_back(old_o += pointSet.size()/2);
-        } else {
-          cells.offsets.push_back(old_o += pointSet.size());
-        }
-
-        if (element.type().isPyramid()) {
           Vtk::CellType cellType(GeometryTypes::simplex(3), Vtk::CellType::LAGRANGE);
           cells.types.push_back(cellType.type());
           cells.types.push_back(cellType.type());
+          cells.offsets.push_back(old_o += pointSet.size()/2);
+          cells.offsets.push_back(old_o += pointSet.size()/2);
         } else {
           Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
           cells.types.push_back(cellType.type());
+          cells.offsets.push_back(old_o += pointSet.size());
         }
       }
       return cells;
