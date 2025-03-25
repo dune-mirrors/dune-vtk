@@ -24,6 +24,7 @@ std::vector<T> DataCollectorInterface<GV,D,P>
       } else {
         data.emplace_back(value);
       }
+    }
     localFct.unbind();
   }
   return data;

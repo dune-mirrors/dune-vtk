@@ -565,16 +565,16 @@ void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) cons
   buildTetra(nPointsTet, order, tetraPoints);
 
   auto refElem = Dune::referenceElement<K,3>(GeometryTypes::pyramid);
-  Dune::AffineGeometry left(GeometryTypes::simplex(3),
+  Dune::AffineGeometry<K,3,3> left(GeometryTypes::simplex(3),
     std::vector{refElem.position(0,3),refElem.position(1,3),refElem.position(2,3),refElem.position(4,3)});
-  Dune::AffineGeometry right(GeometryTypes::simplex(3),
+  Dune::AffineGeometry<K,3,3> right(GeometryTypes::simplex(3),
     std::vector{refElem.position(2,3),refElem.position(1,3),refElem.position(3,3),refElem.position(4,3)});
 
   points.reserve(2*nPointsTet);
   for (auto const& p : tetraPoints)
-    points.push_back(left.global(p));
+    points.emplace_back(left.global(p.point()));
   for (auto const& p : tetraPoints)
-    points.push_back(right.global(p));
+    points.emplace_back(right.global(p.point()));
 }
 
 
