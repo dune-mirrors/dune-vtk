@@ -197,7 +197,7 @@ int main ( int argc, char **argv )
 #ifdef CHECKDIM3
   testSuite.subTest(test<GeometryTypes::cube(3)>(order)); // hexahedron
   testSuite.subTest(test<GeometryTypes::prism>(order));
-  // testSuite.subTest(test<GeometryTypes::pyramid>(order));
+  testSuite.subTest(test<GeometryTypes::pyramid>(order));
   testSuite.subTest(test<GeometryTypes::simplex(3)>(order));
 #endif
 
