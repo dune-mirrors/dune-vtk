@@ -5,7 +5,9 @@
 
 #include <dune/common/exceptions.hh>
 #include <dune/common/version.hh>
+#include <dune/geometry/affinegeometry.hh>
 #include <dune/geometry/dimension.hh>
+#include <dune/geometry/referenceelement.hh>
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
@@ -309,6 +311,9 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
     buildTetra(order, points);
   else if (gt.isHexahedron())
     buildHex(order, points);
+  else if (gt.isPyramid())
+    // build pyramid points as concatenation of 2 tetrahedra points
+    buildPyramid(order, points);
   else if (gt.isPrism())
     buildWedge(order, order, points);
   else {
@@ -549,6 +554,29 @@ LagrangePointSetBuilder<K,3>::calcHexKey (int i, int j, int k, std::array<int,3>
   Key innerKey = LagrangePointSetBuilder<K,3>::calcHexKey(i-1,j-1,k-1,{order[0]-2, order[1]-2, order[2]-2}).second;
   return std::make_pair(dof, Key{0, dim-3, innerKey.index()});
 }
+
+
+template <class K>
+  template <class Points>
+void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) const
+{
+  std::size_t nPointsTet = numLagrangePoints(GeometryTypes::simplex(3), order);
+  Points tetraPoints;
+  buildTetra(nPointsTet, order, tetraPoints);
+
+  auto refElem = Dune::referenceElement<K,3>(GeometryTypes::pyramid);
+  Dune::AffineGeometry left(GeometryTypes::simplex(3),
+    std::vector{refElem.position(0,3),refElem.position(1,3),refElem.position(2,3),refElem.position(4,3)});
+  Dune::AffineGeometry right(GeometryTypes::simplex(3),
+    std::vector{refElem.position(2,3),refElem.position(1,3),refElem.position(3,3),refElem.position(4,3)});
+
+  points.reserve(2*nPointsTet);
+  for (auto const& p : tetraPoints)
+    points.push_back(left.global(p));
+  for (auto const& p : tetraPoints)
+    points.push_back(right.global(p));
+}
+
 
 template <class K>
   template <class Points>

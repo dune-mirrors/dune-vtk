@@ -192,6 +192,10 @@ namespace Dune::Vtk
       // Obtain the VTK DOF index of the node (i,j,k) in the hexahedral element
       static std::pair<int,Key> calcHexKey (int i, int j, int k, std::array<int,3> order);
 
+      // build pyramid points as concatenation of 2 tetrahedra point sets
+      template <class Points>
+      void buildPyramid (int order, Points& points) const;
+
       // Construct the point set in the prism element
       // with polynomial order `order_tri` in the triangular faces and along the
       // z-direction with `order_quad` polynomial order.

@@ -110,7 +110,10 @@ namespace Dune::Vtk
     /// Return number of grid cells
     std::uint64_t numCellsImpl () const
     {
-      return gridView().size(0);
+      std::uint64_t n = 0;
+      for (auto const& gt : gridView().indexSet().types(0))
+        n += (int(gt.isPyramid())+1) * gridView().size(gt); // two elements for pyramids
+      return n;
     }
 
     /// \brief Return cell types, offsets, and connectivity. \see Cells
@@ -130,8 +133,6 @@ namespace Dune::Vtk
 
       std::int64_t old_o = 0;
       for (auto const& element : elements(gridView(), partition)) {
-        Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
-
         auto const& pointSet = pointSets_.at(element.type());
 
         for (std::size_t i = 0; i < pointSet.size(); ++i) {
@@ -139,8 +140,21 @@ namespace Dune::Vtk
           cells.connectivity.push_back(std::int64_t(idx));
         }
 
-        cells.offsets.push_back(old_o += pointSet.size());
-        cells.types.push_back(cellType.type());
+        if (element.type().isPyramid()) {
+          cells.offsets.push_back(old_o += pointSet.size()/2);
+          cells.offsets.push_back(old_o += pointSet.size()/2);
+        } else {
+          cells.offsets.push_back(old_o += pointSet.size());
+        }
+
+        if (element.type().isPyramid()) {
+          Vtk::CellType cellType(GeometryTypes::simplex(3), Vtk::CellType::LAGRANGE);
+          cells.types.push_back(cellType.type());
+          cells.types.push_back(cellType.type());
+        } else {
+          Vtk::CellType cellType(element.type(), Vtk::CellType::LAGRANGE);
+          cells.types.push_back(cellType.type());
+        }
       }
       return cells;
     }
