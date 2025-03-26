@@ -114,7 +114,7 @@ int main (int argc, char** argv)
   test.subTest(testElement<3>("lagrange-tet", Dune::GeometryTypes::simplex(3), Dune::Vtk::CellType::LAGRANGE));
   test.subTest(testElement<3>("lagrange-hex", Dune::GeometryTypes::cube(3), Dune::Vtk::CellType::LAGRANGE));
   test.subTest(testElement<3>("lagrange-prism", Dune::GeometryTypes::prism, Dune::Vtk::CellType::LAGRANGE));
-  // test.subTest(testElement<3>("lagrange-pyramid", Dune::GeometryTypes::pyramid, Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<3>("lagrange-pyramid", Dune::GeometryTypes::pyramid, Dune::Vtk::CellType::LAGRANGE));
 
   return test.exit();
 }
