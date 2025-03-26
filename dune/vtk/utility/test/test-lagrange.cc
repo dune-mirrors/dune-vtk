@@ -67,6 +67,7 @@ Dune::TestSuite testPoints(const Dune::GeometryType& gt, const Points& points, i
     pointSet.insert(int_point);
   }
 
+  subTestSuite.check(equidistantPointSet.size() == pointSet.size());
   subTestSuite.check(equidistantPointSet == pointSet);
   return subTestSuite;
 }
@@ -87,7 +88,7 @@ Dune::TestSuite test(const Basis &basis, const Points &points, bool verbose)
     bool first = true;
     for( unsigned int i = 0; i < y.size(); ++i )
     {
-      subTestSuite.check(fabs( y[ i ] - double( i == index ) ) > 1e-10);
+      subTestSuite.check(fabs( y[ i ] - double( i == index ) ) < 1e-10);
       if( fabs( y[ i ] - double( i == index ) ) > 1e-10 )
       {
         if (first) {
