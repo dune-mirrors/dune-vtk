@@ -131,12 +131,12 @@ namespace Dune::Vtk
       template <class Points>
       void operator()(GeometryType gt, int order, Points& points) const;
 
-    private: // implementation details
+    // implementation details
 
       // Construct the point set in a triangle element.
       // Loop from the outside to the inside
       template <class Points>
-      void buildTriangle (std::size_t nPoints, int order, Points& points) const;
+      void buildTriangle (int order, Points& points) const;
 
       // "Barycentric index" is a triplet of integers, each running from 0 to
       // <Order>. It is the index of a point on the triangle in barycentric
@@ -147,7 +147,7 @@ namespace Dune::Vtk
       // 1. build equispaced points with index tuple (i,j)
       // 2. map index tuple to DOF index and LocalKey
       template <class Points>
-      void buildQuad(std::size_t nPoints, int order, Points& points) const;
+      void buildQuad(int orderx, int ordery, Points& points) const;
 
       // Obtain the VTK DOF index of the node (i,j) in the quad element
       // and construct a LocalKey
@@ -168,13 +168,13 @@ namespace Dune::Vtk
       template <class Points>
       void operator() (GeometryType gt, unsigned int order, Points& points) const;
 
-    private: // implementation details
+    // implementation details
 
       // Construct the point set in the tetrahedron element
       // 1. construct barycentric (index) coordinates
       // 2. obtains the DOF index, LocalKey and actual coordinate from barycentric index
       template <class Points>
-      void buildTetra (std::size_t nPoints, int order, Points& points) const;
+      void buildTetra (int order, Points& points) const;
 
       // "Barycentric index" is a set of 4 integers, each running from 0 to
       // <Order>. It is the index of a point in the tetrahedron in barycentric
@@ -185,10 +185,13 @@ namespace Dune::Vtk
       // 1. build equispaced points with index tuple (i,j,k)
       // 2. map index tuple to DOF index and LocalKey
       template <class Points>
-      void buildHex (std::size_t nPoints, int order, Points& points) const;
+      void buildHex (int order, Points& points) const;
 
       // Obtain the VTK DOF index of the node (i,j,k) in the hexahedral element
       static std::pair<int,Key> calcHexKey (int i, int j, int k, std::array<int,3> order);
+
+      template <class Points>
+      void buildWedge (int order_tri, int order_quad, Points& points) const;
     };
 
   } // end namespace Impl
