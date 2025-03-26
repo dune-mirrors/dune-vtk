@@ -569,9 +569,9 @@ void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) cons
 
   points.reserve(2*nPointsTet);
   for (auto const& p : tetraPoints)
-    points.emplace_back(left.global(p.point()));
+    points.emplace_back(LP{left.global(p.point())});
   for (auto const& p : tetraPoints)
-    points.emplace_back(right.global(p.point()));
+    points.emplace_back(LP{right.global(p.point())});
 }
 
 
