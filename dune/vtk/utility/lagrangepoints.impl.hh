@@ -72,7 +72,7 @@ void LagrangePointSetBuilder<K,1>::operator() (GeometryType gt, int order, Point
 
   if (order == 0) {
     auto refElem = Dune::referenceElement<K,1>(gt);
-    points.emplace_back(refElem.position(0,0), Key{0,0,0});
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
     return;
   }
 
@@ -98,7 +98,7 @@ void LagrangePointSetBuilder<K,2>::operator() (GeometryType gt, int order, Point
 {
   if (order == 0) {
     auto refElem = Dune::referenceElement<K,2>(gt);
-    points.emplace_back(refElem.position(0,0), Key{0,0,0});
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
     return;
   }
 
@@ -203,7 +203,7 @@ template <class K>
 void LagrangePointSetBuilder<K,2>::buildQuad(int orderx, int ordery, Points& points) const
 {
   if (orderx == 0 && ordery == 0) {
-    points.emplace_back(Vec{0.5, 0.5});
+    points.push_back(LP{Vec{0.5, 0.5}});
     return;
   }
   else if (orderx == 0) {
@@ -211,7 +211,7 @@ void LagrangePointSetBuilder<K,2>::buildQuad(int orderx, int ordery, Points& poi
     LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, ordery, linePoints);
     points.reserve(linePoints.size());
     for (auto& p : linePoints)
-      points.emplace_back(Vec{0.5, p.point()[0]});
+      points.push_back(LP{Vec{0.5, p.point()[0]}});
     return;
   }
   else if (ordery == 0) {
@@ -219,7 +219,7 @@ void LagrangePointSetBuilder<K,2>::buildQuad(int orderx, int ordery, Points& poi
     LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, orderx, linePoints);
     points.reserve(linePoints.size());
     for (auto& p : linePoints)
-      points.emplace_back(Vec{p.point()[0], 0.5});
+      points.push_back(LP{Vec{p.point()[0], 0.5}});
     return;
   }
 
@@ -301,7 +301,7 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
 {
   if (order == 0) {
     auto refElem = Dune::referenceElement<K,3>(gt);
-    points.emplace_back(refElem.position(0,0), Key{0,0,0});
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
     return;
   }
 
