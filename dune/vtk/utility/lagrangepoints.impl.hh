@@ -574,13 +574,17 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
   };
   auto embed = [&](auto const& entityPoints, auto const& perm, auto codim, auto shrink) {
     for (int p : perm) {
-      auto geo = refElem.template geometry<codim.value>(std::abs(p));
+      unsigned int s = std::abs(p);
+      constexpr unsigned int c = codim.value;
+      auto geo = refElem.template geometry<c>(s);
 
+      unsigned int i = 0;
       for (auto& lp : entityPoints) {
         if (p < 0)
-          points.emplace_back(flip(geo.global(shrink(lp.point()))));
+          points.push_back(LP{Vec{flip(geo.global(shrink(lp.point())))}, Key{s,c,i}});
         else
-          points.emplace_back(geo.global(shrink(lp.point())));
+          points.push_back(LP{Vec{geo.global(shrink(lp.point()))}, Key{s,c,i}});
+        i++;
       }
     }
   };
@@ -599,7 +603,7 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
 
     for (auto& p0 : linePoints)
       for (auto& p1 : triPoints)
-        points.emplace_back(Vec{p1.point()[0], p1.point()[1], p0.point()[0]},Key{0,3,0});
+        points.push_back(LP{Vec{p1.point()[0], p1.point()[1], p0.point()[0]},Key{0,3,0}});
   }
 
   if (order_tri > 1) {
