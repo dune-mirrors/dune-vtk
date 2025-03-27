@@ -253,8 +253,38 @@ CellType::CellType (GeometryType const& t, Parametrization parametrization)
       permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2};
       noPermutation_ = false;
     }
+    else if (t.isPrism()) {
+      type_ = QUADRATIC_WEDGE;
+      permutation_ = {0,2,1,3,5,4, 4,5,3,7,8,6,0,2,1}; // vertices, edges
+      noPermutation_ = false;
+    }
+    else if (t.isPyramid()) {
+      type_ = QUADRATIC_PYRAMID;
+      permutation_ = {0,1,3,2,4, 2,1,3,0,4,5,7,6}; // vertices, edges
+      noPermutation_ = false;
+    }
     else {
-      std::cerr << "Geometry Type not supported by VTK!\n";
+      std::cerr << "Geometry Type " << t << " not supported by QUADRATIC VTK!\n";
+      std::abort();
+    }
+  } else if (parametrization == MULTI_QUADRATIC) { // bi-quadratic, tri-quadratic
+    if (t.isQuadrilateral()) {
+      type_ = BIQUADRATIC_QUAD;
+      permutation_ = {0,1,3,2, 2,1,3,0, 0}; // vertices, edges, cells
+      noPermutation_ = false;
+    }
+    else if (t.isHexahedron()) {
+      type_ = TRIQUADRATIC_HEXAHEDRON;
+      permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2, 0,1,2,3,4,5, 0}; // vertices, edges, faces, cells
+      noPermutation_ = false;
+    }
+    else if (t.isPyramid()) {
+      type_ = TRIQUADRATIC_PYRAMID;
+      permutation_ = {0,1,3,2,4, 2,1,3,0,4,5,7,6, 0,3,2,4,1, 0}; // vertices, edges, faces, cells
+      noPermutation_ = false;
+    }
+    else {
+      std::cerr << "Geometry Type " << t << " not supported by BI/TRI-QUADRATIC VTK!\n";
       std::abort();
     }
   } else if (parametrization == LAGRANGE) {

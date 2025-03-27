@@ -158,9 +158,10 @@ namespace Dune::Vtk
   struct CellType
   {
     enum Parametrization {
-      LINEAR      = 1,
-      QUADRATIC   = 2,
-      LAGRANGE    = 3
+      LINEAR          = 1,
+      QUADRATIC       = 2,
+      MULTI_QUADRATIC = 3,
+      LAGRANGE        = 4,
     };
 
     enum Type : std::uint8_t {
@@ -185,6 +186,12 @@ namespace Dune::Vtk
       QUADRATIC_QUAD        = 23,
       QUADRATIC_TETRA       = 24,
       QUADRATIC_HEXAHEDRON  = 25,
+      QUADRATIC_WEDGE       = 26,
+      QUADRATIC_PYRAMID     = 27,
+      // Multi-quadratic cell types
+      BIQUADRATIC_QUAD      = 28,
+      TRIQUADRATIC_HEXAHEDRON = 29,
+      TRIQUADRATIC_PYRAMID  = 37,
       // Arbitrary order Lagrange elements
       LAGRANGE_CURVE        = 68,
       LAGRANGE_TRIANGLE     = 69,
@@ -208,6 +215,12 @@ namespace Dune::Vtk
     int permutation (int idx) const
     {
       return permutation_[idx];
+    }
+
+    /// Number of nodes
+    int size () const
+    {
+      return permutation_.size();
     }
 
     bool noPermutation () const

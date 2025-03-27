@@ -16,3 +16,7 @@ dune_add_test(NAME dunevtk_test_typededuction
 
 dune_add_test(NAME dunevtk_test_vtkwriter
               SOURCES test-vtkwriter.cc)
+
+dune_add_test(NAME dunevtk_test_writeelement
+              SOURCES test-writeelement.cc
+              CMAKE_GUARD dune-uggrid_FOUND)
