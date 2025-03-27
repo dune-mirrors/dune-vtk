@@ -604,31 +604,19 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
 
   if (order_tri > 1) {
     // 2. edge DOFs on horizontal
-    std::vector< LagrangePoint<K,1> > linePoints1;
-    using Vec1 = typename LagrangePoint<K,1>::Vector;
-    if (order_tri == 2)
-      linePoints1.push_back(LagrangePoint<K,1>{Vec1{0.5}});
-    else {
-      for (int i = 0; i < order_tri-1; ++i)
-        linePoints1.push_back(LagrangePoint<K,1>{Vec1{K(i)/(order_tri-2)}});
-    }
-    embed(linePoints1, std::array{3,5,-4,6,8,-7}, Codim<2>{}, shrink_linexy);
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LexicographicPointSetBuilder<K,1>::buildLine(order_tri-2, linePoints);
+    embed(linePoints, std::array{3,5,-4,6,8,-7}, Codim<2>{}, shrink_linexy);
   }
 
   if (order_quad > 1) {
     // 2. edge DOFs on vertical edges
-    std::vector< LagrangePoint<K,1> > linePoints2;
-    using Vec1 = typename LagrangePoint<K,1>::Vector;
-    if (order_quad == 2)
-      linePoints2.push_back(LagrangePoint<K,1>{Vec1{0.5}});
-    else {
-      for (int i = 0; i < order_quad-1; ++i)
-        linePoints2.push_back(LagrangePoint<K,1>{Vec1{K(i)/(order_quad-2)}});
-    }
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LexicographicPointSetBuilder<K,1>::buildLine(order_quad-2, linePoints);
     if (order_tri == 0)
-      embed(linePoints2, std::array{0}, Codim<2>{}, shrink_linez);
+      embed(linePoints, std::array{0}, Codim<2>{}, shrink_linez);
     else
-      embed(linePoints2, std::array{0,1,2}, Codim<2>{}, shrink_linez);
+      embed(linePoints, std::array{0,1,2}, Codim<2>{}, shrink_linez);
   }
 
   if (order_tri > 2) {
@@ -641,22 +629,7 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
   if (order_tri > 1 && order_quad > 1) {
     // 4. quad face DOFs
     std::vector< LagrangePoint<K,2> > quadPoints;
-    using Vec2 = typename LagrangePoint<K,2>::Vector;
-    if (order_quad == 2 && order_tri == 2)
-      quadPoints.push_back(LagrangePoint<K,2>{Vec2{0.5,0.5}});
-    else if (order_quad == 2) {
-      for (int i = 0; i < order_tri-1; ++i)
-        quadPoints.push_back(LagrangePoint<K,2>{Vec2{K(i)/(order_tri-2),0.5}});
-    }
-    else if (order_tri == 2) {
-      for (int i = 0; i < order_quad-1; ++i)
-        quadPoints.push_back(LagrangePoint<K,2>{Vec2{0.5,K(i)/(order_quad-2)}});
-    }
-    else {
-      for (int j = 0; j < order_quad-1; ++j)
-        for (int i = 0; i < order_tri-1; ++i)
-          quadPoints.push_back(LagrangePoint<K,2>{Vec2{K(i)/(order_tri-2),K(i)/(order_quad-2)}});
-    }
+    LexicographicPointSetBuilder<K,2>::buildQuad(order_tri-2, order_quad-2, quadPoints);
     embed(quadPoints, std::array{0,2,-1}, Codim<1>{}, shrink_quad);
   }
 
@@ -666,6 +639,57 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
     buildWedge(order_tri-3, order_quad-2, prismPoints);
     embed(prismPoints, std::array{0}, Codim<0>{}, shrink_prism);
   }
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildLine (int a, Points& points)
+{
+  static_assert(dim == 1);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+
+  auto coord = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+
+  for (int i = 0; i < a+1; ++i)
+    points.push_back(Point{Vec{coord(i)}});
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildQuad (int a, int b, Points& points)
+{
+  static_assert(dim == 2);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+
+  auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+  auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
+
+  for (int j = 0; j < b+1; ++j)
+    for (int i = 0; i < a+1; ++i)
+      points.push_back(Point{Vec{coord_a(i), coord_b(j)}});
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildHex (int a, int b, int c, Points& points)
+{
+  static_assert(dim == 3);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+
+  auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+  auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
+  auto coord_c = [c](int i) { return c == 0 ? K(0.5) : K(i)/c; };
+
+  for (int k = 0; k < c+1; ++k)
+    for (int j = 0; j < b+1; ++j)
+      for (int i = 0; i < a+1; ++i)
+        points.push_back(Point{Vec{coord_a(i), coord_b(j), coord_c(k)}});
 }
 
 }} // end namespace Dune::Vtk::Impl

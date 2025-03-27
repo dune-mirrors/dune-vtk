@@ -194,6 +194,20 @@ namespace Dune::Vtk
       void buildWedge (int order_tri, int order_quad, Points& points) const;
     };
 
+    template <class K, unsigned int dim>
+    class LexicographicPointSetBuilder
+    {
+    public:
+      template <class Points>
+      static void buildLine(int a, Points& points);
+
+      template <class Points>
+      static void buildQuad(int a, int b, Points& points);
+
+      template <class Points>
+      static void buildHex(int a, int b, int c, Points& points);
+    };
+
   } // end namespace Impl
 } // end namespace Dune::Vtk
 
