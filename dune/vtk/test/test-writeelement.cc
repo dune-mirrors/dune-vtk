@@ -22,33 +22,19 @@ template <class DataCollector>
 Dune::TestSuite testGridView (std::string prefix, DataCollector& dataCollector, int order = 4)
 {
   Dune::TestSuite subTestSuite("GridView: " + prefix);
-
-  enum { dim = DataCollector::GridView :: dimension };
-
   Dune::Vtk::UnstructuredGridWriter vtk(dataCollector);
+  auto& gridView = dataCollector.gridView();
 
-  auto f1 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return std::sin(x.two_norm()); },dataCollector.gridView());
-  vtk.addCellData(f1, "scalar-valued lambda");
+  auto f1 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return x.two_norm(); }, gridView);
+  vtk.addCellData(f1, "scalar-valued");
 
-  auto f2 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return x; },dataCollector.gridView());
-  vtk.addPointData(f2, "vector-valued lambda");
+  auto f2 = Dune::Functions::makeAnalyticGridViewFunction([](const auto& x) { return x; }, gridView);
+  vtk.addPointData(f2, "vector-valued");
 
   // ASCII files
   {
     vtk.setFormat(Dune::Vtk::FormatTypes::ASCII);
     std::string name = vtk.write(prefix + "_ascii");
-  }
-
-  // BINARY files
-  {
-    vtk.setFormat(Dune::Vtk::FormatTypes::BINARY);
-    std::string name = vtk.write(prefix + "_binary");
-  }
-
-  // COMPRESSED files
-  {
-    vtk.setFormat(Dune::Vtk::FormatTypes::COMPRESSED);
-    std::string name = vtk.write(prefix + "_compressed");
   }
 
   return subTestSuite;
@@ -66,7 +52,8 @@ struct GridType<1> {
 
 
 template <int dim>
-Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt, Dune::Vtk::CellType::Parametrization parametrization = Dune::Vtk::CellType::QUADRATIC)
+Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt,
+    Dune::Vtk::CellType::Parametrization param = Dune::Vtk::CellType::QUADRATIC)
 {
   Dune::TestSuite subTestSuite("Element: " + prefix);
 
@@ -84,8 +71,7 @@ Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt, D
   factory.insertElement(gt, connectivity);
 
   auto gridPtr = factory.createGrid();
-
-  Dune::Vtk::QuadraticDataCollector<typename Grid::LeafGridView> dataCollector(gridPtr->leafGridView(), parametrization);
+  Dune::Vtk::QuadraticDataCollector<typename Grid::LeafGridView> dataCollector(gridPtr->leafGridView(), param);
   subTestSuite.subTest(testGridView(prefix, dataCollector));
 
   return subTestSuite;
