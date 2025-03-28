@@ -555,7 +555,11 @@ template <class K>
 void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Points& points) const
 {
   auto refElem = Dune::referenceElement<K,3>(GeometryTypes::prism);
+
+  // flip the y-axis
   auto flip = [](auto x) { x[1] = 1-x[1]; return x; };
+
+  // transform the coordinates by shifting and scaling
   auto shrink_linexy = [order_tri](auto x) { x *= (1-K(2)/order_tri); x += decltype(x)(K(1)/order_tri); return x; };
   auto shrink_linez = [order_quad](auto x) { x *= (1-K(2)/order_quad); x += decltype(x)(K(1)/order_quad); return x; };
   auto shrink_tri = [order_tri](auto x) { x *= (1-K(3)/order_tri); x += decltype(x)(K(1)/order_tri); return x; };
@@ -572,6 +576,8 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
     x += decltype(x){K(1)/order_tri, K(1)/order_tri, K(1)/order_quad};
     return x;
   };
+
+  // embed the point set into a sub-area of a subentity of the prism element
   auto embed = [&](auto const& entityPoints, auto const& perm, auto codim, auto shrink) {
     for (int p : perm) {
       unsigned int s = std::abs(p);
@@ -654,11 +660,16 @@ void LexicographicPointSetBuilder<K,dim>::buildLine (int a, Points& points)
   static_assert(dim == 1);
   using Point = typename Points::value_type;
   using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
 
   auto coord = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
 
-  for (int i = 0; i < a+1; ++i)
-    points.push_back(Point{Vec{coord(i)}});
+  for (int i = 0; i < a+1; ++i) {
+    auto key = (i == 0 || i == a)
+      ? Key(0u + (i > 0), 1, 0)   // vertex
+      : Key(0, 0, i-1);           // edge
+    points.push_back(Point{Vec{coord(i)}, key});
+  }
 }
 
 
@@ -669,13 +680,22 @@ void LexicographicPointSetBuilder<K,dim>::buildQuad (int a, int b, Points& point
   static_assert(dim == 2);
   using Point = typename Points::value_type;
   using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
 
   auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
   auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
 
-  for (int j = 0; j < b+1; ++j)
-    for (int i = 0; i < a+1; ++i)
-      points.push_back(Point{Vec{coord_a(i), coord_b(j)}});
+  for (int j = 0; j < b+1; ++j) {
+    for (int i = 0; i < a+1; ++i) {
+      auto key = ((i == 0 || i == a) && (j == 0 || j == b))
+        ? Key((i > 0) + 2u * (j > 0), 2, 0)  // vertex
+        : (i == 0 || i == a) ? Key(0u + (i > 0), 1, j-1) // left/right edge
+        : (j == 0 || j == b) ? Key(2u + (j > 0), 1, i-1) // bottom/top edge
+        : Key(0, 0, i-1);   // face
+
+      points.push_back(Point{Vec{coord_a(i), coord_b(j)}, key});
+    }
+  }
 }
 
 
@@ -686,15 +706,38 @@ void LexicographicPointSetBuilder<K,dim>::buildHex (int a, int b, int c, Points&
   static_assert(dim == 3);
   using Point = typename Points::value_type;
   using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
 
   auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
   auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
   auto coord_c = [c](int i) { return c == 0 ? K(0.5) : K(i)/c; };
 
-  for (int k = 0; k < c+1; ++k)
-    for (int j = 0; j < b+1; ++j)
-      for (int i = 0; i < a+1; ++i)
-        points.push_back(Point{Vec{coord_a(i), coord_b(j), coord_c(k)}});
+  for (int k = 0; k < c+1; ++k) {
+    for (int j = 0; j < b+1; ++j) {
+      for (int i = 0; i < a+1; ++i) {
+        auto key = ((i == 0 || i == a) && (j == 0 || j == b) && (k == 0 | k == c))
+          ? Key((i > 0) + 2u * (j > 0) + 4u * (k > 0), 3, 0)  // vertex
+          : (i == 0 || i == a) ? Key(0u + (i > 0), 2, (k-1)*(b-1) + (j-1)) // left/right face
+          : (j == 0 || j == b) ? Key(2u + (j > 0), 2, (k-1)*(a-1) + (i-1)) // front/rear face
+          : (k == 0 || k == c) ? Key(4u + (k > 0), 2, (j-1)*(a-1) + (i-1)) // bottom/top face
+          : (i == 0 && j == 0) ? Key(0,1,k-1) // edge 0
+          : (i == a && j == 0) ? Key(1,1,k-1) // edge 1
+          : (i == 0 && j == b) ? Key(2,1,k-1)
+          : (i == a && j == b) ? Key(3,1,k-1)
+          : (i == 0 && k == 0) ? Key(4,1,j-1)
+          : (i == a && k == 0) ? Key(5,1,j-1)
+          : (j == 0 && k == 0) ? Key(6,1,i-1)
+          : (j == b && k == 0) ? Key(7,1,i-1)
+          : (i == 0 && k == c) ? Key(8,1,j-1)
+          : (i == a && k == c) ? Key(9,1,j-1)
+          : (j == 0 && k == c) ? Key(10,1,i-1)
+          : (j == b && k == c) ? Key(11,1,i-1) // edge 11
+          : Key(0, 0, (k-1)*(b-1)*(a-1) + (j-1)*(a-1) + (i-1));   // cell
+
+        points.push_back(Point{Vec{coord_a(i), coord_b(j), coord_c(k)}, key});
+      }
+    }
+  }
 }
 
 }} // end namespace Dune::Vtk::Impl

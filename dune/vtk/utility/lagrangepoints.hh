@@ -131,7 +131,8 @@ namespace Dune::Vtk
       template <class Points>
       void operator()(GeometryType gt, int order, Points& points) const;
 
-    // implementation details
+      // implementation details
+      // ----------------------
 
       // Construct the point set in a triangle element.
       // Loop from the outside to the inside
@@ -168,7 +169,8 @@ namespace Dune::Vtk
       template <class Points>
       void operator() (GeometryType gt, unsigned int order, Points& points) const;
 
-    // implementation details
+      // implementation details
+      // ----------------------
 
       // Construct the point set in the tetrahedron element
       // 1. construct barycentric (index) coordinates
@@ -190,6 +192,9 @@ namespace Dune::Vtk
       // Obtain the VTK DOF index of the node (i,j,k) in the hexahedral element
       static std::pair<int,Key> calcHexKey (int i, int j, int k, std::array<int,3> order);
 
+      // Construct the point set in the prism element
+      // with polynomial order `order_tri` in the triangular faces and along the
+      // z-direction with `order_quad` polynomial order.
       template <class Points>
       void buildWedge (int order_tri, int order_quad, Points& points) const;
     };
@@ -198,12 +203,18 @@ namespace Dune::Vtk
     class LexicographicPointSetBuilder
     {
     public:
+      // equidistant points along the line with `a+1` points.
       template <class Points>
       static void buildLine(int a, Points& points);
 
+      // equidistant points in the quad with `a+1` points along the x-axis and
+      // `b+1` points along the y-axis, lexicographically ordered.
       template <class Points>
       static void buildQuad(int a, int b, Points& points);
 
+      // equidistant points in the hexahedron with `a+1` points along the x-axis,
+      // `b+1` points along the y-axis, and `c+1` points along the z-axis,
+      // lexicographically ordered.
       template <class Points>
       static void buildHex(int a, int b, int c, Points& points);
     };
