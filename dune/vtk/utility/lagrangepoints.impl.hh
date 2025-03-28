@@ -5,6 +5,7 @@
 
 #include <dune/common/exceptions.hh>
 #include <dune/common/version.hh>
+#include <dune/geometry/dimension.hh>
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
@@ -69,6 +70,12 @@ void LagrangePointSetBuilder<K,1>::operator() (GeometryType gt, int order, Point
 {
   assert(gt.isLine());
 
+  if (order == 0) {
+    auto refElem = Dune::referenceElement<K,1>(gt);
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
+    return;
+  }
+
   // Vertex nodes
   points.push_back(LP{Vec{0.0}, Key{0,dim,0}});
   points.push_back(LP{Vec{1.0}, Key{1,dim,0}});
@@ -89,17 +96,22 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,2>::operator() (GeometryType gt, int order, Points& points) const
 {
-  std::size_t nPoints = numLagrangePoints(gt, order);
+  if (order == 0) {
+    auto refElem = Dune::referenceElement<K,2>(gt);
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
+    return;
+  }
 
   if (gt.isTriangle())
-    buildTriangle(nPoints, order, points);
+    buildTriangle(order, points);
   else if (gt.isQuadrilateral())
-    buildQuad(nPoints, order, points);
+    buildQuad(order, order, points);
   else {
     DUNE_THROW(Dune::NotImplemented,
       "Lagrange points not yet implemented for this GeometryType.");
   }
 
+  [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
   assert(points.size() == nPoints);
 }
 
@@ -108,8 +120,9 @@ void LagrangePointSetBuilder<K,2>::operator() (GeometryType gt, int order, Point
 // Loop from the outside to the inside
 template <class K>
   template <class Points>
-void LagrangePointSetBuilder<K,2>::buildTriangle (std::size_t nPoints, int order, Points& points) const
+void LagrangePointSetBuilder<K,2>::buildTriangle (int order, Points& points) const
 {
+  std::size_t nPoints = numLagrangePoints(GeometryTypes::simplex(2), order);
   points.reserve(nPoints);
 
   const int nVertexDOFs = 3;
@@ -187,11 +200,35 @@ void LagrangePointSetBuilder<K,2>::barycentricIndex (int index, std::array<int,3
 // 2. map index tuple to DOF index and LocalKey
 template <class K>
   template <class Points>
-void LagrangePointSetBuilder<K,2>::buildQuad(std::size_t nPoints, int order, Points& points) const
+void LagrangePointSetBuilder<K,2>::buildQuad(int orderx, int ordery, Points& points) const
 {
+  if (orderx == 0 && ordery == 0) {
+    points.push_back(LP{Vec{0.5, 0.5}});
+    return;
+  }
+  else if (orderx == 0) {
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, ordery, linePoints);
+    points.reserve(linePoints.size());
+    for (auto& p : linePoints)
+      points.push_back(LP{Vec{0.5, p.point()[0]}});
+    return;
+  }
+  else if (ordery == 0) {
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, orderx, linePoints);
+    points.reserve(linePoints.size());
+    for (auto& p : linePoints)
+      points.push_back(LP{Vec{p.point()[0], 0.5}});
+    return;
+  }
+
+  std::size_t nPoints = numLagrangePoints(GeometryTypes::line, orderx);
+  nPoints *= numLagrangePoints(GeometryTypes::line, ordery);
   points.resize(nPoints);
 
-  std::array<int,2> orders{order, order};
+  assert(orderx > 0 && ordery > 0);
+  std::array<int,2> orders{orderx, ordery};
   std::array<Vec,4> nodes{Vec{0., 0.}, Vec{1., 0.}, Vec{1., 1.}, Vec{0., 1.}};
 
   for (int n = 0; n <= orders[1]; ++n) {
@@ -262,17 +299,24 @@ template <class K>
   template <class Points>
 void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int order, Points& points) const
 {
-  std::size_t nPoints = numLagrangePoints(gt, order);
+  if (order == 0) {
+    auto refElem = Dune::referenceElement<K,3>(gt);
+    points.push_back(LP{refElem.position(0,0), Key{0,0,0}});
+    return;
+  }
 
   if (gt.isTetrahedron())
-    buildTetra(nPoints, order, points);
+    buildTetra(order, points);
   else if (gt.isHexahedron())
-    buildHex(nPoints, order, points);
+    buildHex(order, points);
+  else if (gt.isPrism())
+    buildWedge(order, order, points);
   else {
     DUNE_THROW(Dune::NotImplemented,
       "Lagrange points not yet implemented for this GeometryType.");
   }
 
+  [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
   assert(points.size() == nPoints);
 }
 
@@ -282,8 +326,9 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
 // 2. obtains the DOF index, LocalKey and actual coordinate from barycentric index
 template <class K>
   template <class Points>
-void LagrangePointSetBuilder<K,3>::buildTetra (std::size_t nPoints, int order, Points& points) const
+void LagrangePointSetBuilder<K,3>::buildTetra (int order, Points& points) const
 {
+  std::size_t nPoints = numLagrangePoints(GeometryTypes::simplex(3), order);
   points.reserve(nPoints);
 
   const int nVertexDOFs = 4;
@@ -396,8 +441,9 @@ void LagrangePointSetBuilder<K,3>::barycentricIndex (int p, std::array<int,4>& b
 // 2. map index tuple to DOF index and LocalKey
 template <class K>
   template <class Points>
-void LagrangePointSetBuilder<K,3>::buildHex (std::size_t nPoints, int order, Points& points) const
+void LagrangePointSetBuilder<K,3>::buildHex (int order, Points& points) const
 {
+  std::size_t nPoints = numLagrangePoints(GeometryTypes::cube(3), order);
   points.resize(nPoints);
 
   std::array<int,3> orders{order, order, order};
@@ -502,6 +548,196 @@ LagrangePointSetBuilder<K,3>::calcHexKey (int i, int j, int k, std::array<int,3>
   dof = offset + (i - 1) + (order[0]-1) * ((j - 1) + (order[1]-1) * ((k - 1)));
   Key innerKey = LagrangePointSetBuilder<K,3>::calcHexKey(i-1,j-1,k-1,{order[0]-2, order[1]-2, order[2]-2}).second;
   return std::make_pair(dof, Key{0, dim-3, innerKey.index()});
+}
+
+template <class K>
+  template <class Points>
+void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Points& points) const
+{
+  auto refElem = Dune::referenceElement<K,3>(GeometryTypes::prism);
+
+  // flip the y-axis
+  auto flip = [](auto x) { x[1] = 1-x[1]; return x; };
+
+  // transform the coordinates by shifting and scaling
+  auto shrink_linexy = [order_tri](auto x) { x *= (1-K(2)/order_tri); x += decltype(x)(K(1)/order_tri); return x; };
+  auto shrink_linez = [order_quad](auto x) { x *= (1-K(2)/order_quad); x += decltype(x)(K(1)/order_quad); return x; };
+  auto shrink_tri = [order_tri](auto x) { x *= (1-K(3)/order_tri); x += decltype(x)(K(1)/order_tri); return x; };
+  auto shrink_quad = [order_tri,order_quad](auto x) {
+    x[0] *= (1-K(2)/order_tri);
+    x[1] *= (1-K(2)/order_quad);
+    x += decltype(x){K(1)/order_tri, K(1)/order_quad};
+    return x;
+  };
+  auto shrink_prism = [order_tri,order_quad](auto x) {
+    x[0] *= (1-K(3)/order_tri);
+    x[1] *= (1-K(3)/order_tri);
+    x[2] *= (1-K(2)/order_quad);
+    x += decltype(x){K(1)/order_tri, K(1)/order_tri, K(1)/order_quad};
+    return x;
+  };
+
+  // embed the point set into a sub-area of a subentity of the prism element
+  auto embed = [&](auto const& entityPoints, auto const& perm, auto codim, auto shrink) {
+    for (int p : perm) {
+      unsigned int s = std::abs(p);
+      constexpr unsigned int c = codim.value;
+      auto geo = refElem.template geometry<c>(s);
+
+      unsigned int i = 0;
+      for (auto& lp : entityPoints) {
+        if (p < 0)
+          points.push_back(LP{Vec{flip(geo.global(shrink(lp.point())))}, Key{s,c,i}});
+        else
+          points.push_back(LP{Vec{geo.global(shrink(lp.point()))}, Key{s,c,i}});
+        i++;
+      }
+    }
+  };
+
+  std::size_t nPoints = numLagrangePoints(GeometryTypes::simplex(2), order_tri);
+  nPoints *= numLagrangePoints(GeometryTypes::line, order_quad);
+  points.reserve(nPoints);
+
+  if (order_tri >= 0 && order_quad >= 0) {
+    // 1. vertex and inner DOFs
+    std::vector< LagrangePoint<K,2> > triPoints;
+    LagrangePointSetBuilder<K,2>{}(GeometryTypes::simplex(2), std::min(order_tri,1), triPoints);
+
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, std::min(order_quad,1), linePoints);
+
+    unsigned int i = 0;
+    for (auto& p0 : linePoints)
+      for (auto& p1 : triPoints)
+        points.push_back(LP{Vec{p1.point()[0], p1.point()[1], p0.point()[0]},Key{i++,3,0}});
+  }
+
+  if (order_tri > 1) {
+    // 2. edge DOFs on horizontal
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LexicographicPointSetBuilder<K,1>::buildLine(order_tri-2, linePoints);
+    embed(linePoints, std::array{3,5,-4,6,8,-7}, Codim<2>{}, shrink_linexy);
+  }
+
+  if (order_quad > 1) {
+    // 2. edge DOFs on vertical edges
+    std::vector< LagrangePoint<K,1> > linePoints;
+    LexicographicPointSetBuilder<K,1>::buildLine(order_quad-2, linePoints);
+    if (order_tri == 0)
+      embed(linePoints, std::array{0}, Codim<2>{}, shrink_linez);
+    else
+      embed(linePoints, std::array{0,1,2}, Codim<2>{}, shrink_linez);
+  }
+
+  if (order_tri > 2) {
+    // 3. triangular face DOFs
+    std::vector< LagrangePoint<K,2> > triPoints;
+    LagrangePointSetBuilder<K,2>{}(GeometryTypes::simplex(2), order_tri-3, triPoints);
+    embed(triPoints, std::array{3,4}, Codim<1>{}, shrink_tri);
+  }
+
+  if (order_tri > 1 && order_quad > 1) {
+    // 4. quad face DOFs
+    std::vector< LagrangePoint<K,2> > quadPoints;
+    LexicographicPointSetBuilder<K,2>::buildQuad(order_tri-2, order_quad-2, quadPoints);
+    embed(quadPoints, std::array{0,2,-1}, Codim<1>{}, shrink_quad);
+  }
+
+  if (order_tri >= 3 && order_quad >= 2) {
+    // 5. volume DOFs
+    std::vector< LagrangePoint<K,3> > prismPoints;
+    buildWedge(order_tri-3, order_quad-2, prismPoints);
+    embed(prismPoints, std::array{0}, Codim<0>{}, shrink_prism);
+  }
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildLine (int a, Points& points)
+{
+  static_assert(dim == 1);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
+
+  auto coord = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+
+  for (int i = 0; i < a+1; ++i) {
+    auto key = (i == 0 || i == a)
+      ? Key(0u + (i > 0), 1, 0)   // vertex
+      : Key(0, 0, i-1);           // edge
+    points.push_back(Point{Vec{coord(i)}, key});
+  }
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildQuad (int a, int b, Points& points)
+{
+  static_assert(dim == 2);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
+
+  auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+  auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
+
+  for (int j = 0; j < b+1; ++j) {
+    for (int i = 0; i < a+1; ++i) {
+      auto key = ((i == 0 || i == a) && (j == 0 || j == b))
+        ? Key((i > 0) + 2u * (j > 0), 2, 0)  // vertex
+        : (i == 0 || i == a) ? Key(0u + (i > 0), 1, j-1) // left/right edge
+        : (j == 0 || j == b) ? Key(2u + (j > 0), 1, i-1) // bottom/top edge
+        : Key(0, 0, i-1);   // face
+
+      points.push_back(Point{Vec{coord_a(i), coord_b(j)}, key});
+    }
+  }
+}
+
+
+template <class K, unsigned int dim>
+  template <class Points>
+void LexicographicPointSetBuilder<K,dim>::buildHex (int a, int b, int c, Points& points)
+{
+  static_assert(dim == 3);
+  using Point = typename Points::value_type;
+  using Vec = typename Point::Vector;
+  using Key = Dune::LocalKey;
+
+  auto coord_a = [a](int i) { return a == 0 ? K(0.5) : K(i)/a; };
+  auto coord_b = [b](int i) { return b == 0 ? K(0.5) : K(i)/b; };
+  auto coord_c = [c](int i) { return c == 0 ? K(0.5) : K(i)/c; };
+
+  for (int k = 0; k < c+1; ++k) {
+    for (int j = 0; j < b+1; ++j) {
+      for (int i = 0; i < a+1; ++i) {
+        auto key = ((i == 0 || i == a) && (j == 0 || j == b) && (k == 0 | k == c))
+          ? Key((i > 0) + 2u * (j > 0) + 4u * (k > 0), 3, 0)  // vertex
+          : (i == 0 || i == a) ? Key(0u + (i > 0), 2, (k-1)*(b-1) + (j-1)) // left/right face
+          : (j == 0 || j == b) ? Key(2u + (j > 0), 2, (k-1)*(a-1) + (i-1)) // front/rear face
+          : (k == 0 || k == c) ? Key(4u + (k > 0), 2, (j-1)*(a-1) + (i-1)) // bottom/top face
+          : (i == 0 && j == 0) ? Key(0,1,k-1) // edge 0
+          : (i == a && j == 0) ? Key(1,1,k-1) // edge 1
+          : (i == 0 && j == b) ? Key(2,1,k-1)
+          : (i == a && j == b) ? Key(3,1,k-1)
+          : (i == 0 && k == 0) ? Key(4,1,j-1)
+          : (i == a && k == 0) ? Key(5,1,j-1)
+          : (j == 0 && k == 0) ? Key(6,1,i-1)
+          : (j == b && k == 0) ? Key(7,1,i-1)
+          : (i == 0 && k == c) ? Key(8,1,j-1)
+          : (i == a && k == c) ? Key(9,1,j-1)
+          : (j == 0 && k == c) ? Key(10,1,i-1)
+          : (j == b && k == c) ? Key(11,1,i-1) // edge 11
+          : Key(0, 0, (k-1)*(b-1)*(a-1) + (j-1)*(a-1) + (i-1));   // cell
+
+        points.push_back(Point{Vec{coord_a(i), coord_b(j), coord_c(k)}, key});
+      }
+    }
+  }
 }
 
 }} // end namespace Dune::Vtk::Impl

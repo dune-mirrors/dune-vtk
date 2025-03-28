@@ -16,11 +16,14 @@
 #include <dune/grid/onedgrid.hh>
 #include <dune/grid/uggrid.hh>
 #include <dune/vtk/vtkwriter.hh>
+#include <dune/vtk/datacollectors/discontinuouslagrangedatacollector.hh>
+#include <dune/vtk/datacollectors/lagrangedatacollector.hh>
 #include <dune/vtk/datacollectors/quadraticdatacollector.hh>
 
 template <class DataCollector>
 Dune::TestSuite testGridView (std::string prefix, DataCollector& dataCollector, int order = 4)
 {
+  std::cout << "Element: " << prefix << std::endl;
   Dune::TestSuite subTestSuite("GridView: " + prefix);
   Dune::Vtk::UnstructuredGridWriter vtk(dataCollector);
   auto& gridView = dataCollector.gridView();
@@ -53,7 +56,7 @@ struct GridType<1> {
 
 template <int dim>
 Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt,
-    Dune::Vtk::CellType::Parametrization param = Dune::Vtk::CellType::QUADRATIC)
+    Dune::Vtk::CellType::Parametrization param)
 {
   Dune::TestSuite subTestSuite("Element: " + prefix);
 
@@ -71,8 +74,15 @@ Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt,
   factory.insertElement(gt, connectivity);
 
   auto gridPtr = factory.createGrid();
-  Dune::Vtk::QuadraticDataCollector<typename Grid::LeafGridView> dataCollector(gridPtr->leafGridView(), param);
-  subTestSuite.subTest(testGridView(prefix, dataCollector));
+  if (param == Dune::Vtk::CellType::QUADRATIC || param == Dune::Vtk::CellType::MULTI_QUADRATIC) {
+    Dune::Vtk::QuadraticDataCollector dataCollector(gridPtr->leafGridView(), param);
+    subTestSuite.subTest(testGridView(prefix, dataCollector));
+  } else if (param == Dune::Vtk::CellType::LAGRANGE) {
+    Dune::Vtk::LagrangeDataCollector dataCollector1(gridPtr->leafGridView(), 4);
+    subTestSuite.subTest(testGridView(prefix, dataCollector1));
+    Dune::Vtk::DiscontinuousLagrangeDataCollector dataCollector2(gridPtr->leafGridView(), 4);
+    subTestSuite.subTest(testGridView("dg-" + prefix, dataCollector2));
+  }
 
   return subTestSuite;
 }
@@ -83,17 +93,28 @@ int main (int argc, char** argv)
 
   Dune::TestSuite test;
 
-  test.subTest(testElement<1>("line", Dune::GeometryTypes::line));
-  test.subTest(testElement<2>("tri", Dune::GeometryTypes::simplex(2)));
-  test.subTest(testElement<2>("quad", Dune::GeometryTypes::cube(2)));
-  test.subTest(testElement<3>("tet", Dune::GeometryTypes::simplex(3)));
-  test.subTest(testElement<3>("hex", Dune::GeometryTypes::cube(3)));
-  test.subTest(testElement<3>("prism", Dune::GeometryTypes::prism));
-  test.subTest(testElement<3>("pyramid", Dune::GeometryTypes::pyramid));
+  // test quadratic elements
+  test.subTest(testElement<1>("line", Dune::GeometryTypes::line, Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<2>("tri", Dune::GeometryTypes::simplex(2), Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<2>("quad", Dune::GeometryTypes::cube(2), Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<3>("tet", Dune::GeometryTypes::simplex(3), Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<3>("hex", Dune::GeometryTypes::cube(3), Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<3>("prism", Dune::GeometryTypes::prism, Dune::Vtk::CellType::QUADRATIC));
+  test.subTest(testElement<3>("pyramid", Dune::GeometryTypes::pyramid, Dune::Vtk::CellType::QUADRATIC));
 
+  // test bi/tri-quadratic elements
   test.subTest(testElement<2>("bi-quad", Dune::GeometryTypes::cube(2), Dune::Vtk::CellType::MULTI_QUADRATIC));
   test.subTest(testElement<3>("tri-hex", Dune::GeometryTypes::cube(3), Dune::Vtk::CellType::MULTI_QUADRATIC));
   test.subTest(testElement<3>("tri-pyramid", Dune::GeometryTypes::pyramid, Dune::Vtk::CellType::MULTI_QUADRATIC));
+
+  // test Lagrange elements
+  test.subTest(testElement<1>("lagrange-line", Dune::GeometryTypes::line, Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<2>("lagrange-tri", Dune::GeometryTypes::simplex(2), Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<2>("lagrange-quad", Dune::GeometryTypes::cube(2), Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<3>("lagrange-tet", Dune::GeometryTypes::simplex(3), Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<3>("lagrange-hex", Dune::GeometryTypes::cube(3), Dune::Vtk::CellType::LAGRANGE));
+  test.subTest(testElement<3>("lagrange-prism", Dune::GeometryTypes::prism, Dune::Vtk::CellType::LAGRANGE));
+  // test.subTest(testElement<3>("lagrange-pyramid", Dune::GeometryTypes::pyramid, Dune::Vtk::CellType::LAGRANGE));
 
   return test.exit();
 }

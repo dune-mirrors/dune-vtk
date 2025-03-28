@@ -2,10 +2,16 @@
 // vi: set et ts=4 sw=2 sts=2:
 #include <config.h>
 
+#include <numeric>
+#include <set>
+#include <sstream>
+
 #include <dune/common/version.hh>
+#include <dune/common/test/testsuite.hh>
 #include <dune/localfunctions/utility/field.hh>
 #include <dune/localfunctions/utility/basisprint.hh>
 
+#include <dune/localfunctions/lagrange/equidistantpoints.hh>
 #include <dune/localfunctions/lagrange/lagrangebasis.hh>
 #include <dune/vtk/utility/lagrangepoints.hh>
 
@@ -36,10 +42,41 @@ typedef double StorageField;
 typedef double ComputeField;
 #endif
 
-template <class Basis,class Points>
-bool test(const Basis &basis, const Points &points, bool verbose)
+template <class Points>
+Dune::TestSuite testPoints(const Dune::GeometryType& gt, const Points& points, int order, bool verbose)
 {
-  bool ret = true;
+  Dune::TestSuite subTestSuite("testPoints");
+
+  auto equidistantPoints = Dune::EquidistantPointSet<typename Points::Field, Points::dimension>{std::size_t(order)};
+  equidistantPoints.build(gt);
+
+  std::set<std::array<int,Points::dimension>> equidistantPointSet;
+  std::set<std::array<int,Points::dimension>> pointSet;
+
+  for (auto& p : equidistantPoints) {
+    std::array<int,Points::dimension> int_point;
+    for (unsigned int i = 0; i < Points::dimension; ++i)
+      int_point[i] = std::round(p.point()[i] * order);
+    equidistantPointSet.insert(int_point);
+  }
+
+  for (auto& p : points) {
+    std::array<int,Points::dimension> int_point;
+    for (unsigned int i = 0; i < Points::dimension; ++i)
+      int_point[i] = std::round(p.point()[i] * order);
+    pointSet.insert(int_point);
+  }
+
+  subTestSuite.check(equidistantPointSet.size() == pointSet.size());
+  subTestSuite.check(equidistantPointSet == pointSet);
+  return subTestSuite;
+}
+
+template <class Basis,class Points>
+Dune::TestSuite test(const Basis &basis, const Points &points, bool verbose)
+{
+  Dune::TestSuite subTestSuite("testBasis");
+
   std::vector< Dune::FieldVector< double, 1 > > y( basis.size() );
   for( unsigned int index = 0; index < points.size(); ++index )
   {
@@ -51,6 +88,7 @@ bool test(const Basis &basis, const Points &points, bool verbose)
     bool first = true;
     for( unsigned int i = 0; i < y.size(); ++i )
     {
+      subTestSuite.check(fabs( y[ i ] - double( i == index ) ) < 1e-10);
       if( fabs( y[ i ] - double( i == index ) ) > 1e-10 )
       {
         if (first) {
@@ -66,21 +104,22 @@ bool test(const Basis &basis, const Points &points, bool verbose)
           std::cout << "         y[ " << i << " ] = " << y[ i ] << " "
                     << "         error : " << fabs( y[ i ] - double( i == index ) )
                     << std::endl;
-        ret = false;
       }
     }
   }
-  return ret;
+  return subTestSuite;
 }
 
 template <Dune::GeometryType::Id geometryId>
-bool test(unsigned int order, bool verbose = false)
+Dune::TestSuite test(unsigned int order, bool verbose = false)
 {
   constexpr Dune::GeometryType geometry = geometryId;
+
+  std::ostringstream oss; oss << geometry;
+  Dune::TestSuite subTestSuite("test[" + oss.str() + "]");
+
   typedef Dune::LagrangeBasisFactory<Dune::Vtk::LagrangePointSet, geometry.dim(), StorageField, ComputeField> BasisFactory;
   typedef Dune::LagrangeCoefficientsFactory<Dune::Vtk::LagrangePointSet, geometry.dim(), double> LagrangeCoefficientsFactory;
-
-  bool ret = true;
 
   for (unsigned int o = 0; o <= order; ++o)
   {
@@ -92,7 +131,8 @@ bool test(unsigned int order, bool verbose = false)
     std::cout << "Testing " << geometry << " with order " << o << std::endl;
     typename BasisFactory::Object &basis = *BasisFactory::template create<geometry>(o);
 
-    ret |= test(basis,*pointsPtr,verbose);
+    subTestSuite.subTest(test(basis,*pointsPtr,verbose));
+    subTestSuite.subTest(testPoints(geometry, *pointsPtr, o, verbose));
 
     // define the macro TEST_OUTPUT_FUNCTIONS to output files containing functions and
     // derivatives in a human readabible form (aka LaTeX source)
@@ -108,12 +148,7 @@ bool test(unsigned int order, bool verbose = false)
     BasisFactory::release( &basis );
   }
 
-  if (verbose)
-    std::cout << std::endl << std::endl << std::endl;
-  if (!ret) {
-    std::cout << "   FAILED !" << std::endl;
-  }
-  return ret;
+  return subTestSuite;
 }
 
 #ifdef CHECKDIM
@@ -147,25 +182,25 @@ int main ( int argc, char **argv )
 #ifdef TOPOLOGY
   return (test<TOPOLOGY>(order) ? 0 : 1 );
 #else
-  bool tests = true;
+  Dune::TestSuite testSuite;
 
 #ifdef CHECKDIM1
-  tests &= test<GeometryTypes::cube(1)>(order); // line
-  tests &= test<GeometryTypes::simplex(1)>(order); // line
+  testSuite.subTest(test<GeometryTypes::cube(1)>(order)); // line
+  testSuite.subTest(test<GeometryTypes::simplex(1)>(order)); // line
 #endif
 
 #ifdef CHECKDIM2
-  tests &= test<GeometryTypes::cube(2)>(order); // quad
-  tests &= test<GeometryTypes::simplex(2)>(order); // triangle
+  testSuite.subTest(test<GeometryTypes::cube(2)>(order)); // quad
+  testSuite.subTest(test<GeometryTypes::simplex(2)>(order)); // triangle
 #endif
 
 #ifdef CHECKDIM3
-  tests &= test<GeometryTypes::cube(3)>(order); // hexahedron
-  // tests &= test<GeometryTypes::prism>(order);
-  // tests &= test<GeometryTypes::pyramid>(order);
-  tests &= test<GeometryTypes::simplex(3)>(order);
+  testSuite.subTest(test<GeometryTypes::cube(3)>(order)); // hexahedron
+  testSuite.subTest(test<GeometryTypes::prism>(order));
+  // testSuite.subTest(test<GeometryTypes::pyramid>(order));
+  testSuite.subTest(test<GeometryTypes::simplex(3)>(order));
 #endif
 
-  return (tests ? 0 : 1);
+  return testSuite.exit();
 #endif // TOPOLOGY
 }
