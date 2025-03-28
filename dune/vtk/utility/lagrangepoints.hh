@@ -197,6 +197,9 @@ namespace Dune::Vtk
       // z-direction with `order_quad` polynomial order.
       template <class Points>
       void buildWedge (int order_tri, int order_quad, Points& points) const;
+
+      template <class Points>
+      void buildPyramid (int order, Points& points) const;
     };
 
     template <class K, unsigned int dim>

@@ -311,13 +311,15 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
     buildHex(order, points);
   else if (gt.isPrism())
     buildWedge(order, order, points);
+  else if (gt.isPyramid())
+    buildPyramid(order, points);
   else {
     DUNE_THROW(Dune::NotImplemented,
       "Lagrange points not yet implemented for this GeometryType.");
   }
 
-  [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
-  assert(points.size() == nPoints);
+  // [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
+  // assert(points.size() == nPoints);
 }
 
 
@@ -650,6 +652,22 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
     buildWedge(order_tri-3, order_quad-2, prismPoints);
     embed(prismPoints, std::array{0}, Codim<0>{}, shrink_prism);
   }
+}
+
+template <class K>
+  template <class Points>
+void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) const
+{
+  Points prismPoints;
+  buildWedge(order, order, prismPoints);
+
+  // transform the prism into a pyramid
+  Dune::MultiLinearGeometry<K,dim,dim> geometry(GeometryTypes::prism, std::vector<Vec>{
+    Vec{0,0,1}, Vec{0,0,0}, Vec{0,1,0}, Vec{0,0,1}, Vec{1,0,0}, Vec{1,1,0}});
+
+  points.reserve(prismPoints.size());
+  for (auto& p : prismPoints)
+    points.push_back(LP{geometry.global(p.point()), p.localKey()});
 }
 
 

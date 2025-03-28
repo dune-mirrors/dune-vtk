@@ -350,7 +350,7 @@ CellType::CellType (GeometryType const& t, Parametrization parametrization)
       noPermutation_ = false;
       break; }
     case LAGRANGE: {
-      type_ = LAGRANGE_PYRAMID;
+      type_ = LAGRANGE_WEDGE; // Represent a pyramid as a prism.
       break; }
     default:
       type_ = UNKNOWN;

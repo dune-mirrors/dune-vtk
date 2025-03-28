@@ -201,7 +201,7 @@ namespace Dune::Vtk
       LAGRANGE_TETRAHEDRON  = 71,
       LAGRANGE_HEXAHEDRON   = 72,
       LAGRANGE_WEDGE        = 73,
-      LAGRANGE_PYRAMID      = 74,
+      LAGRANGE_PYRAMID      = 74, // not implemented by VTK
     };
 
   public:
