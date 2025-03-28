@@ -559,7 +559,7 @@ void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) cons
 {
   std::size_t nPointsTet = numLagrangePoints(GeometryTypes::simplex(3), order);
   Points tetraPoints;
-  buildTetra(nPointsTet, order, tetraPoints);
+  buildTetra(order, tetraPoints);
 
   auto refElem = Dune::referenceElement<K,3>(GeometryTypes::pyramid);
   Dune::AffineGeometry<K,3,3> left(GeometryTypes::simplex(3),
