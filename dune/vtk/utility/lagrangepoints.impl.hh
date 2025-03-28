@@ -2,10 +2,13 @@
 
 #include <cassert>
 #include <array>
+#include <limits>
+#include <vector>
 
 #include <dune/common/exceptions.hh>
 #include <dune/common/version.hh>
 #include <dune/geometry/dimension.hh>
+#include <dune/geometry/multilineargeometry.hh>
 #include <dune/geometry/type.hh>
 #include <dune/localfunctions/lagrange/equidistantpoints.hh>
 
@@ -317,9 +320,6 @@ void LagrangePointSetBuilder<K,3>::operator() (GeometryType gt, unsigned int ord
     DUNE_THROW(Dune::NotImplemented,
       "Lagrange points not yet implemented for this GeometryType.");
   }
-
-  // [[maybe_unused]] std::size_t nPoints = numLagrangePoints(gt, order);
-  // assert(points.size() == nPoints);
 }
 
 
@@ -662,7 +662,9 @@ void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) cons
   buildWedge(order, order, prismPoints);
 
   // transform the prism into a pyramid
-  Dune::MultiLinearGeometry<K,dim,dim> geometry(GeometryTypes::prism, std::vector<Vec>{
+  using F = std::conditional_t<std::numeric_limits<K>::is_specialized, K, double>;
+  // NOTE: K=GMPField is currently not supported by MultiLinearGeometry
+  Dune::MultiLinearGeometry<F,dim,dim> geometry(GeometryTypes::prism, std::vector<Vec>{
     Vec{0,0,1}, Vec{0,0,0}, Vec{0,1,0}, Vec{0,0,1}, Vec{1,0,0}, Vec{1,1,0}});
 
   points.reserve(prismPoints.size());
