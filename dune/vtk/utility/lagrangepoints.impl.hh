@@ -601,9 +601,10 @@ void LagrangePointSetBuilder<K,3>::buildWedge (int order_tri, int order_quad, Po
     std::vector< LagrangePoint<K,1> > linePoints;
     LagrangePointSetBuilder<K,1>{}(GeometryTypes::line, std::min(order_quad,1), linePoints);
 
+    unsigned int i = 0;
     for (auto& p0 : linePoints)
       for (auto& p1 : triPoints)
-        points.push_back(LP{Vec{p1.point()[0], p1.point()[1], p0.point()[0]},Key{0,3,0}});
+        points.push_back(LP{Vec{p1.point()[0], p1.point()[1], p0.point()[0]},Key{i++,3,0}});
   }
 
   if (order_tri > 1) {
