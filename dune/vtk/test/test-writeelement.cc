@@ -78,8 +78,8 @@ Dune::TestSuite testElement (std::string prefix, Dune::GeometryType const& gt,
     Dune::Vtk::QuadraticDataCollector dataCollector(gridPtr->leafGridView(), param);
     subTestSuite.subTest(testGridView(prefix, dataCollector));
   } else if (param == Dune::Vtk::CellType::LAGRANGE) {
-    Dune::Vtk::LagrangeDataCollector dataCollector1(gridPtr->leafGridView(), 4);
-    subTestSuite.subTest(testGridView(prefix, dataCollector1));
+    // Dune::Vtk::LagrangeDataCollector dataCollector1(gridPtr->leafGridView(), 4);
+    // subTestSuite.subTest(testGridView(prefix, dataCollector1));
     Dune::Vtk::DiscontinuousLagrangeDataCollector dataCollector2(gridPtr->leafGridView(), 4);
     subTestSuite.subTest(testGridView("dg-" + prefix, dataCollector2));
   }

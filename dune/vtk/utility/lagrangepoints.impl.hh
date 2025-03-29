@@ -661,10 +661,7 @@ void LagrangePointSetBuilder<K,3>::buildPyramid (int order, Points& points) cons
   Points prismPoints;
   buildWedge(order, order, prismPoints);
 
-  // transform the prism into a pyramid
-  using F = std::conditional_t<std::numeric_limits<K>::is_specialized, K, double>;
-  // NOTE: K=GMPField is currently not supported by MultiLinearGeometry
-  Dune::MultiLinearGeometry<F,dim,dim> geometry(GeometryTypes::prism, std::vector<Vec>{
+  Dune::MultiLinearGeometry<K,dim,dim> geometry(GeometryTypes::prism, std::vector<Vec>{
     Vec{0,0,1}, Vec{0,0,0}, Vec{0,1,0}, Vec{0,0,1}, Vec{1,0,0}, Vec{1,1,0}});
 
   points.reserve(prismPoints.size());
