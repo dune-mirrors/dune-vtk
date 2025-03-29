@@ -38,7 +38,9 @@
 #if HAVE_GMP
 typedef Dune::GMPField<128> StorageField;
 typedef Dune::GMPField<512> ComputeField;
+#if !HAVE_GMPXX && !HAVE_MPFR
 double round (mpf_class const& value) { return std::round(value.get_d()); }
+#endif
 #else
 typedef double StorageField;
 typedef double ComputeField;
@@ -60,14 +62,14 @@ Dune::TestSuite testPoints(const Dune::GeometryType& gt, const Points& points, i
   for (auto& p : equidistantPoints) {
     std::array<int,Points::dimension> int_point;
     for (unsigned int i = 0; i < Points::dimension; ++i)
-      int_point[i] = round(p.point()[i] * order);
+      int_point[i] = int(round(p.point()[i] * order));
     equidistantPointSet.insert(int_point);
   }
 
   for (auto& p : points) {
     std::array<int,Points::dimension> int_point;
     for (unsigned int i = 0; i < Points::dimension; ++i)
-      int_point[i] = round(p.point()[i] * order);
+      int_point[i] = int(round(p.point()[i] * order));
     pointSet.insert(int_point);
   }
 
