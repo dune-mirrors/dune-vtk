@@ -19,6 +19,7 @@
 
 #include <dune/grid/geometrygrid.hh>
 #include <dune/grid/yaspgrid.hh>
+#include <dune/vtk/datacollectors/celltypedatacollector.hh>
 #include <dune/vtk/datacollectors/yaspdatacollector.hh>
 
 namespace Dune::Vtk
@@ -29,7 +30,7 @@ namespace Dune::Vtk
     template <class GridView, class Grid>
     struct VtkWriterImpl
     {
-      using type = Vtk::UnstructuredGridWriter<GridView>;
+      using type = Vtk::UnstructuredGridWriter<GridView, Vtk::CellTypeDataCollector<GridView>>;
     };
   }
 

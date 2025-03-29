@@ -4,7 +4,7 @@
 #include <map>
 #include <vector>
 
-#include <dune/geometry/referenceelements.hh>
+#include <dune/geometry/referenceelement.hh>
 #include <dune/grid/common/partitionset.hh>
 #include <dune/grid/common/mcmgmapper.hh>
 #include <dune/vtk/types.hh>
@@ -27,7 +27,7 @@ namespace Dune::Vtk
       auto pointSetLayout = [&](Dune::GeometryType gt, int dimgrid) -> unsigned int {
         if (gt.dim()==dim)
         {
-          auto refElem = referenceElement<double,dim>(gt);
+          auto refElem = Dune::referenceElement<double,dim>(gt);
           return pointSets_.at(gt).size() - refElem.size(dim);
         }
         else if (gt.dim()==0)

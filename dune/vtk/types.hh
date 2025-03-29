@@ -165,6 +165,7 @@ namespace Dune::Vtk
     };
 
     enum Type : std::uint8_t {
+      UNKNOWN               = 0,
       // Linear VTK cell types
       VERTEX                = 1,
       /* POLY_VERTEX        = 2, // not supported */
@@ -191,6 +192,7 @@ namespace Dune::Vtk
       // Multi-quadratic cell types
       BIQUADRATIC_QUAD      = 28,
       TRIQUADRATIC_HEXAHEDRON = 29,
+      BIQUADRATIC_TRIANGLE  = 34,
       TRIQUADRATIC_PYRAMID  = 37,
       // Arbitrary order Lagrange elements
       LAGRANGE_CURVE        = 68,
@@ -209,6 +211,11 @@ namespace Dune::Vtk
     std::uint8_t type () const
     {
       return type_;
+    }
+
+    int layout (int dim) const
+    {
+      return layout_[dim];
     }
 
     /// Return a permutation of Dune element vertices to conform to VTK element numbering
@@ -230,6 +237,7 @@ namespace Dune::Vtk
 
   private:
     std::uint8_t type_;
+    std::vector<int> layout_; // number of nodes for each dimension
     std::vector<int> permutation_;
     bool noPermutation_ = true;
   };
