@@ -20,6 +20,7 @@
 #include <dune/vtk/types.hh>
 #include <dune/vtk/vtkwriter.hh>
 #include <dune/vtk/datacollectors/celltypedatacollector.hh>
+#include <dune/vtk/datacollectors/discontinuouslagrangedatacollector.hh>
 #include <dune/vtk/datacollectors/subdivisiondatacollector.hh>
 
 #include <doc/grids/gridfactory/hybridtestgrids.hh>
@@ -91,6 +92,12 @@ void testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView co
     Dune::Vtk::SubdivisionDataCollector<GridView> dataCollector4(gridView, Dune::RefinementIntervals(2), Dune::Vtk::Subdivision::TRIANGULATION);
     testDataCollector(prefix + "-triangulate1", vtkChecker, dataCollector4);
   }
+
+  {
+    Dune::Vtk::DiscontinuousLagrangeDataCollector dataCollector(gridView, 4);
+    testDataCollector(prefix + "-lagrangedg", vtkChecker, dataCollector);
+  }
+
 }
 
 template <class Grid>

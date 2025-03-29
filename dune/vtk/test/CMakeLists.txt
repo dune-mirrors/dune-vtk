@@ -20,4 +20,4 @@ dune_add_test(NAME dunevtk_test_vtkwriter
 
 dune_add_test(NAME dunevtk_test_writeelement
               SOURCES test-writeelement.cc
-              CMAKE_GUARD dune-uggrid_FOUND)
+              CMAKE_GUARD "dune-functions_FOUND AND dune-uggrid_FOUND")
