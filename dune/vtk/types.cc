@@ -177,142 +177,199 @@ GeometryType to_geometry (std::uint8_t cell)
 
 
 CellType::CellType (GeometryType const& t, Parametrization parametrization)
-  : noPermutation_(true)
+  : type_(Type::UNKNOWN)
+  , layout_(t.dim()+1, 0)
+  , noPermutation_(true)
 {
-  if (parametrization == LINEAR) {
-    if (t.isVertex()) {
-      type_ = VERTEX;
-      permutation_ = {0};
-    }
-    else if (t.isLine()) {
+  if (t.isVertex()) {
+    type_ = VERTEX;
+    layout_ = {1};
+    permutation_ = {0};
+  }
+  else if (t.isLine()) {
+    switch (parametrization) {
+    case LINEAR: {
       type_ = LINE;
+      layout_ = {1,0};
       permutation_ = {0,1};
-    }
-    else if (t.isTriangle()) {
-      type_ = TRIANGLE;
-      permutation_ = {0,1,2};
-    }
-    else if (t.isQuadrilateral()) {
-      type_ = QUAD;
-      permutation_ = {0,1,3,2};
-      noPermutation_ = false;
-    }
-    else if (t.isTetrahedron()) {
-      type_ = TETRA;
-      permutation_ = {0,1,2,3};
-    }
-    else if (t.isHexahedron()) {
-      type_ = HEXAHEDRON;
-      permutation_ = {0,1,3,2,4,5,7,6};
-      noPermutation_ = false;
-    }
-    else if (t.isPrism()) {
-      type_ = WEDGE;
-      permutation_ = {0,2,1,3,5,4};
-      noPermutation_ = false;
-    }
-    else if (t.isPyramid()) {
-      type_ = PYRAMID;
-      permutation_ = {0,1,3,2,4};
-      noPermutation_ = false;
-    }
-    else if (t.isNone() && t.dim() == 1) {
-      type_ = LINE;
-      permutation_ = {0,1};
-    }
-    else if (t.isNone() && t.dim() == 2) {
-      type_ = POLYGON;
-      permutation_ = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19};
-    }
-    else {
-      std::cerr << "Geometry Type not supported by VTK!\n";
-      std::abort();
-    }
-  } else if (parametrization == QUADRATIC) {
-    if (t.isLine()) {
+      break; }
+    case QUADRATIC:
+    case MULTI_QUADRATIC: {
       type_ = QUADRATIC_EDGE;
+      layout_ = {1,1};
       permutation_ = {0,1, 0};
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_CURVE;
+      break; }
+    default:
+      type_ = UNKNOWN;
     }
-    else if (t.isTriangle()) {
+  }
+  else if (t.isTriangle()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = TRIANGLE;
+      layout_ = {1,0,0};
+      permutation_ = {0,1,2};
+      break; }
+    case QUADRATIC: {
       type_ = QUADRATIC_TRIANGLE;
+      layout_ = {1,1,0};
       permutation_ = {0,1,2, 0,2,1};
       noPermutation_ = false;
+      break; }
+    case MULTI_QUADRATIC: {
+      type_ = BIQUADRATIC_TRIANGLE;
+      layout_ = {1,1,1};
+      permutation_ = {0,1,2, 0,2,1, 0};
+      noPermutation_ = false;
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_TRIANGLE;
+      break; }
+    default:
+      type_ = UNKNOWN;
     }
-    else if (t.isQuadrilateral()) {
+  }
+  else if (t.isQuadrilateral()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = QUAD;
+      layout_ = {1,0,0};
+      permutation_ = {0,1,3,2};
+      noPermutation_ = false;
+      break; }
+    case QUADRATIC: {
       type_ = QUADRATIC_QUAD;
+      layout_ = {1,1,0};
       permutation_ = {0,1,3,2, 2,1,3,0};
       noPermutation_ = false;
-    }
-    else if (t.isTetrahedron()) {
-      type_ = QUADRATIC_TETRA;
-      permutation_ = {0,1,2,3, 0,2,1,3,4,5};
-      noPermutation_ = false;
-    }
-    else if (t.isHexahedron()) {
-      type_ = QUADRATIC_HEXAHEDRON;
-      permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2};
-      noPermutation_ = false;
-    }
-    else if (t.isPrism()) {
-      type_ = QUADRATIC_WEDGE;
-      permutation_ = {0,2,1,3,5,4, 4,5,3,7,8,6,0,2,1}; // vertices, edges
-      noPermutation_ = false;
-    }
-    else if (t.isPyramid()) {
-      type_ = QUADRATIC_PYRAMID;
-      permutation_ = {0,1,3,2,4, 2,1,3,0,4,5,7,6}; // vertices, edges
-      noPermutation_ = false;
-    }
-    else {
-      std::cerr << "Geometry Type " << t << " not supported by QUADRATIC VTK!\n";
-      std::abort();
-    }
-  } else if (parametrization == MULTI_QUADRATIC) { // bi-quadratic, tri-quadratic
-    if (t.isQuadrilateral()) {
+      break; }
+    case MULTI_QUADRATIC: {
       type_ = BIQUADRATIC_QUAD;
+      layout_ = {1,1,1};
       permutation_ = {0,1,3,2, 2,1,3,0, 0}; // vertices, edges, cells
       noPermutation_ = false;
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_QUADRILATERAL;
+      break; }
+    default:
+      type_ = UNKNOWN;
     }
-    else if (t.isHexahedron()) {
+  }
+  else if (t.isTetrahedron()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = TETRA;
+      layout_ = {1,0,0,0};
+      permutation_ = {0,1,2,3};
+      break; }
+    case QUADRATIC:
+    case MULTI_QUADRATIC: {
+      type_ = QUADRATIC_TETRA;
+      layout_ = {1,1,0,0};
+      permutation_ = {0,1,2,3, 0,2,1,3,4,5};
+      noPermutation_ = false;
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_TETRAHEDRON;
+      break; }
+    default:
+      type_ = UNKNOWN;
+    }
+  }
+  else if (t.isHexahedron()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = HEXAHEDRON;
+      layout_ = {1,0,0,0};
+      permutation_ = {0,1,3,2,4,5,7,6};
+      noPermutation_ = false;
+      break; }
+    case QUADRATIC: {
+      type_ = QUADRATIC_HEXAHEDRON;
+      layout_ = {1,1,0,0};
+      permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2};
+      noPermutation_ = false;
+      break; }
+    case MULTI_QUADRATIC: {
       type_ = TRIQUADRATIC_HEXAHEDRON;
+      layout_ = {1,1,1,1};
       permutation_ = {0,1,3,2,4,5,7,6, 6,5,7,4,10,9,11,8,0,1,3,2, 0,1,2,3,4,5, 0}; // vertices, edges, faces, cells
       noPermutation_ = false;
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_HEXAHEDRON;
+      break; }
+    default:
+      type_ = UNKNOWN;
     }
-    else if (t.isPyramid()) {
+  }
+  else if (t.isPrism()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = WEDGE;
+      layout_ = {1,0,0,0};
+      permutation_ = {0,2,1,3,5,4};
+      noPermutation_ = false;
+      break; }
+    case QUADRATIC:
+    case MULTI_QUADRATIC: {
+      type_ = QUADRATIC_WEDGE;
+      layout_ = {1,1,0,0};
+      permutation_ = {0,2,1,3,5,4, 4,5,3,7,8,6,0,2,1}; // vertices, edges
+      noPermutation_ = false;
+      break; }
+    case LAGRANGE: {
+      type_ = LAGRANGE_WEDGE;
+      break; }
+    default:
+      type_ = UNKNOWN;
+    }
+  }
+  else if (t.isPyramid()) {
+    switch (parametrization) {
+    case LINEAR: {
+      type_ = PYRAMID;
+      layout_ = {1,0,0,0};
+      permutation_ = {0,1,3,2,4};
+      noPermutation_ = false;
+      break; }
+    case QUADRATIC: {
+      type_ = QUADRATIC_PYRAMID;
+      layout_ = {1,1,0,0};
+      permutation_ = {0,1,3,2,4, 2,1,3,0,4,5,7,6}; // vertices, edges
+      noPermutation_ = false;
+      break; }
+    case MULTI_QUADRATIC: {
       type_ = TRIQUADRATIC_PYRAMID;
+      layout_ = {1,1,1,1};
       permutation_ = {0,1,3,2,4, 2,1,3,0,4,5,7,6, 0,3,2,4,1, 0}; // vertices, edges, faces, cells
       noPermutation_ = false;
-    }
-    else {
-      std::cerr << "Geometry Type " << t << " not supported by BI/TRI-QUADRATIC VTK!\n";
-      std::abort();
-    }
-  } else if (parametrization == LAGRANGE) {
-    if (t.isLine()) {
-      type_ = LAGRANGE_CURVE;
-    }
-    else if (t.isTriangle()) {
-      type_ = LAGRANGE_TRIANGLE;
-    }
-    else if (t.isQuadrilateral()) {
-      type_ = LAGRANGE_QUADRILATERAL;
-    }
-    else if (t.isTetrahedron()) {
-      type_ = LAGRANGE_TETRAHEDRON;
-    }
-    else if (t.isHexahedron()) {
-      type_ = LAGRANGE_HEXAHEDRON;
-    }
-    else if (t.isPrism()) {
-      type_ = LAGRANGE_WEDGE;
-    }
-    else if (t.isPyramid()) {
+      break; }
+    case LAGRANGE: {
       type_ = LAGRANGE_PYRAMID;
+      break; }
+    default:
+      type_ = UNKNOWN;
     }
-    else {
-      std::cerr << "Geometry Type not supported by VTK!\n";
-      std::abort();
-    }
+  }
+  else if (t.isNone() && t.dim() == 1) {
+    type_ = LINE;
+    layout_ = {1,0};
+    permutation_ = {0,1};
+  }
+  else if (t.isNone() && t.dim() == 2) {
+    type_ = POLYGON;
+    layout_ = {1,0,0};
+    permutation_ = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19};
+  }
+
+  if (type_ == UNKNOWN) {
+    std::cerr << "Geometry Type " << t << " not supported by VTK!\n";
+    std::abort();
   }
 }
 
