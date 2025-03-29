@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include <dune/common/quadmath.hh>
+#include <dune/common/gmpfield.hh>
 #include <dune/common/version.hh>
 #include <dune/common/test/testsuite.hh>
 #include <dune/localfunctions/utility/field.hh>
@@ -35,13 +36,15 @@
  * activate this function.
  */
 
-#if HAVE_QUADMATH
-typedef Dune::Float128 StorageField;
-typedef Dune::Float128 ComputeField;
+#if HAVE_GMP
+typedef Dune::GMPField<128> StorageField;
+typedef Dune::GMPField<512> ComputeField;
+double round (mpf_class const& value) { return std::round(value.get_d()); }
 #else
 typedef double StorageField;
 typedef double ComputeField;
 #endif
+
 
 template <class Points>
 Dune::TestSuite testPoints(const Dune::GeometryType& gt, const Points& points, int order, bool verbose)
