@@ -6,7 +6,6 @@
 #include <set>
 #include <sstream>
 
-#include <dune/common/quadmath.hh>
 #include <dune/common/gmpfield.hh>
 #include <dune/common/version.hh>
 #include <dune/common/test/testsuite.hh>
