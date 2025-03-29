@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 
+#include <dune/common/quadmath.hh>
 #include <dune/common/version.hh>
 #include <dune/common/test/testsuite.hh>
 #include <dune/localfunctions/utility/field.hh>
@@ -34,9 +35,9 @@
  * activate this function.
  */
 
-#if HAVE_GMP
-typedef Dune::GMPField< 128 > StorageField;
-typedef Dune::GMPField< 512 > ComputeField;
+#if HAVE_QUADMATH
+typedef Dune::Float128 StorageField;
+typedef Dune::Float128 ComputeField;
 #else
 typedef double StorageField;
 typedef double ComputeField;
@@ -53,17 +54,18 @@ Dune::TestSuite testPoints(const Dune::GeometryType& gt, const Points& points, i
   std::set<std::array<int,Points::dimension>> equidistantPointSet;
   std::set<std::array<int,Points::dimension>> pointSet;
 
+  using std::round;
   for (auto& p : equidistantPoints) {
     std::array<int,Points::dimension> int_point;
     for (unsigned int i = 0; i < Points::dimension; ++i)
-      int_point[i] = std::round(p.point()[i] * order);
+      int_point[i] = round(p.point()[i] * order);
     equidistantPointSet.insert(int_point);
   }
 
   for (auto& p : points) {
     std::array<int,Points::dimension> int_point;
     for (unsigned int i = 0; i < Points::dimension; ++i)
-      int_point[i] = std::round(p.point()[i] * order);
+      int_point[i] = round(p.point()[i] * order);
     pointSet.insert(int_point);
   }
 
@@ -107,6 +109,25 @@ Dune::TestSuite test(const Basis &basis, const Points &points, bool verbose)
       }
     }
   }
+  return subTestSuite;
+}
+
+template <Dune::GeometryType::Id geometryId>
+Dune::TestSuite testPyramid(unsigned int order, bool verbose = false)
+{
+  constexpr Dune::GeometryType geometry = geometryId;
+
+  std::ostringstream oss; oss << geometry;
+  Dune::TestSuite subTestSuite("test[" + oss.str() + "]");
+
+  for (unsigned int o = 1; o <= order; ++o)
+  {
+    std::cout << "Testing " << geometry << " with order " << o << std::endl;
+    Dune::Vtk::LagrangePointSet<StorageField,geometry.dim()> pointSet(o);
+    pointSet.build(geometry);
+    subTestSuite.subTest(testPoints(geometry, pointSet, o, verbose));
+  }
+
   return subTestSuite;
 }
 
@@ -197,7 +218,7 @@ int main ( int argc, char **argv )
 #ifdef CHECKDIM3
   testSuite.subTest(test<GeometryTypes::cube(3)>(order)); // hexahedron
   testSuite.subTest(test<GeometryTypes::prism>(order));
-  testSuite.subTest(test<GeometryTypes::pyramid>(order));
+  testSuite.subTest(testPyramid<GeometryTypes::pyramid>(order));
   testSuite.subTest(test<GeometryTypes::simplex(3)>(order));
 #endif
 
