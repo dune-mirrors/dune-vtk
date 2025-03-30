@@ -67,7 +67,7 @@ namespace Dune::Vtk
      **/
     std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
-    /// Attach point data to the writer, \see Vtk::Function for possible arguments
+    /// Attach point data to the writer, \see Vtk::GridFunction for possible arguments
     template <class Function, class... Args>
     PvdWriter& addPointData (Function const& fct, Args&&... args)
     {
@@ -75,7 +75,7 @@ namespace Dune::Vtk
       return *this;
     }
 
-    /// Attach cell data to the writer, \see Vtk::Function for possible arguments
+    /// Attach cell data to the writer, \see Vtk::GridFunction for possible arguments
     template <class Function, class... Args>
     PvdWriter& addCellData (Function const& fct, Args&&... args)
     {

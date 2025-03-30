@@ -23,14 +23,14 @@ namespace Dune
                                            pybind11::class_< Writer, options... > cls )
     {
       using GridView = typename Writer::GridView;
-      using VirtualizedGF = Dune::Vtk::Function<GridView>;
+      using VirtualizedGF = Dune::Vtk::GridFunction<GridView>;
 
       cls.def( pybind11::init( [] ( GridView &grid,
                Vtk::FormatTypes format,
                Vtk::DataTypes datatype,
                Vtk::DataTypes headertype,
                pybind11::kwargs kwargs) {
-        return new Writer( grid, format, datatype, headertype ); 
+        return new Writer( grid, format, datatype, headertype );
         }), pybind11::arg("grid"),
             pybind11::arg("format") = Vtk::FormatTypes::BINARY,
             pybind11::arg("datatype") = Vtk::DataTypes::FLOAT32,
@@ -80,7 +80,7 @@ namespace Dune
         );
       cls.def( "addPointData",
           [] ( Writer &writer, VirtualizedGF &f,
-               std::string &name, 
+               std::string &name,
                std::vector<int> &components,
                RangeTypes range, DataTypes data
              ) {
@@ -144,7 +144,7 @@ namespace Dune
         );
       cls.def( "addCellData",
           [] ( Writer &writer, VirtualizedGF &f,
-               std::string &name, 
+               std::string &name,
                std::vector<int> &components,
                RangeTypes range, DataTypes data
              ) {

@@ -79,7 +79,7 @@ namespace Dune::Vtk
      **/
     virtual std::string write (std::string const& fn, std::optional<std::string> dir = {}) const override;
 
-    /// Attach point data to the writer, \see VtkFunction for possible arguments
+    /// Attach point data to the writer, \see Vtk::GridFunction for possible arguments
     template <class Function, class... Args>
     TimeseriesWriter& addPointData (Function const& fct, Args&&... args)
     {
@@ -87,7 +87,7 @@ namespace Dune::Vtk
       return *this;
     }
 
-    /// Attach cell data to the writer, \see Vtk::Function for possible arguments
+    /// Attach cell data to the writer, \see Vtk::GridFunction for possible arguments
     template <class Function, class... Args>
     TimeseriesWriter& addCellData (Function const& fct, Args&&... args)
     {

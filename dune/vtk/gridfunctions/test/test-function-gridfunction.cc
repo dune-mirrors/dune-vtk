@@ -11,8 +11,8 @@
 #include <dune/grid/utility/structuredgridfactory.hh>
 #include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/vtkwriter.hh>
-#include <dune/vtk/function.hh>
 #include <dune/vtk/gridcreators/lagrangegridcreator.hh>
+#include <dune/vtk/gridfunctions/gridfunction.hh>
 #include <dune/vtk/utility/errors.hh>
 
 
@@ -24,24 +24,37 @@ class GlobalFunction
   using Geometry = typename Element::Geometry;
 
 public:
-  GlobalFunction (GridView const& gridView, F const& f)
-    : gridView_(gridView)
-    , f_(f)
+  GlobalFunction (GridView const& /*gridView*/, F const& f)
+    : f_(f)
   {}
 
-  void bind(Element const& element) { geometry_.emplace(element.geometry()); }
-  void unbind() { geometry_.reset(); }
-
-  auto operator() (typename Geometry::LocalCoordinate const& local) const
+  struct LocalFunction
   {
-    assert(!!geometry_);
-    return f_(geometry_->global(local));
+    void bind(Element const& element) { geometry_.emplace(element.geometry()); }
+    void unbind() { geometry_.reset(); }
+
+    auto operator() (typename Geometry::LocalCoordinate const& local) const
+    {
+      assert(!!geometry_);
+      return f_(geometry_->global(local));
+    }
+
+    F f_;
+    std::optional<Geometry> geometry_ = std::nullopt;
+  };
+
+  auto operator() (typename Geometry::GlobalCoordinate const& x) const
+  {
+    return f_(x);
+  }
+
+  friend LocalFunction localFunction (const GlobalFunction& self)
+  {
+    return LocalFunction{self.f_};
   }
 
 private:
-  GridView gridView_;
   F f_;
-  std::optional<Geometry> geometry_;
 };
 
 int main(int argc, char** argv)
@@ -74,12 +87,12 @@ int main(int argc, char** argv)
 
     Vtk::UnstructuredGridWriter writer(gridView);
 
-    // store point-data and cell-data gridfunction into a Vtk::Function
-    Vtk::Function<GridView> pd{ reader.getPointData<double>("pointdata") };
-    Vtk::Function<GridView> cd{ reader.getCellData<double>("celldata") };
+    // store point-data and cell-data gridfunction into a Vtk::GridFunction
+    Vtk::GridFunction<GridView> pd{ reader.getPointData<double>("pointdata") };
+    Vtk::GridFunction<GridView> cd{ reader.getCellData<double>("celldata") };
 
-    // store the grid-parametrization grid-function into a Vtk::Function
-    Vtk::Function<GridView> param{ gridCreator };
+    // store the grid-parametrization grid-function into a Vtk::GridFunction
+    Vtk::GridFunction<GridView> param{ gridCreator };
 
     writer.addPointData(reader.getPointData("pointdata"));
     writer.addCellData(reader.getCellData("celldata"));

@@ -90,7 +90,7 @@ def vtkWriter(grid, name,
         else:
             return ret
     # call the actual `add` method on the writer here other packages can
-    # add dispatch method to convert `f` into a `Vtk::Function`, i.e., a
+    # add dispatch method to convert `f` into a `Vtk::GridFunction`, i.e., a
     # ufl expression.
     def addDefault(addMethod, f, **kwargs):
         try:

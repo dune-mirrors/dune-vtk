@@ -10,8 +10,8 @@
 
 #include <dune/common/parallel/mpihelper.hh>
 #include <dune/vtk/filewriter.hh>
-#include <dune/vtk/function.hh>
 #include <dune/vtk/types.hh>
+#include <dune/vtk/gridfunctions/gridfunction.hh>
 
 namespace Dune::Vtk
 {
@@ -34,7 +34,8 @@ namespace Dune::Vtk
     using DataCollector = DC;
 
   protected:
-    using VtkFunction = Dune::Vtk::Function<GridView>;
+    using VtkFunction = Dune::Vtk::GridFunction<GridView>;
+    using Domain = typename GridView::template Codim<0>::Entity::Geometry::GlobalCoordinate;
     using pos_type = typename std::ostream::pos_type;
 
     enum PositionTypes {
@@ -106,39 +107,80 @@ namespace Dune::Vtk
     /**
      * Attach a global function to the writer that will be evaluated at grid points
      * (vertices and higher order points). The global function must be
-     * assignable to the function wrapper \ref Vtk::Function. Additional argument
-     * for output datatype and number of components can be passed. See \ref Vtk::Function
+     * assignable to the function wrapper \ref Vtk::GridFunction. Additional argument
+     * for output datatype and number of components can be passed. See \ref Vtk::GridFunction
      * Constructor for possible arguments.
      *
-     * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
-     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
+     * \param fct  A GridFunction or Dune::VTKFunction
+     * \param inf  Additional arguments, like `name`, `numComponents`, `dataType` or `rangeType`
      **/
-    template <class Function, class... Args>
-    VtkWriterBase& addPointData (Function&& fct, Args&&... args)
+    template <class Function>
+    VtkWriterBase& addPointData (Function&& fct, const Vtk::FieldInfo& info)
     {
-      pointData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
-                              datatype_, Vtk::RangeTypes::AUTO);
+      pointData_.emplace_back(std::forward<Function>(fct), info);
+      return *this;
+    }
+
+    template <class Function,
+      class R = RangeType<ResolveRef_t<Function>,Domain>>
+    VtkWriterBase& addPointData (Function&& fct, std::string name, int size = dimRange<R>())
+    {
+      pointData_.emplace_back(std::forward<Function>(fct),
+        Vtk::FieldInfo{name, size, datatype_, RangeTypes::AUTO});
+      return *this;
+    }
+
+    VtkWriterBase& addPointData (const std::shared_ptr<VTKFunction<GridView> const>& fct)
+    {
+      pointData_.emplace_back(VTKFunctionWrapper<GridView>(fct),
+        Vtk::FieldInfo{fct->name(), fct->ncomps(), dataTypeOf(fct->precision()), rangeTypeOf(fct->ncomps())});
+      return *this;
+    }
+
+    VtkWriterBase& addPointData (const Vtk::GridFunction<GridView>& fct)
+    {
+      pointData_.emplace_back(fct);
       return *this;
     }
 
     /// \brief Attach cell data to the writer
     /**
      * Attach a global function to the writer that will be evaluated at cell centers.
-     * The global function must be assignable to the function wrapper \ref Vtk::Function.
+     * The global function must be assignable to the function wrapper \ref Vtk::GridFunction.
      * Additional argument for output datatype and number of components can be passed.
-     * See \ref Vtk::Function Constructor for possible arguments.
+     * See \ref Vtk::GridFunction Constructor for possible arguments.
      *
-     * \param fct     A GridFunction, LocalFunction, or Dune::VTKFunction
-     * \param args... Additional arguments, like `name`, `numComponents`, `dataType` or `Vtk::FieldInfo`
+     * \param fct   A GridFunction or Dune::VTKFunction
+     * \param info  Additional arguments, like `name`, `numComponents`, `dataType` or `rangeType`
      **/
-    template <class Function, class... Args>
-    VtkWriterBase& addCellData (Function&& fct, Args&&... args)
+    template <class Function>
+    VtkWriterBase& addCellData (Function&& fct, const Vtk::FieldInfo& info)
     {
-      cellData_.emplace_back(std::forward<Function>(fct), std::forward<Args>(args)...,
-                             datatype_, Vtk::RangeTypes::AUTO);
+      cellData_.emplace_back(std::forward<Function>(fct), info);
       return *this;
     }
 
+    template <class Function,
+      class R = RangeType<ResolveRef_t<Function>,Domain>>
+    VtkWriterBase& addCellData (Function&& fct, std::string name, int size = dimRange<R>())
+    {
+      cellData_.emplace_back(std::forward<Function>(fct),
+        Vtk::FieldInfo{name, size, datatype_, RangeTypes::AUTO});
+      return *this;
+    }
+
+    VtkWriterBase& addCellData (const std::shared_ptr<VTKFunction<GridView> const>& fct)
+    {
+      cellData_.emplace_back(VTKFunctionWrapper<GridView>(fct),
+        Vtk::FieldInfo{fct->name(), fct->ncomps(), dataTypeOf(fct->precision()), rangeTypeOf(fct->ncomps())});
+      return *this;
+    }
+
+    VtkWriterBase& addCellData (const Vtk::GridFunction<GridView>& fct)
+    {
+      cellData_.emplace_back(fct);
+      return *this;
+    }
 
     // Sets the VTK file format
     void setFormat (Vtk::FormatTypes format)
