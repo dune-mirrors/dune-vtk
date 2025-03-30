@@ -4,9 +4,6 @@ link_libraries(Dune::Vtk)
 dune_add_test(NAME dunevtk_test_map_datatypes
               SOURCES test-map-datatypes.cc)
 
-dune_add_test(NAME dunevtk_test_function
-              SOURCES test-function.cc)
-
 dune_add_test(NAME dunevtk_test_hybridgrids
               SOURCES test-hybridgrids.cc
               CMAKE_GUARD "dune-functions_FOUND AND dune-uggrid_FOUND")

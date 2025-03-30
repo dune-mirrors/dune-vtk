@@ -1,0 +1,45 @@
+#pragma once
+
+#include <type_traits>
+
+
+namespace Dune {
+
+// forward declarations
+template <class T, int N>
+class FieldVector;
+
+template <class T, int N, int M>
+class FieldMatrix;
+
+} // end namespace Dune
+
+namespace Dune::Vtk {
+
+/// Result type of the function F when called with an argument of type D
+template <class F, class D>
+using RangeType = std::decay_t<std::invoke_result_t<F,D>>;
+
+namespace Impl {
+
+  template <class T, int N>
+  constexpr auto dimRangeImpl (Dune::FieldVector<T,N>)
+    -> std::integral_constant<int, N> { return {}; }
+
+  template <class T, int N, int M>
+  constexpr auto dimRangeImpl (Dune::FieldMatrix<T,N,M>)
+    -> std::integral_constant<int, N*M> { return {}; }
+
+  constexpr auto dimRangeImpl (...)
+    -> std::integral_constant<int, 1> { return {}; }
+
+} // end namespace Impl
+
+/// Number of components the range contains
+template <class T>
+static constexpr int dimRange ()
+{
+  return decltype(Impl::dimRangeImpl(std::declval<T>()))::value;
+}
+
+} // end namespace Dune::Vtk

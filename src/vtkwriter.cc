@@ -61,7 +61,9 @@ void write (std::string prefix, GridView const& gridView)
   for (auto const& test_case : test_cases) {
     Vtk::VtkWriter<GridView> vtkWriter(gridView, std::get<1>(test_case), std::get<2>(test_case));
     vtkWriter.addPointData(p1Interpol, "p1");
+    vtkWriter.addPointData(std::cref(p1Interpol), "p1_ref");
     vtkWriter.addCellData(p1Interpol, "p0");
+    vtkWriter.addCellData(std::ref(p1Interpol), "p0_ref");
     vtkWriter.addPointData(p1Analytic, "q1");
     vtkWriter.addCellData(p1Analytic, "q0");
     vtkWriter.write(prefix + "_" + std::to_string(GridView::dimensionworld) + "d_" + std::get<0>(test_case) + ".vtu");

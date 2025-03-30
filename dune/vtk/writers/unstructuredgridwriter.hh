@@ -5,7 +5,6 @@
 #include <map>
 
 #include <dune/vtk/filewriter.hh>
-#include <dune/vtk/function.hh>
 #include <dune/vtk/types.hh>
 #include <dune/vtk/vtkwriterbase.hh>
 #include <dune/vtk/datacollectors/continuousdatacollector.hh>
