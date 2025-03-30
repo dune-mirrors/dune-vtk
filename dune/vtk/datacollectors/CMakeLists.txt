@@ -8,6 +8,7 @@ install(FILES
   quadraticdatacollector.hh
   spdatacollector.hh
   structureddatacollector.hh
+  subdivisiondatacollector.hh
   unstructureddatacollector.hh
   yaspdatacollector.hh
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk/datacollectors)
