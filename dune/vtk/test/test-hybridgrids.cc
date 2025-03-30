@@ -20,6 +20,7 @@
 #include <dune/vtk/types.hh>
 #include <dune/vtk/vtkwriter.hh>
 #include <dune/vtk/datacollectors/celltypedatacollector.hh>
+#include <dune/vtk/datacollectors/subdivisiondatacollector.hh>
 
 #include <doc/grids/gridfactory/hybridtestgrids.hh>
 
@@ -75,6 +76,20 @@ void testGridView (std::string prefix, Dune::VTKChecker& vtkChecker, GridView co
   {
     Dune::Vtk::CellTypeDataCollector<GridView> dataCollector(gridView, Dune::Vtk::CellType::MULTI_QUADRATIC);
     testDataCollector(prefix + "-multiquadratic", vtkChecker, dataCollector);
+  }
+
+  {
+    Dune::Vtk::SubdivisionDataCollector<GridView> dataCollector1(gridView, Dune::RefinementIntervals(1), Dune::Vtk::Subdivision::REFINEMENT);
+    testDataCollector(prefix + "-ref0", vtkChecker, dataCollector1);
+
+    Dune::Vtk::SubdivisionDataCollector<GridView> dataCollector2(gridView, Dune::RefinementIntervals(1), Dune::Vtk::Subdivision::TRIANGULATION);
+    testDataCollector(prefix + "-triangulate0", vtkChecker, dataCollector2);
+
+    Dune::Vtk::SubdivisionDataCollector<GridView> dataCollector3(gridView, Dune::RefinementIntervals(2), Dune::Vtk::Subdivision::REFINEMENT);
+    testDataCollector(prefix + "-ref1", vtkChecker, dataCollector3);
+
+    Dune::Vtk::SubdivisionDataCollector<GridView> dataCollector4(gridView, Dune::RefinementIntervals(2), Dune::Vtk::Subdivision::TRIANGULATION);
+    testDataCollector(prefix + "-triangulate1", vtkChecker, dataCollector4);
   }
 }
 
