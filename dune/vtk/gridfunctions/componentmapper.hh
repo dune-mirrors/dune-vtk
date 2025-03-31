@@ -3,6 +3,7 @@
 #include <cassert>
 #include <type_traits>
 
+#include <dune/common/exceptions.hh>
 #include <dune/common/fmatrix.hh>
 #include <dune/common/fvector.hh>
 #include <dune/common/typetraits.hh>
@@ -60,7 +61,14 @@ struct DefaultComponentMapper
   }
 
   template <class D, class F>
-  static auto map (int comp, D const& x, F const& f)
+  static double mapImpl (int comp, D const& x, F const& f, Dune::PriorityTag<0>)
+  {
+    DUNE_THROW(Dune::NotImplemented, "Evaluation of the grid function is not implemented");
+    return 0.0;
+  }
+
+  template <class D, class F>
+  static double map (int comp, D const& x, F const& f)
   {
     return mapImpl(comp,x,f,Dune::PriorityTag<3>{});
   }
