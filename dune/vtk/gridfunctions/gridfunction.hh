@@ -33,8 +33,8 @@ struct GridFunctionDefinition
   {
     virtual ~Interface() = default;
     virtual Interface* clone () const = 0;
-    virtual double evaluate (int, Domain const&) const = 0;
-    virtual LocalFunction asLocalFunction(std::vector<int> const&) const = 0;
+    virtual double evaluate (RangeTypes rangeType, int, Domain const&) const = 0;
+    virtual LocalFunction asLocalFunction(std::vector<int> const&, RangeTypes) const = 0;
 
   };
 
@@ -48,10 +48,10 @@ struct GridFunctionDefinition
     auto& impl() { return resolveRef(impl_); }
     const auto& impl() const { return resolveRef(impl_); }
 
-    double evaluate(int i, Domain const& x) const final {
-      return ComponentMapper::map(i, x, impl()); }
-    LocalFunction asLocalFunction(std::vector<int> const& comp) const final {
-      return LocalFunction{localFunction(impl()), comp};
+    double evaluate(RangeTypes rangeType, int i, Domain const& x) const final {
+      return ComponentMapper::map(rangeType, i, x, impl()); }
+    LocalFunction asLocalFunction(std::vector<int> const& comp, RangeTypes rangeType) const final {
+      return LocalFunction{localFunction(impl()), comp, rangeType};
     }
 
   private:
@@ -153,13 +153,13 @@ public:
   /// Evaluate the `i`th component of the Range value at coordinate `x`
   double evaluate (int i, Domain const& x) const
   {
-    return i < int(components_.size()) ? interface_->evaluate(components_[i], x) : 0.0;
+    return i < int(components_.size()) ? interface_->evaluate(rangeType_, components_[i], x) : 0.0;
   }
 
   /// Create the associated local function
   friend LocalFunction localFunction (GridFunction const& self)
   {
-    return self.interface_->asLocalFunction(self.components_);
+    return self.interface_->asLocalFunction(self.components_, self.rangeType_);
   }
 
   /// Return a name associated with the function

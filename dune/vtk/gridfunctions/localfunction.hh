@@ -7,6 +7,7 @@
 #include <dune/common/concept.hh>
 #include <dune/common/referencehelper.hh>
 #include <dune/common/typetraits.hh>
+#include <dune/vtk/types.hh>
 #include <dune/vtk/gridfunctions/rangeproxy.hh>
 
 namespace Dune::Vtk {
@@ -26,7 +27,7 @@ struct LocalFunctionDefinition
     virtual Interface* clone () const = 0;
     virtual void bind(Element const&) = 0;
     virtual void unbind() = 0;
-    virtual double evaluate (int, Domain const&) const = 0;
+    virtual double evaluate (RangeTypes rangeType, int, Domain const&) const = 0;
   };
 
   // Templatized implementation of the interface
@@ -41,8 +42,8 @@ struct LocalFunctionDefinition
 
     void bind(Element const& e) final { impl().bind(e); }
     void unbind() final { impl().unbind(); }
-    double evaluate(int i, Domain const& x) const final {
-      return ComponentMapper::map(i, x, impl()); }
+    double evaluate(RangeTypes rangeType, int i, Domain const& x) const final {
+      return ComponentMapper::map(rangeType, i, x, impl()); }
 
   private:
     Impl impl_;
@@ -82,9 +83,10 @@ struct LocalFunctionDefinition
   public:
     /// \brief Constructor. Pass any type supporting the \ref LocalOperatorInterface
     template <class LF>
-    LocalFunction (LF&& lf, std::vector<int> components)
+    LocalFunction (LF&& lf, std::vector<int> components, RangeTypes rangeType)
       : interface_(std::make_unique<Model<LF>>(std::forward<LF>(lf)))
       , components_(std::move(components))
+      , rangeType_(rangeType)
     {
       static_assert(models<typename Definition::Concept,ResolveRef_t<LF>>(),
         "Implementation does not model the LocalFunction concept.");
@@ -132,7 +134,7 @@ struct LocalFunctionDefinition
     /// Evaluate the `i`th component of the Range value at local coordinate `x`
     double evaluate (int i, Domain const& x) const
     {
-      return i < int(components_.size()) ? interface_->evaluate(components_[i], x) : 0.0;
+      return i < int(components_.size()) ? interface_->evaluate(rangeType_, components_[i], x) : 0.0;
     }
 
     /// Return the components vector
@@ -150,6 +152,7 @@ struct LocalFunctionDefinition
   private:
     std::unique_ptr<Interface> interface_;
     std::vector<int> components_{};
+    RangeTypes rangeType_ = Vtk::RangeTypes::UNSPECIFIED;
   };
 
 } // end namespace Dune::Vtk
