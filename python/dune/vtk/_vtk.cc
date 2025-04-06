@@ -4,6 +4,7 @@
 // vi: set et ts=4 sw=2 sts=2:
 
 #include <dune/vtk/types.hh>
+#include <dune/vtk/datacollectors/subdivisiondatacollector.hh>
 
 #include <dune/python/pybind11/pybind11.h>
 
@@ -21,8 +22,18 @@ PYBIND11_MODULE( _vtk, module )
     for (const auto e : dataTypesLists)
       dataTypes.value( to_string(e).c_str(), e );
 
+    pybind11::enum_< Subdivision > subdivision( module, "Subdivision" );
+    subdivision.value("refinement", Subdivision::REFINEMENT);
+    subdivision.value("triangulation", Subdivision::TRIANGULATION);
+
+    pybind11::enum_< CellType::Parametrization > param( module, "CellType" );
+    param.value("linear", CellType::Parametrization::LINEAR);
+    param.value("quadratic", CellType::Parametrization::QUADRATIC);
+    param.value("multiquadratic", CellType::Parametrization::MULTI_QUADRATIC);
+    param.value("lagrange", CellType::Parametrization::LAGRANGE);
+
     pybind11::class_<FieldInfo> fieldInfo(module, "FieldInfo" );
-    fieldInfo.def( pybind11::init( 
+    fieldInfo.def( pybind11::init(
       [](std::string name, RangeTypes range, DataTypes data)
       { return new FieldInfo(name, range, data); }
       ), pybind11::arg("name"),
