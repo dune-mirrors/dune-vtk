@@ -12,12 +12,12 @@ namespace Dune::Vtk {
 // registerVtkWriter
 // ---------------------
 
-template< class GridWriter, class... options >
+template< class Writer, class... options >
 inline static void registerVtkWriter ( pybind11::handle scope,
-                                       pybind11::class_< GridWriter, options... > cls )
+                                       pybind11::class_< Writer, options... > cls )
 {
-  using GridView = typename GridWriter::GridView;
-  using DataCollector = typename GridWriter::DataCollector;
+  using GridView = typename Writer::GridView;
+  using DataCollector = typename Writer::DataCollector;
   using GridFunction = Dune::Vtk::GridFunction<GridView>;
 
   cls.def( pybind11::init( [] ( const GridView& gv,
@@ -25,7 +25,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
            Vtk::DataTypes datatype,
            Vtk::DataTypes headertype,
            pybind11::args args) {
-      return new GridWriter( Impl::pyMakeDataCollector(MetaType<DataCollector>{}, gv, args), format, datatype, headertype );
+      return new Writer( Impl::pyMakeDataCollector(MetaType<DataCollector>{}, gv, args), format, datatype, headertype );
     }),
     pybind11::arg("grid"),
     pybind11::arg("format") = Vtk::FormatTypes::BINARY,
@@ -34,12 +34,12 @@ inline static void registerVtkWriter ( pybind11::handle scope,
     pybind11::keep_alive< 1, 2 >());
 
   cls.def( "write",
-      [] ( GridWriter &writer, const std::string &name ) {
+      [] ( Writer &writer, const std::string &name ) {
         writer.write( name );
       },
       pybind11::arg("name") );
   cls.def( "write",
-      [] ( GridWriter &writer, const std::string &name, int number ) {
+      [] ( Writer &writer, const std::string &name, int number ) {
         std::stringstream s; s << name << std::setw(5) << std::setfill('0') << number;
         writer.write( s.str());
       },
@@ -47,7 +47,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("number") );
 
   cls.def( "addPointData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             RangeTypes range, DataTypes data
           ) {
         f.setRangeType(range);
@@ -60,7 +60,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addPointData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::string &name,
             RangeTypes range, DataTypes data
           ) {
@@ -75,7 +75,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addPointData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::string &name,
             std::vector<int> &components,
             RangeTypes range, DataTypes data
@@ -93,7 +93,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addPointData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             FieldInfo &info) {
         f.setFieldInfo(info);
         writer.addPointData(f);
@@ -101,7 +101,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::keep_alive< 1, 2 >(),
       pybind11::arg("f"), pybind11::arg("info") );
   cls.def( "addPointData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::vector<int> &components, FieldInfo &info ) {
         f.setFieldInfo(info);
         f.setComponents(components);
@@ -111,7 +111,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("f"), pybind11::arg("components"), pybind11::arg("info") );
 
   cls.def( "addCellData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             RangeTypes range, DataTypes data
           ) {
         f.setRangeType(range);
@@ -124,7 +124,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addCellData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::string &name,
             RangeTypes range, DataTypes data
           ) {
@@ -139,7 +139,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addCellData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::string &name,
             std::vector<int> &components,
             RangeTypes range, DataTypes data
@@ -157,7 +157,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::arg("data")=DataTypes::FLOAT32
     );
   cls.def( "addCellData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             FieldInfo &info) {
         f.setFieldInfo(info);
         writer.addCellData(f);
@@ -165,7 +165,7 @@ inline static void registerVtkWriter ( pybind11::handle scope,
       pybind11::keep_alive< 1, 2 >(),
       pybind11::arg("f"), pybind11::arg("info") );
   cls.def( "addCellData",
-      [] ( GridWriter &writer, GridFunction &f,
+      [] ( Writer &writer, GridFunction &f,
             std::vector<int> &components, FieldInfo &info ) {
         f.setFieldInfo(info);
         f.setComponents(components);
