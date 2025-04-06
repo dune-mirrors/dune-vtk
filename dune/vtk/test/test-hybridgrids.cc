@@ -49,10 +49,11 @@ void testDataCollector (std::string prefix, Dune::VTKChecker& vtkChecker, DataCo
 
   using Dune::Functions::makeAnalyticGridViewFunction;
   auto f1 = makeAnalyticGridViewFunction([](const auto& x) { return x.two_norm(); }, dataCollector.gridView());
-  vtk.addCellData(f1, "scalar-valued");
+  vtk.addCellData(f1, Dune::Vtk::FieldInfo{"scalar-valued", 1, Dune::Vtk::RangeTypes::SCALAR});
 
+  unsigned int dim = DataCollector::GridView::dimensionworld;
   auto f2 = makeAnalyticGridViewFunction([](const auto& x) { return x; }, dataCollector.gridView());
-  vtk.addPointData(f2, "vector-valued");
+  vtk.addPointData(f2, Dune::Vtk::FieldInfo{"vector-valued", dim, Dune::Vtk::RangeTypes::VECTOR});
 
   std::string name = vtk.write(prefix);
   if (dataCollector.gridView().comm().rank() == 0)

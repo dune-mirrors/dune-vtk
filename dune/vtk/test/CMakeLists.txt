@@ -15,6 +15,10 @@ dune_add_test(NAME dunevtk_test_mixedgrid
               SOURCES test-mixedgrid.cc
               CMAKE_GUARD "dune-functions_FOUND AND dune-uggrid_FOUND")
 
+dune_add_test(NAME dunevtk_test_subdivision
+              SOURCES test-subdivision.cc
+              CMAKE_GUARD dune-functions_FOUND)
+
 dune_add_test(NAME dunevtk_test_typededuction
               SOURCES test-typededuction.cc)
 
