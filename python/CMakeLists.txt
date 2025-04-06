@@ -2,7 +2,6 @@ add_subdirectory(dune)
 
 dune_python_configure_bindings(
   PATH "."
-  PACKAGENAME vtk
   CMAKE_METADATA_FLAGS DUNE_OPTS_FILE
 )
 if(POLICY CMP0087)
