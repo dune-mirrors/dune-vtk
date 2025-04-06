@@ -39,19 +39,6 @@ namespace Dune::Vtk
 
     static constexpr int dim = GridView::dimension;
 
-    // The mapper contains n nodes per element interior but no nodes on other codimensions, where n
-    // refers to the number of vertices per element in a virtual refinement.
-    auto makeMapper () const
-    {
-      auto layout = [&](Dune::GeometryType gt, int dimgrid) -> unsigned int {
-        if (int(gt.dim()) == dimgrid)
-          return refinements_.at(gt)->nVertices(ivals_);
-        else
-          return 0;
-      };
-      return Dune::MultipleCodimMultipleGeomTypeMapper(gridView(), layout);
-    }
-
     // GeometryType of the divided cell, depends on the Subdivision property
     static Dune::GeometryType refinementGeometryType (Dune::GeometryType const& gt, Vtk::Subdivision subdivision)
     {
@@ -61,6 +48,25 @@ namespace Dune::Vtk
         return Dune::GeometryTypes::simplex(3);
       else
         return gt;
+    }
+
+    static auto& virtualRefinement (Dune::GeometryType const& gt, Vtk::Subdivision subdivision)
+    {
+      Dune::GeometryType coerceTo = refinementGeometryType(gt, subdivision);
+      return Dune::buildRefinement<dim, typename GridView::ctype>(gt, coerceTo);
+    }
+
+    // The mapper contains n nodes per element interior but no nodes on other codimensions, where n
+    // refers to the number of vertices per element in a virtual refinement.
+    auto makeMapper () const
+    {
+      auto layout = [subdivision=subdivision_, ivals=ivals_](Dune::GeometryType gt, int dimgrid) -> unsigned int {
+        if (int(gt.dim()) == dimgrid)
+          return virtualRefinement(gt, subdivision).nVertices(ivals);
+        else
+          return 0;
+      };
+      return Dune::MultipleCodimMultipleGeomTypeMapper(gridView(), layout);
     }
 
   public:
@@ -89,16 +95,13 @@ namespace Dune::Vtk
     {
       auto const& indexSet = gridView().indexSet();
 
-      using RefinementBuilder = Dune::RefinementBuilder<dim, typename GridView::ctype>;
-      refinements_.clear();
-      for (auto gt : indexSet.types(0))
-        refinements_.emplace(gt, &RefinementBuilder::build(gt.id(), refinementGeometryType(gt,subdivision_).id()));
-
       mapper_.emplace(makeMapper());
       numPoints_ = mapper_->size();
       numCells_ = 0;
-      for (auto& [gt,ref] : refinements_)
-        numCells_ += indexSet.size(gt)*ref->nElements(ivals_);
+      for (auto gt : indexSet.types(0)) {
+        const auto& ref = virtualRefinement(gt, subdivision_);
+        numCells_ += indexSet.size(gt)*ref.nElements(ivals_);
+      }
     }
 
     /// Return number of points in the grid
@@ -119,7 +122,7 @@ namespace Dune::Vtk
         auto geometry = element.geometry();
         std::size_t element_idx = mapper_->index(element);
 
-        auto const& ref = *refinements_.at(element.type());
+        const auto& ref = virtualRefinement(element.type(), subdivision_);
         auto vEnd = ref.vEnd(ivals_);
         for (auto vIt = ref.vBegin(ivals_); vIt != vEnd; ++vIt) {
           std::size_t idx = 3 * (element_idx + vIt.index());
@@ -156,7 +159,7 @@ namespace Dune::Vtk
         std::size_t element_idx = mapper_->index(element);
         Vtk::CellType cellType(refinementGeometryType(element.type(),subdivision_), Vtk::CellType::LINEAR);
 
-        auto const& ref = *refinements_.at(element.type());
+        const auto& ref = virtualRefinement(element.type(), subdivision_);
         auto eEnd = ref.eEnd(ivals_);
         for (auto eIt = ref.eBegin(ivals_); eIt != eEnd; ++eIt) {
           auto vertices = eIt.vertexIndices();
@@ -183,13 +186,13 @@ namespace Dune::Vtk
         std::size_t element_idx = mapper_->index(element);
         localFct.bind(element);
 
-        auto const& ref = *refinements_.at(element.type());
+        const auto& ref = virtualRefinement(element.type(), subdivision_);
         auto vEnd = ref.vEnd(ivals_);
         for (auto vIt = ref.vBegin(ivals_); vIt != vEnd; ++vIt) {
-          std::size_t idx = 3 * (element_idx + vIt.index());
+          std::size_t idx = nComps * (element_idx + vIt.index());
 
           for (int comp = 0; comp < nComps; ++comp)
-            data[idx + comp] = T(localFct.evaluate(comp, vIt.coords()));
+            data.at(idx + comp) = T(localFct.evaluate(comp, vIt.coords()));
         }
         localFct.unbind();
       }
@@ -208,7 +211,7 @@ namespace Dune::Vtk
       for (auto const& element : elements(gridView(), partition)) {
         localFct.bind(element);
 
-        auto const& ref = *refinements_.at(element.type());
+        const auto& ref = virtualRefinement(element.type(), subdivision_);
         auto eEnd = ref.eEnd(ivals_);
         for (auto eIt = ref.eBegin(ivals_); eIt != eEnd; ++eIt) {
           for (int comp = 0; comp < fct.numComponents(); ++comp)
@@ -222,7 +225,6 @@ namespace Dune::Vtk
   private:
     Dune::RefinementIntervals ivals_;
     Vtk::Subdivision subdivision_;
-    std::map<Dune::GeometryType, Dune::VirtualRefinement<dim, typename GridView::ctype>*> refinements_;
     std::optional<Dune::MultipleCodimMultipleGeomTypeMapper<GridView>> mapper_;
 
     std::uint64_t numPoints_ = 0;
