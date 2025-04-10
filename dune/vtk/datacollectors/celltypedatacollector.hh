@@ -43,6 +43,12 @@ namespace Dune::Vtk
       , mapper_(nodeMapper(Super::gridView(), param))
     {}
 
+    /// Update the mapper
+    void updateImpl ()
+    {
+      mapper_.update(Super::gridView());
+    }
+
     /// Return number of vertices + number of edge
     std::uint64_t numPointsImpl () const
     {
