@@ -16,8 +16,8 @@ struct DefaultComponentMapper
   template <class T, int N, int M>
   static double map (int comp, FieldMatrix<T,N,M> const& mat)
   {
-    int r = comp / 3;
-    int c = comp % 3;
+    int r = comp / M;
+    int c = comp % M;
     return r < N && c < M ? double(mat[r][c]) : 0.0;
   }
 
