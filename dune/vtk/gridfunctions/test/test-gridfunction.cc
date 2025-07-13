@@ -57,6 +57,46 @@ private:
   F f_;
 };
 
+struct SymmetricTensor : Dune::FieldVector<double,3>
+{
+  using Super = Dune::FieldVector<double,3>;
+  using Super::Super;
+};
+
+struct UserDefinedComponentMapper
+{
+  using Super = Dune::Vtk::DefaultComponentMapper;
+
+private:
+  // Evaluate a component of a vector valued data
+  static double getImpl (Dune::Vtk::RangeTypes rangeType, int comp, SymmetricTensor const& mat)
+  {
+    const int r3 = comp / 3;
+    const int c3 = comp % 3;
+    if (r3 >= 3 && c3 >= 3)
+      return 0.0;
+
+    static int index[3][3]{{0,1}, {1,2}};
+    return mat[index[r3][c3]];
+  }
+
+  // If `f` is callable with `x`
+  template <class D, class F>
+  static auto mapImpl (Dune::Vtk::RangeTypes rangeType, int comp, D const& x, F const& f, Dune::PriorityTag<1>)
+    -> decltype(getImpl(rangeType, comp, f(x)))
+  {
+    return getImpl(rangeType, comp, f(x));
+  }
+
+public:
+
+  template <class D, class F>
+  static double map (Dune::Vtk::RangeTypes rangeType, int comp, D const& x, F const& f)
+  {
+    return mapImpl(rangeType,comp,x,f,Dune::PriorityTag<3>{});
+  }
+};
+
 int main (int argc, char** argv)
 {
   using namespace Dune;
@@ -187,6 +227,12 @@ int main (int argc, char** argv)
   VTK_ASSERT(func9e.numComponents() == 1);
   VTK_ASSERT(func9e.rangeType() == Vtk::RangeTypes::SCALAR);
   VTK_ASSERT(func9e.dataType() == func8.dataType());
+
+  auto f10 = GlobalFunction{gridView, [](auto x) { return SymmetricTensor{1,2,3}; }};
+  Vtk::GridFunction<GridView, UserDefinedComponentMapper> func10{f10,
+    Dune::Vtk::FieldInfo{"func10", Dune::Vtk::RangeTypes::TENSOR}
+  };
+  Vtk::GridFunction<GridView> func10b{func10};
 
   writer.write("test-function.vtu");
 }
