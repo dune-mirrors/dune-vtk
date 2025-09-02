@@ -1,5 +1,6 @@
 #install headers
 install(FILES
+  celltypedatacollector.hh
   codimdatacollector.hh
   continuousdatacollector.hh
   discontinuousdatacollector.hh

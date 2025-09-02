@@ -19,6 +19,8 @@ include(DuneMacros)
 if(dune-common_VERSION VERSION_GREATER_EQUAL 2.11)
   # deactivate global include-directories
   dune_policy(SET DP_DEFAULT_INCLUDE_DIRS NEW)
+  # deactivate global calls to add_dune_all_flags in tests
+  dune_policy(SET DP_TEST_ADD_ALL_FLAGS NEW)
 endif()
 
 # start a dune project with information from dune.module
