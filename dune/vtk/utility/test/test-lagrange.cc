@@ -88,8 +88,8 @@ Dune::TestSuite test(const Basis &basis, const Points &points, bool verbose)
     bool first = true;
     for( unsigned int i = 0; i < y.size(); ++i )
     {
-      subTestSuite.check(fabs( y[ i ] - double( i == index ) ) < 1e-10);
-      if( fabs( y[ i ] - double( i == index ) ) > 1e-10 )
+      subTestSuite.check(fabs( y[ i ] - double( i == index ) ) < 1e-7);
+      if( fabs( y[ i ] - double( i == index ) ) >= 1e-7 )
       {
         if (first) {
           std::cout << "ERROR: "

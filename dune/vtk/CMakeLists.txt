@@ -5,9 +5,9 @@ target_sources(dunevtk PRIVATE
 install(FILES
   datacollectorinterface.hh
   datacollectorinterface.impl.hh
-  defaultvtkfunction.hh
   filereader.hh
   filewriter.hh
+  function.hh
   gridcreatorinterface.hh
   pvdwriter.hh
   pvdwriter.impl.hh

@@ -1,8 +1,8 @@
 #install headers
 install(FILES
   common.hh
-  continuousgridfunction.hh
   componentmapper.hh
+  continuousgridfunction.hh
   gridfunction.hh
   lagrangegridfunction.hh
   localfunction.hh
