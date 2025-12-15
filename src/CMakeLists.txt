@@ -1,7 +1,7 @@
 set(GRID_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../doc/")
 
-# link all tests against Dune::Vtk
-link_libraries(Dune::Vtk)
+# link all tests against Dune::Vtk and all found dependencies
+link_libraries(Dune::Vtk ${DUNE_LIBS})
 
 dune_add_test(NAME dunevtk_vtkreader
               SOURCES vtkreader.cc)
