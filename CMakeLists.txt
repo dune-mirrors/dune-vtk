@@ -21,6 +21,8 @@ if(dune-common_VERSION VERSION_GREATER_EQUAL 2.11)
   dune_policy(SET DP_DEFAULT_INCLUDE_DIRS NEW)
   # deactivate global calls to add_dune_all_flags in tests
   dune_policy(SET DP_TEST_ADD_ALL_FLAGS NEW)
+  # do not making all suggested dependencies required automatically
+  dune_policy(SET DP_SUGGESTED_MODULE_DEPENDENCIES_REQUIRED_DOWNSTREAM NEW)
 endif()
 
 # start a dune project with information from dune.module
@@ -29,7 +31,7 @@ dune_project()
 # create a library for dune-vtk
 dune_add_library(dunevtk
   EXPORT_NAME Vtk
-  LINK_LIBRARIES ${DUNE_LIBS})
+  LINK_LIBRARIES Dune::Grid Dune::LocalFunctions)
 
 if(dune-common_VERSION VERSION_GREATER_EQUAL 2.11)
   # set include directories for dunevtk library
