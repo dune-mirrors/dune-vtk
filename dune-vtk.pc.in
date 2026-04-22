@@ -9,7 +9,7 @@ DEPENDENCIES=@REQUIRES@
 Name: @PACKAGE_NAME@
 Version: @VERSION@
 Description: dune-vtk module
-URL: http://dune-project.org/
-Requires: dune-grid dune-functions
+URL: https://gitlab.dune-project.org/extensions/dune-vtk.git
+Requires: dune-grid dune-localfunctions
 Libs: -L${libdir}
 Cflags: -I${includedir}
