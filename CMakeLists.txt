@@ -38,14 +38,16 @@ if(dune-common_VERSION VERSION_GREATER_EQUAL 2.11)
   dune_default_include_directories(dunevtk PUBLIC)
 endif()
 
+find_package(ZLIB)
 if(HAVE_VTK_ZLIB)
   target_link_libraries(dunevtk PUBLIC ZLIB::ZLIB)
+  target_compile_definitions(dunevtk PUBLIC HAVE_VTK_ZLIB=1)
+  set(DUNE_CUSTOM_PKG_CONFIG_SECTION "find_dependency(ZLIB)")
 endif()
 
 add_subdirectory(src)
 add_subdirectory(dune)
 add_subdirectory(doc)
-add_subdirectory(cmake/modules)
 
 # if Python bindings are enabled, include necessary sub directories.
 if(DUNE_ENABLE_PYTHONBINDINGS)

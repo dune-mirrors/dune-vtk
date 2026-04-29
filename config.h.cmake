@@ -40,9 +40,6 @@
 /* Define to the revision of dune-vtk */
 #define DUNE_VTK_VERSION_REVISION @DUNE_VTK_VERSION_REVISION@
 
-/* Define if you have the ZLIB library.  */
-#cmakedefine HAVE_VTK_ZLIB ENABLE_VTK_ZLIB
-
 /* end dune-vtk
    Everything below here will be overwritten
 */
