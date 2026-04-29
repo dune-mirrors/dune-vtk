@@ -1,31 +1,12 @@
 target_sources(dunevtk PRIVATE
   types.cc)
 
-#install headers
-install(FILES
-  datacollectorinterface.hh
-  datacollectorinterface.impl.hh
-  filereader.hh
-  filewriter.hh
-  function.hh
-  gridcreatorinterface.hh
-  pvdwriter.hh
-  pvdwriter.impl.hh
-  timeserieswriter.hh
-  timeserieswriter.impl.hh
-  types.hh
-  vtkreader.hh
-  vtkreader.impl.hh
-  vtktimeserieswriter.hh
-  vtkwriter.hh
-  vtkwriterbase.hh
-  vtkwriterbase.impl.hh
-  vtkwriterinterface.hh
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk)
-
 add_subdirectory(datacollectors)
 add_subdirectory(gridcreators)
 add_subdirectory(gridfunctions)
-add_subdirectory(test)
 add_subdirectory(utility)
 add_subdirectory(writers)
+
+if(DUNE_MODULE_ENABLE_TESTING)
+  add_subdirectory(test)
+endif()

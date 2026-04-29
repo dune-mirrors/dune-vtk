@@ -1,5 +1,3 @@
-set(HEADERS
+install(FILES
   writer.hh
-)
-
-install(FILES ${HEADERS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/python/vtk)
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/python/vtk)
