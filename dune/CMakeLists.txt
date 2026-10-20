@@ -1,13 +1,8 @@
-# install headers from all subdirectories
-install(DIRECTORY
-    vtk/
-    vtk/datacollectors
-    vtk/gridcreators
-    vtk/gridfunctions
-    vtk/utility
-    vtk/writers
+# install headers from all subdirectories, except for the tests
+install(DIRECTORY vtk/
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dune/vtk
   FILES_MATCHING PATTERN "*.hh"
+  PATTERN "test" EXCLUDE
 )
 add_subdirectory(vtk)
 
