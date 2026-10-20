@@ -57,6 +57,9 @@ private:
   F f_;
 };
 
+// A component mapper different from the default one
+struct OtherComponentMapper : Dune::Vtk::DefaultComponentMapper {};
+
 int main (int argc, char** argv)
 {
   using namespace Dune;
@@ -187,6 +190,16 @@ int main (int argc, char** argv)
   VTK_ASSERT(func9e.numComponents() == 1);
   VTK_ASSERT(func9e.rangeType() == Vtk::RangeTypes::SCALAR);
   VTK_ASSERT(func9e.dataType() == func8.dataType());
+
+  // test conversion from a GridFunction with a different component mapper
+  Vtk::GridFunction<GridView, OtherComponentMapper> func10a{f3,
+    Vtk::FieldInfo{"func10", 3, Vtk::RangeTypes::VECTOR, Vtk::DataTypes::FLOAT32}};
+  Vtk::GridFunction<GridView> func10b{func10a};
+  VTK_ASSERT(func10b.name() == func10a.name());
+  VTK_ASSERT(func10b.numComponents() == func10a.numComponents());
+  VTK_ASSERT(func10b.rangeType() == func10a.rangeType());
+  VTK_ASSERT(func10b.dataType() == func10a.dataType());
+  writer.addPointData(func10b);
 
   writer.write("test-function.vtu");
 }
