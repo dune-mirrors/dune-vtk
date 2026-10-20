@@ -10,24 +10,20 @@ before_script:
   - duneci-install-module https://gitlab.dune-project.org/extensions/dune-alugrid.git
   tags: [duneci]
 
-dune:git-debian-11-gcc-10-20:
+dune:git-gcc:
   <<: *template
-  image: registry.dune-project.org/docker/ci/dune:git-debian-11-gcc-10-20
+  image: registry.dune-project.org/docker/ci/dune:git-gcc
 
-dune:git-debian-11-clang-13-20:
+dune:git-clang:
   <<: *template
-  image: registry.dune-project.org/docker/ci/dune:git-debian-11-clang-13-20
-
-dune:git-debian-12-gcc-12-20:
-  <<: *template
-  image: registry.dune-project.org/docker/ci/dune:git-debian-12-gcc-12-20
+  image: registry.dune-project.org/docker/ci/dune:git-clang
 
  # Check for spelling mistakes in text
 code-spelling-check:
   stage: .pre
   # Avoid the global 'before_script'
   before_script: ""
-  image: registry.dune-project.org/docker/ci/debian:11
+  image: registry.dune-project.org/docker/ci/debian:13
   tags: [duneci]
   script:
   - codespell

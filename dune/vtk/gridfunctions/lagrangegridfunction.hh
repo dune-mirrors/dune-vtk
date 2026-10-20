@@ -217,7 +217,7 @@ namespace Dune::Vtk
       CellDataLocalFunction<LC>>;
 
   public:
-    /// Construct a grid-function. Passed in data is stroed by reference, thus must have
+    /// Construct a grid-function. Passed in data is stored by reference, thus must have
     /// a life-time greater than that of the grid-function and corresponding local-function.
     LagrangeGridFunction (GridCreator const& creator, std::vector<Field> const& values,
                           std::string name ,unsigned int ncomps, Vtk::DataTypes dataType,
