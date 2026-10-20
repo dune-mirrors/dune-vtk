@@ -170,7 +170,7 @@ void UnstructuredGridWriter<GV,DC>
   out << "</UnstructuredGrid>\n";
 
   out << "<AppendedData encoding=\"raw\">\n_";
-  pos_type appended_pos = out.tellp();
+  [[maybe_unused]] pos_type appended_pos = out.tellp();
 
   { // write grid (points, cells)
     std::ifstream file_mesh(filenameMesh, std::ios_base::in | std::ios_base::binary);

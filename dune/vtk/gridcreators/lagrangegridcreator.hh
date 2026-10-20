@@ -379,7 +379,7 @@ namespace Dune::Vtk
 
         GlobalCoordinate out(0);
         for (std::size_t i = 0; i < shapeValues_.size(); ++i)
-          out.axpy(field_type(shapeValues_[i]), localNodes_[i]);
+          out.axpy(field_type(shapeValues_[i][0]), localNodes_[i]);
 
         return out;
       }
