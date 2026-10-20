@@ -7,13 +7,14 @@
 
 #include <dune/vtk/vtkreader.hh>
 #include <dune/vtk/vtkwriter.hh>
+#include <dune/vtk/datacollectors/yaspdatacollector.hh>
 #include <dune/vtk/writers/imagedatawriter.hh>
 
-#include <dune/grid/uggrid.hh>
 #include <dune/grid/yaspgrid.hh>
 #include <dune/grid/utility/structuredgridfactory.hh>
 
 #if HAVE_DUNE_UGGRID
+  #include <dune/grid/uggrid.hh>
   using GridType = Dune::UGGrid<2>;
 #else
   using GridType = Dune::YaspGrid<2>;
@@ -37,8 +38,9 @@ int main (int argc, char** argv)
 
   auto writer4 = Vtk::UnstructuredGridWriter(Vtk::ContinuousDataCollector(gridView));
 
-  if constexpr(std::is_same_v<GridType, Dune::YaspGrid<2>>)
-    auto writer5 = Vtk::ImageDataWriter(Vtk::ContinuousDataCollector(gridView));
+  // The ImageDataWriter requires a structured datacollector
+  YaspGrid<2> yaspGrid({1.0,2.0}, {2,4});
+  auto writer5 = Vtk::ImageDataWriter(Vtk::YaspDataCollector(yaspGrid.leafGridView()));
 
   // 3. construct a default VtkWriter
   Vtk::VtkWriter writer6(gridView);
