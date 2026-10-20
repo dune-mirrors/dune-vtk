@@ -100,12 +100,14 @@ public:
     : GridFunction(std::forward<F>(f), Vtk::FieldInfo{std::move(name), numComponents, RangeTypes::UNSPECIFIED, DataTypes::FLOAT64})
   {}
 
+  /// \brief Constructor. Pass any type `F` supporting the \ref FunctionInterface
+  /// that provides the field information itself, e.g., another `Vtk::GridFunction`.
   template <class F, disableCopyMove<GridFunction, F> = 0,
     decltype(std::declval<F>().name(), bool{}) = true,
     decltype(std::declval<F>().numComponents(), bool{}) = true,
     decltype(std::declval<F>().dataType(), bool{}) = true>
   GridFunction (F&& f)
-    : GridFunction(std::forward<F>(f), Vtk::FieldInfo{f.name(), f.numComponents(), Vtk::RangeTypes::UNSPECIFIED, f.dataType()})
+    : GridFunction(std::forward<F>(f), Vtk::FieldInfo{f.name(), f.numComponents(), rangeTypeImpl(f, Dune::PriorityTag<1>{}), f.dataType()})
   {}
 
   /// \brief Constructor. Pass any type `F` supporting the \ref FunctionInterface
@@ -241,6 +243,20 @@ private:
     std::vector<int> components(n);
     std::iota(components.begin(), components.end(), 0);
     return components;
+  }
+
+  // Forward the range-type of `f` if available
+  template <class F>
+  static auto rangeTypeImpl (F const& f, Dune::PriorityTag<1>)
+    -> decltype(Vtk::RangeTypes(f.rangeType()))
+  {
+    return f.rangeType();
+  }
+
+  template <class F>
+  static Vtk::RangeTypes rangeTypeImpl (F const& /*f*/, Dune::PriorityTag<0>)
+  {
+    return Vtk::RangeTypes::UNSPECIFIED;
   }
 
 private:
