@@ -129,9 +129,9 @@ namespace Dune::Vtk
 
         auto y = Impl::constructRange<RangeWrapperType>(comp_, 0);
         for (std::size_t i = 0; i < shapeValues_.size(); ++i)
-          y.axpy(shapeValues_[i], localValues_[i]);
+          y.axpy(shapeValues_[i][0], localValues_[i]);
 
-        return Range(y);
+        return Impl::unwrapRange<Range>(y);
       }
 
       friend DummyLocalFunctionDerivative<LocalContext,Range,Domain> derivative (PointDataLocalFunction const&) { return {}; }
@@ -198,7 +198,7 @@ namespace Dune::Vtk
       /// extracted in \ref bind().
       Range operator() (Domain const& local) const
       {
-        return Range(localValue_);
+        return Impl::unwrapRange<Range>(localValue_);
       }
 
     private:

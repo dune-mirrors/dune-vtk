@@ -1,5 +1,7 @@
 #pragma once
 
+#include <type_traits>
+
 #include <dune/common/fvector.hh>
 #include <dune/common/dynvector.hh>
 #include <dune/functions/common/defaultderivativetraits.hh>
@@ -79,6 +81,17 @@ namespace Dune::Vtk
         return Dune::DynamicVector<T>(size,T(value));
       }
     };
+
+
+    /// Extract the `Range` value from a range wrapper, e.g. `FieldVector<T,1>` for scalar `T`
+    template <class Range, class Wrapper>
+    Range unwrapRange (Wrapper const& wrapper)
+    {
+      if constexpr (std::is_arithmetic_v<Range>)
+        return wrapper[0];
+      else
+        return Range(wrapper);
+    }
 
 
     template <class Range>
