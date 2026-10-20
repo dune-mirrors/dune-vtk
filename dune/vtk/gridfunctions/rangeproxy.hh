@@ -12,10 +12,10 @@ struct RangeProxy
   using value_type = double;
   using field_type = double;
 
-  /// Number of components the function represented
+  /// Number of components the function represents, as written to the file
   size_type size () const
   {
-    return f_->components().size();
+    return f_->numComponents();
   }
 
   /// Vector like interface representing the evaluation of the `i`'th component

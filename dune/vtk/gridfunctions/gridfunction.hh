@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <numeric>
 #include <string>
@@ -114,6 +116,7 @@ public:
   GridFunction (F&& f, const Vtk::FieldInfo& info)
     : interface_(std::make_unique<Model<F>>(std::forward<F>(f)))
     , name_(info.name())
+    , shape_(staticShape<ResolveRef_t<F>>())
   {
     static_assert(models<typename Definition::Concept,ResolveRef_t<F>>(),
       "Implementation does not model the Function concept.");
@@ -134,6 +137,8 @@ public:
     : interface_(other.interface_ ? other.interface_->clone() : nullptr)
     , name_(other.name_)
     , components_(other.components_)
+    , shape_(other.shape_)
+    , outputMap_(other.outputMap_)
     , dataType_(other.dataType_)
     , rangeType_(other.rangeType_)
   {}
@@ -153,13 +158,14 @@ public:
   /// Evaluate the `i`th component of the Range value at coordinate `x`
   double evaluate (int i, Domain const& x) const
   {
-    return i < int(components_.size()) ? interface_->evaluate(components_[i], x) : 0.0;
+    return i < int(outputMap_.size()) && outputMap_[i] >= 0
+      ? interface_->evaluate(outputMap_[i], x) : 0.0;
   }
 
   /// Create the associated local function
   friend LocalFunction localFunction (GridFunction const& self)
   {
-    return self.interface_->asLocalFunction(self.components_);
+    return self.interface_->asLocalFunction(self.outputMap_);
   }
 
   /// Return a name associated with the function
@@ -192,6 +198,7 @@ public:
   void setComponents (std::vector<int> components)
   {
     components_ = components;
+    updateOutputMap();
   }
 
   /// Set the number of components of the Range and generate component range [0...ncomps)
@@ -224,6 +231,7 @@ public:
     rangeType_ = type;
     if (type == Vtk::RangeTypes::AUTO)
       rangeType_ = rangeTypeOf(ncomp);
+    updateOutputMap();
   }
 
   /// Set all the parameters from a FieldInfo object
@@ -236,6 +244,42 @@ public:
   }
 
 private:
+  template <class F>
+  static constexpr std::array<int,2> staticShape ()
+  {
+    if constexpr (std::is_invocable_v<F const&, Domain const&>)
+      return rangeShape<RangeType<F const&,Domain>>();
+    else
+      return {0,0};
+  }
+
+  // Shape {rows,cols} of the (selected) range interpreted as a tensor
+  std::array<int,2> tensorShape () const
+  {
+    const int n = components_.size();
+    if (shape_[0] > 0 && shape_[0]*shape_[1] <= n)
+      return shape_;
+    for (int k : {1,2,3})
+      if (k*k == n) return {k,k};
+    return {(n+2)/3, 3}; // unknown: fill the 3x3 tensor row-wise
+  }
+
+  // Map each output slot [0,numComponents()) to a range component, or -1 for zero padding
+  void updateOutputMap ()
+  {
+    outputMap_.assign(numComponents(), -1);
+    if (rangeType_ == Vtk::RangeTypes::TENSOR) {
+      auto [rows,cols] = tensorShape();
+      for (int r = 0; r < std::min(rows,3); ++r)
+        for (int c = 0; c < std::min(cols,3); ++c)
+          if (int k = r*cols + c; k < int(components_.size()))
+            outputMap_[3*r + c] = components_[k];
+    } else {
+      for (std::size_t i = 0; i < std::min(outputMap_.size(), components_.size()); ++i)
+        outputMap_[i] = components_[i];
+    }
+  }
+
   std::vector<int> allComponents (int n) const
   {
     std::vector<int> components(n);
@@ -247,6 +291,8 @@ private:
   std::unique_ptr<Interface> interface_;
   std::string name_{};
   std::vector<int> components_{};
+  std::array<int,2> shape_{0,0};
+  std::vector<int> outputMap_{};
   Vtk::DataTypes dataType_ = Vtk::DataTypes::FLOAT64;
   Vtk::RangeTypes rangeType_ = Vtk::RangeTypes::UNSPECIFIED;
 };

@@ -132,10 +132,17 @@ struct LocalFunctionDefinition
     /// Evaluate the `i`th component of the Range value at local coordinate `x`
     double evaluate (int i, Domain const& x) const
     {
-      return i < int(components_.size()) ? interface_->evaluate(components_[i], x) : 0.0;
+      return i < int(components_.size()) && components_[i] >= 0
+        ? interface_->evaluate(components_[i], x) : 0.0;
     }
 
-    /// Return the components vector
+    /// Return the number of components as written to the file
+    int numComponents () const
+    {
+      return components_.size();
+    }
+
+    /// Return the components vector. An entry `-1` represents a zero-padded component.
     const std::vector<int>& components () const
     {
       return components_;

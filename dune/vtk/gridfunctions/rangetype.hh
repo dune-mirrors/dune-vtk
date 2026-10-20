@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <type_traits>
 
 
@@ -40,6 +41,22 @@ template <class T>
 static constexpr int dimRange ()
 {
   return decltype(Impl::dimRangeImpl(std::declval<T>()))::value;
+}
+
+namespace Impl {
+
+  template <class T, int N, int M>
+  constexpr std::array<int,2> rangeShapeImpl (Dune::FieldMatrix<T,N,M> const*) { return {N,M}; }
+
+  constexpr std::array<int,2> rangeShapeImpl (...) { return {0,0}; }
+
+} // end namespace Impl
+
+/// Static shape {rows,cols} of a matrix-valued range type, or {0,0} if unknown or not a matrix
+template <class T>
+constexpr std::array<int,2> rangeShape ()
+{
+  return Impl::rangeShapeImpl(static_cast<T const*>(nullptr));
 }
 
 } // end namespace Dune::Vtk
