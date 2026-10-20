@@ -1,2 +1,5 @@
 add_subdirectory(vtk)
-add_subdirectory(test)
+
+if(DUNE_MODULE_ENABLE_TESTING)
+  add_subdirectory(test)
+endif()
