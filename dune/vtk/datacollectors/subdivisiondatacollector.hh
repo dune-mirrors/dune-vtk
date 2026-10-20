@@ -122,7 +122,8 @@ namespace Dune::Vtk
         auto geometry = element.geometry();
         std::size_t element_idx = mapper_->index(element);
 
-        const auto& ref = virtualRefinement(element.type(), subdivision_);
+        const auto type = element.type();
+        const auto& ref = virtualRefinement(type, subdivision_);
         auto vEnd = ref.vEnd(ivals_);
         for (auto vIt = ref.vBegin(ivals_); vIt != vEnd; ++vIt) {
           std::size_t idx = 3 * (element_idx + vIt.index());
@@ -159,7 +160,8 @@ namespace Dune::Vtk
         std::size_t element_idx = mapper_->index(element);
         Vtk::CellType cellType(refinementGeometryType(element.type(),subdivision_), Vtk::CellType::LINEAR);
 
-        const auto& ref = virtualRefinement(element.type(), subdivision_);
+        const auto type = element.type();
+        const auto& ref = virtualRefinement(type, subdivision_);
         auto eEnd = ref.eEnd(ivals_);
         for (auto eIt = ref.eBegin(ivals_); eIt != eEnd; ++eIt) {
           auto vertices = eIt.vertexIndices();
@@ -186,7 +188,8 @@ namespace Dune::Vtk
         std::size_t element_idx = mapper_->index(element);
         localFct.bind(element);
 
-        const auto& ref = virtualRefinement(element.type(), subdivision_);
+        const auto type = element.type();
+        const auto& ref = virtualRefinement(type, subdivision_);
         auto vEnd = ref.vEnd(ivals_);
         for (auto vIt = ref.vBegin(ivals_); vIt != vEnd; ++vIt) {
           std::size_t idx = nComps * (element_idx + vIt.index());
@@ -211,7 +214,8 @@ namespace Dune::Vtk
       for (auto const& element : elements(gridView(), partition)) {
         localFct.bind(element);
 
-        const auto& ref = virtualRefinement(element.type(), subdivision_);
+        const auto type = element.type();
+        const auto& ref = virtualRefinement(type, subdivision_);
         auto eEnd = ref.eEnd(ivals_);
         for (auto eIt = ref.eBegin(ivals_); eIt != eEnd; ++eIt) {
           for (int comp = 0; comp < fct.numComponents(); ++comp)

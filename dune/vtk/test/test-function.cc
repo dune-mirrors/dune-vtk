@@ -105,7 +105,7 @@ int main (int argc, char** argv)
   writer.addPointData(func4a);
 
   Vtk::Function<GridView> func4b{f3, "func4b"};
-  func4b.setComponents({1});
+  func4b.setComponents(std::vector<int>{1});
   VTK_ASSERT(func4b.numComponents() == 1);
   VTK_ASSERT(func4b.rangeType() == Vtk::RangeTypes::UNSPECIFIED);
   VTK_ASSERT(func4b.dataType() == Vtk::DataTypes::FLOAT64);
