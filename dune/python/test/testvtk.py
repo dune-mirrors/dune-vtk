@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightInfo: Copyright © DUNE Project contributors, see file LICENSE.md in module root
+# SPDX-License-Identifier: LicenseRef-GPL-2.0-only-with-DUNE-exception
+
 import math
 from dune.grid import structuredGrid, gridFunction
 from dune.vtk import vtkUnstructuredGridWriter, vtkWriter, RangeTypes, FieldInfo
