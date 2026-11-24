@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright © DUNE Project contributors, see file AUTHORS.md
-// SPDX-License-Identifier: LicenseRef-GPL-2.0-only-with-DUNE-exception OR LGPL-3.0-or-later
+// SPDX-FileCopyrightText: Copyright (c) 1993-2015 Ken Martin, Will Schroeder, Bill Lorensen
+// SPDX-License-Identifier: BSD-3-Clause AND (LicenseRef-GPL-2.0-only-with-DUNE-exception OR LGPL-3.0-or-later)
 #pragma once
 
 #include <cassert>
@@ -15,13 +16,17 @@ namespace Dune::Vtk {
 namespace Impl {
 
 /**
- *  The implementation of the point set builder is directly derived from VTK.
- *  Modification are a change in data-types and naming scheme. Additionally
- *  a LocalKey is created to reflect the concept of a Dune PointSet.
+ *  The implementation of the point set builder is derived from VTK, in particular
+ *  the ordering of the Lagrange nodes (`barycentricIndex()`, `calcQuadKey()`, and
+ *  `calcHexKey()` correspond to `BarycentricIndex()` and `PointIndexFromIJK()` of
+ *  the VTK higher-order cells). Modifications are a change in data-types and naming
+ *  scheme. Additionally, a LocalKey is created to reflect the concept of a Dune PointSet.
  *
- *  Included is the license of the BSD 3-clause License included in the VTK
- *  source code from 2020/04/13 in commit b90dad558ce28f6d321420e4a6b17e23f5227a1c
- *  of git repository https://gitlab.kitware.com/vtk/vtk.
+ *  The parts derived from VTK are licensed under the BSD 3-clause license of VTK,
+ *  included below as found in the VTK source code from 2020/04/13 in commit
+ *  b90dad558ce28f6d321420e4a6b17e23f5227a1c of the git repository
+ *  https://gitlab.kitware.com/vtk/vtk. The modifications by the DUNE project
+ *  contributors are licensed under the license of this module.
  *
     Program:   Visualization Toolkit
     Module:    Copyright.txt
