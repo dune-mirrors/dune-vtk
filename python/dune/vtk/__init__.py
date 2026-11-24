@@ -8,37 +8,169 @@ from ._vtk import *
 from dune.grid import OutputType
 from dune.grid.grid_generator import _writeVTKDispatcher as addDispatcher
 
-generator = SimpleGenerator("VtkWriter", "Dune::Vtk")
+_generator = SimpleGenerator("VtkWriter", "Dune::Vtk")
 
-def load(includes, typeName):
-    includes += ["dune/python/vtk/writer.hh"]
-    moduleName = "vtkwriter_" + hashlib.md5(typeName.encode('utf-8')).hexdigest()
-    module = generator.load(includes, typeName, moduleName)
-    return module.VtkWriter
-
-######################################################################
-
-allCollectors = {
-  "continuous":
-    lambda grid:
-        "Dune::Vtk::ContinuousDataCollector<"+grid.cppTypeName+">",
-  "lagrange":
-    lambda grid, **kwargs:
-        "Dune::Vtk::LagrangeDataCollector<"+grid.cppTypeName+","+str(kwargs["order"])+">"
+_allDataCollectors = {
+  "celltype": {
+    "type": lambda grid: "Dune::Vtk::CellTypeDataCollector<"+grid.cppTypeName+">",
+    "includes": ["dune/vtk/datacollectors/celltypedatacollector.hh"]
+    },
+  "codim": {
+    "type": lambda grid: "Dune::Vtk::CodimDataCollector<"+grid.cppTypeName+">",
+    "includes": ["dune/vtk/datacollectors/codimdatacollector.hh"]
+    },
+  "continuous": {
+    "type": lambda grid: "Dune::Vtk::ContinuousDataCollector<"+grid.cppTypeName+">",
+    "includes": ["dune/vtk/datacollectors/continuousdatacollector.hh"]
+    },
+  "discontinuous": {
+    "type": lambda grid: "Dune::Vtk::DiscontinuousDataCollector<"+grid.cppTypeName+">",
+    "includes": ["dune/vtk/datacollectors/discontinuousdatacollector.hh"]
+    },
+  "disc-lagrange": {
+    "type": lambda grid: "Dune::Vtk::LagrangeDataCollector<"+grid.cppTypeName+",-1>",
+    "includes": ["dune/vtk/datacollectors/discontinuouslagrangedatacollector.hh"]
+    },
+  "lagrange": {
+    "type": lambda grid: "Dune::Vtk::LagrangeDataCollector<"+grid.cppTypeName+",-1>",
+    "includes": ["dune/vtk/datacollectors/lagrangedatacollector.hh"]
+    },
+  "structured": {
+    "type": lambda grid: "Dune::Vtk::StructuredDataCollector<"+grid.cppTypeName+">",
+    "includes": [
+        "dune/vtk/datacollectors/structureddatacollector.hh",
+        "dune/vtk/datacollectors/spdatacollector.hh",
+        "dune/vtk/datacollectors/yaspdatacollector.hh"]
+    },
+  "subdivision": {
+    "type": lambda grid: "Dune::Vtk::SubdivisionDataCollector<"+grid.cppTypeName+">",
+    "includes": ["dune/vtk/datacollectors/subdivisiondatacollector.hh"]
+    },
   }
-allWriters = {
-  "default":  [ lambda grid:
-                       "Dune::Vtk::UnstructuredGridWriter<"+grid.cppTypeName+">",
-                ["dune/vtk/writers/unstructuredgridwriter.hh"] ],
-  "lagrange": [ lambda grid, **kwargs:
-                       "Dune::Vtk::UnstructuredGridWriter<"+grid.cppTypeName+","+\
-                               allCollectors["lagrange"](grid,**kwargs)+">",
-                ["dune/vtk/writers/unstructuredgridwriter.hh",
-                 "dune/vtk/datacollectors/lagrangedatacollector.hh"] ]
+
+_allWriters = {
+  "unstructured":  {
+    "type": lambda grid, dc: "Dune::Vtk::UnstructuredGridWriter<"+grid.cppTypeName+","+dc+">",
+    "includes": ["dune/vtk/writers/unstructuredgridwriter.hh"]
+    },
+  "structured":  {
+    "type": lambda grid, dc: "Dune::Vtk::StructuredGridWriter<"+grid.cppTypeName+","+dc+">",
+    "includes": ["dune/vtk/writers/structuredgridwriter.hh"]
+    },
+  "rectilinear":  {
+    "type": lambda grid, dc: "Dune::Vtk::RectilinearGridWriter<"+grid.cppTypeName+","+dc+">",
+    "includes": ["dune/vtk/writers/rectilineargridwriter.hh"]
+    },
+  "imagedata":  {
+    "type": lambda grid, dc: "Dune::Vtk::ImageDataWriter<"+grid.cppTypeName+","+dc+">",
+    "includes": ["dune/vtk/writers/imagedatawriter.hh"]
+    }
   }
 
-def vtkWriter(grid, name,
-              version="default",
+
+
+"""create a VtkWriter for structured or unstructured grids
+
+Args:
+    grid:  Grid view to use for the vtk file
+    writer:
+        The file writer (["default"], "imagedata", "rectilinear", "structured", "unstructured")
+    datacollector:
+        Specify how to collect data from the grid. Must be one of ("celltype", "codim", "continuous", ["default"], "discontinuous", "disc-lagrange", "lagrange", "structured", "subdivision"). Note that a "structured" writer requires a "structured" datacollector.
+    format:
+        The format type to use in the writer (FormatTypes.ascii, [FormatTypes.binary], FormatTypes.compressed)
+    datatype:
+        The data type to use for floating point numbers ([DataTypes.Float32], DataTypes.Float64)
+    headertype:
+        The data type to use for integers in the header ([DataTypes.UInt32], DataTypes.UInt64)
+    **kwargs:
+        Arguments passed to the constructor of the data collector, see dataCollectorsExtraArgs()
+
+Returns:
+    vtkWriter: the constructed writer
+"""
+def makeVtkWriter(grid, writer="default", datacollector="default",
+                  format = FormatTypes.binary,
+                  datatype = DataTypes.Float32,
+                  headertype = DataTypes.UInt32,
+                  **kwargs      # additional ctor arguments for dataContainer or Writer
+                  ):
+
+    # If the writer is unstructured, use the CellTypeDataCollector,
+    # otherwise use the type-dispatching structured data-collector
+    def defaultDataCollector(writer):
+        if writer == "unstructured":
+            return "celltype"
+        else:
+            return "structured"
+
+    # If the grid is a structured grid, e.g. YaspGrid, or SPGrid, use a structured-grid writer
+    def defaultWriter(grid):
+        if "YaspGrid" in grid.cppTypeName or "SPGrid" in grid.cppTypeName:
+            return "rectilinear"
+        else:
+            return "unstructured"
+
+    # Parse named arguments and collect the corresponding parameter for the data collector
+    def dataCollectorsExtraArgs(collector,
+                                parametrization=CellType.linear,    # for CellTypeDataCollector
+                                codim=1,                            # for CodimDataCollector
+                                order=2,                            # for [Discontinuous]LagrangeDataCollector
+                                intervals=0,                        # for SubdivisionDataCollector
+                                subsampling=0,
+                                subdivision=Subdivision.refinement):
+        if collector == "celltype":
+            if parametrization == CellType.lagrange:
+                raise Exception("Parametrization 'lagrange' not supported for data collector 'celltype'.")
+            return (parametrization,)
+        elif collector == "codim":
+            return (codim,)
+        elif collector == "lagrange" or collector == "disc-lagrange":
+            return (order,)
+        elif collector == "subdivision":
+            return (intervals, subsampling, subdivision)
+        else:
+            return ()
+
+    def load(includes, typeName):
+        includes = includes + ["dune/python/vtk/writer.hh"]
+        moduleName = "vtkwriter_" + hashlib.md5(typeName.encode('utf-8')).hexdigest()
+        module = _generator.load(includes, typeName, moduleName)
+        return module.VtkWriter
+
+
+    writer = defaultWriter(grid) if writer == "default" else writer
+    datacollector = defaultDataCollector(writer) if datacollector == "default" else datacollector
+
+    # check for valid combination of writer and data-collector
+    if writer in ("structured", "rectilinear", "imagedata"):
+        if datacollector != "structured":
+            raise Exception("VtkWriter for 'structured' grids require a 'structured' data-collector.")
+    else:
+        if datacollector == "structured":
+            raise Exception("VtkWriter for 'unstructured' grids do not allow a 'structured'  data-collector.")
+
+    w_includes = _allWriters[writer]["includes"]
+    dc_includes = _allDataCollectors[datacollector]["includes"]
+    dc_type = _allDataCollectors[datacollector]["type"](grid)
+    w_type = _allWriters[writer]["type"](grid,dc_type)
+
+    return load(w_includes + dc_includes + grid.cppIncludes , w_type )\
+        (grid, format, datatype, headertype, *dataCollectorsExtraArgs(datacollector, **kwargs))
+
+
+def vtkUnstructuredGridWriter(grid, **kwargs):
+    return makeVtkWriter(grid, writer="unstructured", **kwargs)
+
+def vtkStructuredGridWriter(grid, **kwargs):
+    return makeVtkWriter(grid, writer="structured", **kwargs)
+
+
+#######################################################
+
+def writeVtk(grid, name,
+              writer="default",
+              datacollector="default",
               pointData=None, pointScalar=None,
               cellData=None,  cellScalar=None,
               number=None, write=True,
@@ -46,9 +178,7 @@ def vtkWriter(grid, name,
               datatype = DataTypes.Float32, headertype = DataTypes.UInt32,
               **kwargs      # additional ctor arguments for dataContainer or Writer
              ):
-    writer = load( allWriters[version][1]+grid.cppIncludes,
-                   allWriters[version][0](grid,**kwargs) )\
-                   (grid, format, datatype, headertype, **kwargs)
+    writer = makeVtkWriter(grid,writer,datacollector,format,datatype,headertype,**kwargs)
 
     # method to extract the range dimension from a given grid function
     def rangeDimension(f):
@@ -139,16 +269,16 @@ def vtkWriter(grid, name,
         _writer()
     return _writer
 
+# deprecated("Use writeVtk instead.")
+def vtkWriter(grid, name,
+              collector="default",
+              pointData=None, pointScalar=None,
+              cellData=None,  cellScalar=None,
+              number=None, write=True,
+              format = FormatTypes.binary,
+              datatype = DataTypes.Float32, headertype = DataTypes.UInt32,
+              **kwargs      # additional ctor arguments for dataContainer or Writer
+             ):
+    writeVtk(grid,name,"unstructured",collector,pointData,pointScalar,cellData,cellScalar,number,write,format,datatype,headertype,**kwargs)
+
 #######################################################
-
-def vtkUnstructuredGridWriter(grid):
-    """create a VtkWriter for unstructured grids
-
-    Args:
-        grid:  grid view to use for the vtk file
-
-    Returns:
-        vtkWriter: the constructed writer
-    """
-    return load( allWriters["default"][1]+grid.cppIncludes,
-                 allWriters["default"][0](grid) )(grid)
